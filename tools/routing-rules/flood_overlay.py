@@ -46,7 +46,7 @@ def inside(p,ring):
 def hits(a,b,ring):return inside(a,ring) or inside(b,ring) or any(intersects(a,b,c,d) for c,d in zip(ring,ring[1:]))
 
 def validate(document):
-    if document.get('type')!='FeatureCollection' or document.get('data_mode') not in {'synthetic','reviewed_public_sources'}:raise ValueError('Thiếu FeatureCollection/data_mode')
+    if document.get('type')!='FeatureCollection' or document.get('data_mode') not in {'synthetic','reviewed_public_sources','admin_reviewed_database'}:raise ValueError('Thiếu FeatureCollection/data_mode')
     features=document.get('features');seen=set()
     if not isinstance(features,list) or len(features)>500:raise ValueError('Tối đa 500 vùng ngập')
     for f in features:
@@ -63,15 +63,16 @@ def validate(document):
         if depth is not None and (isinstance(depth,bool) or not isinstance(depth,(int,float)) or not math.isfinite(depth) or depth<0):raise ValueError('Độ sâu không hợp lệ')
         if document['data_mode']=='reviewed_public_sources':
             if not isinstance(p.get('source_url'),str) or not p['source_url'].startswith('https://') or not p.get('reviewer') or not p.get('source_title'):raise ValueError('Nguồn công khai cần URL https, tên nguồn, người duyệt')
+        if document['data_mode']=='admin_reviewed_database' and (not p.get('reviewer') or not p.get('reason')):raise ValueError('Vùng admin cần người duyệt và căn cứ')
     return document
 
 class Overlay:
-    def __init__(self,document):
-        self.document=validate(document);self.digest=hashlib.sha256(json.dumps(document,sort_keys=True,ensure_ascii=False,allow_nan=False).encode()).hexdigest();self.cache={}
+    def __init__(self,document,evaluated_at=None):
+        self.document=validate(document);self.digest=hashlib.sha256(json.dumps(document,sort_keys=True,ensure_ascii=False,allow_nan=False).encode()).hexdigest();self.cache={};self.evaluated_at=instant(evaluated_at) if evaluated_at else None
     def for_graph(self,graph):
-        key=(graph.get('graph_version'),graph['profile'],graph['evaluated_at'])
+        at=self.evaluated_at or instant(graph['evaluated_at']);key=(graph.get('graph_version'),graph['profile'],at.isoformat())
         if key in self.cache:return self.cache[key]
-        at=instant(graph['evaluated_at']);blocked={};decisions=[];active=[]
+        blocked={};decisions=[];active=[]
         for f in self.document['features']:
             p=f['properties'];reason='active'
             if p['review_status']!='approved' or not p['published']:reason='not_published_and_approved'
@@ -87,7 +88,7 @@ class Overlay:
                     if max(a[0],b[0])<west or min(a[0],b[0])>east or max(a[1],b[1])<south or min(a[1],b[1])>north:continue
                     if hits(a,b,coords):blocked.setdefault(eid,[]).append(ring);matched.append(eid)
             decisions.append({'event_id':p['event_id'],'decision':reason,'matched_directed_edges':len(matched)})
-        result={'overlay_version':VERSION,'overlay_hash':self.digest,'data_mode':self.document['data_mode'],'evaluated_at':graph['evaluated_at'],'profile':graph['profile'],'graph_version':graph.get('graph_version'),'blocked_edges':blocked,'decisions':decisions,'active_regions':{'type':'FeatureCollection','features':active},'warnings':['2D polygon intersection blocks every intersecting directed edge including elevated roads; review footprint and levels','Unobserved/expired/receded areas are not certified dry or passable','No flood depth threshold grants vehicle passage; active approved closures block specified profiles','Evaluation frozen at graph time, not predicted arrival time']}
+        result={'overlay_version':VERSION,'overlay_hash':self.digest,'data_mode':self.document['data_mode'],'evaluated_at':at.isoformat(),'profile':graph['profile'],'graph_version':graph.get('graph_version'),'blocked_edges':blocked,'decisions':decisions,'active_regions':{'type':'FeatureCollection','features':active},'warnings':['2D polygon intersection blocks every intersecting directed edge including elevated roads; review footprint and levels','Unobserved/expired/receded areas are not certified dry or passable','No flood depth threshold grants vehicle passage; active approved closures block specified profiles','Road rules remain frozen at graph build time; flood overlay is evaluated at the request time']}
         self.cache[key]=result;return result
     def compare(self,router,start,end,weight='distance',mode='strict',max_snap_m=100,**kwargs):
         overlay=self.for_graph(router.g)

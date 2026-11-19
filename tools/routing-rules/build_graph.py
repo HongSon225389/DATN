@@ -104,12 +104,28 @@ def select_ways(features,elements,scope):
     return dict(sorted(selected.items()))
 
 
-def node_decisions(ways,elements,profile,config):
+B1_GATE_NODE = 6657842569
+B1_GATE_WAY = 37731470
+B1_GATE_TAGS = {'barrier': 'lift_gate', 'lift_gate:type': 'single'}
+
+
+def node_decisions(ways,elements,profile,config,*,assume_b1_car_access=False):
     ids={n for w in ways.values() for n in w['nodes']};decisions={};shape_issues=[]
     for n in sorted(ids):
         tags=elements['node',n].get('tags',{})
         if tags.get('barrier'):
             result=bs.barrier(tags,profile,config)
+            if (assume_b1_car_access and profile == 'car' and n == B1_GATE_NODE
+                    and result['state'] == 'unresolved' and tags == B1_GATE_TAGS
+                    and n in ways.get(B1_GATE_WAY, {}).get('nodes', [])
+                    and not any(e['type'] == 'way' and e['id'] != B1_GATE_WAY
+                                and n in e.get('nodes', []) for e in elements.values())):
+                result.update(
+                    state='allowed_by_model',
+                    reason='Experimental B1 car passage based on reported field observation',
+                    assumption='b1_car_access_reported_by_user',
+                    source_state='unresolved',
+                )
             blocked=result['state'] not in POLICY['allow_node_barrier']
         elif any(k in tags or any(t.startswith(k+':') for t in tags) for k in bs.ACCESS[profile]):
             # A node's explicit access must not disappear just because barrier is absent.
@@ -130,8 +146,8 @@ def node_decisions(ways,elements,profile,config):
     return decisions,shape_issues
 
 
-def build_profile(ways,elements,profile,config,access_rules,direction_rules,turn_records,at):
-    controls,shape_issues=node_decisions(ways,elements,profile,config)
+def build_profile(ways,elements,profile,config,access_rules,direction_rules,turn_records,at,*,assume_b1_car_access=False):
+    controls,shape_issues=node_decisions(ways,elements,profile,config,assume_b1_car_access=assume_b1_car_access)
     nodes={};edges={};decisions=[];counts=Counter();assumptions=Counter()
     for wid,way in ways.items():
         tags=way.get('tags',{});dim=bs.dimensions(tags,profile,config)
@@ -206,7 +222,7 @@ class GraphTransitions:
                 'cost':out['length_m'] if weight=='distance' else out['base_time_seconds'],'diagnostic_mode':not self.strict}
 
 
-def build(snapshot,output,at,scope='study'):
+def build(snapshot,output,at,scope='study',*,assume_b1_car_access=False):
     at=tt.instant(at);access_rules,ah=ar.load_rules();direction_rules,dh=dr.load_rules();config,ch=bs.load_config();turn_rules,th=tr.load_rules()
     meta=read_json(snapshot/'metadata.json');raw=(snapshot/'osm-raw.json').read_bytes();rawhash=hashlib.sha256(raw).hexdigest()
     if meta.get('status')!='completed' or (meta.get('raw_sha256') and meta['raw_sha256']!=rawhash):raise ValueError('Snapshot/hash không hợp lệ')
@@ -218,14 +234,15 @@ def build(snapshot,output,at,scope='study'):
     geo=(snapshot/'roads.geojson').read_bytes();ways=select_ways(json.loads(geo)['features'],elements,scope)
     rels=sorted((e for e in elements.values() if e['type']=='relation' and e.get('tags',{}).get('type')=='restriction'),key=lambda e:e['id'])
     turns=vw.evaluate_at(rels,elements,turn_rules,at)
-    recipe={'builder_version':VERSION,'policy':POLICY,'dataset_version':meta['dataset_version'],'raw_sha256':rawhash,'roads_sha256':hashlib.sha256(geo).hexdigest(),
+    policy = {**POLICY, 'assume_b1_car_access': True} if assume_b1_car_access else POLICY
+    recipe={'builder_version':VERSION,'policy':policy,'dataset_version':meta['dataset_version'],'raw_sha256':rawhash,'roads_sha256':hashlib.sha256(geo).hexdigest(),
             'config_hashes':{'access':ah,'direction':dh,'barrier_speed':ch,'turn':th},'evaluated_at':at.isoformat(),'scope':scope,
             'implementation_hashes':{n:hashlib.sha256(Path(__file__).with_name(n).read_bytes()).hexdigest() for n in ['build_graph.py','access_rules.py','direction_rules.py','barrier_speed_rules.py','turn_rules.py','time_turn_rules.py','via_way_rules.py']}}
     graph_version='graph-'+hashlib.sha256(json.dumps(recipe,sort_keys=True).encode()).hexdigest()[:16]
     output.mkdir(parents=True,exist_ok=True);run=output/datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ');run.mkdir()
     summaries=[];all_decisions=[]
     for p in bs.PROFILES:
-        graph,decisions=build_profile(ways,elements,p,config,access_rules,direction_rules,turns,at)
+        graph,decisions=build_profile(ways,elements,p,config,access_rules,direction_rules,turns,at,assume_b1_car_access=assume_b1_car_access)
         graph['graph_version']=graph_version;graph['dataset_version']=meta['dataset_version'];graph['policy_version']=POLICY['version']
         write_json(run/f'{p}.graph.json.gz',graph);summaries.append(graph['summary']);all_decisions+=decisions
     fields=['way_id','profile','direction','eligible_distance','eligible_time','reasons','access_state','direction_state','dimensions_state','speed_state']
@@ -238,7 +255,7 @@ def build(snapshot,output,at,scope='study'):
                      'terminal_ports':s['virtual_terminal_ports'],'unlocated_pending_turns':s['unlocated_pending_turn_relations'],
                      'unsupported_shape_barriers':s['unsupported_shape_barriers'],'strict_coverage_complete':s['strict_coverage_complete']})
     ar.csv_write(run/'summary.csv',list(rows[0]),rows)
-    write_json(run/'connectivity.json',summaries);write_json(run/'policy-used.json',POLICY)
+    write_json(run/'connectivity.json',summaries);write_json(run/'policy-used.json',policy)
     for n in ['access-rules.v1.json','direction-rules.v1.json','barrier-speed-rules.v1.json','turn-rules.v1.json']:(run/n).write_bytes(Path(__file__).with_name(n).read_bytes())
     metadata={**recipe,'status':'completed','graph_version':graph_version,'source_way_count':len(ways),'source_node_count':len({n for w in ways.values() for n in w['nodes']}),
               'created_at':datetime.now(timezone.utc).isoformat(),'graph_created':True,'router_implemented':False,'flood_applied':False,
@@ -252,9 +269,10 @@ def build(snapshot,output,at,scope='study'):
 def main():
     p=argparse.ArgumentParser(description='Dựng graph segment có hướng và báo cáo kết nối; chưa tìm đường')
     p.add_argument('--snapshot',type=Path,required=True);p.add_argument('--at',required=True);p.add_argument('--scope',choices=['study','download'],default='study');p.add_argument('--output',type=Path,default=Path('data/routing-graph'))
+    p.add_argument('--assume-b1-car-access',action='store_true',help='Test reported car passage through the B1 gate')
     a=p.parse_args()
     try:
-        run,rows=build(a.snapshot,a.output,a.at,a.scope);print('Kết quả:',run.resolve())
+        run,rows=build(a.snapshot,a.output,a.at,a.scope,assume_b1_car_access=a.assume_b1_car_access);print('Kết quả:',run.resolve())
         for r in rows:print(r['profile'],'nodes',r['nodes'],'edges distance/time',r['edges_distance'],r['edges_time'],'WCC/SCC',r['weak_components'],r['strong_components'],'coverage',r['strict_coverage_complete'])
         print('Graph thử nghiệm; chưa có Dijkstra/API/snap/ngập. Kết nối thống kê chưa xét trạng thái lịch sử rẽ; xem coverage và lỗi tồn đọng.')
         return 0

@@ -2,7 +2,13 @@ import { useEffect, useId, useRef, useState } from "react";
 
 import placeService from "../services/placeService";
 
-export default function PlaceSearch({ onSelect, disabled = false }) {
+export default function PlaceSearch({
+  onSelect,
+  disabled = false,
+  label = "Tìm địa chỉ trên bản đồ",
+  placeholder = "Nhập địa chỉ hoặc tên địa điểm tại Hà Nội",
+  buttonLabel = "Tìm địa chỉ",
+}) {
   const inputId = useId();
   const controllerRef = useRef(null);
 
@@ -58,13 +64,13 @@ export default function PlaceSearch({ onSelect, disabled = false }) {
 
   return (
     <div className="place-search">
-      <label htmlFor={inputId}>Tìm địa chỉ trên bản đồ</label>
+      <label htmlFor={inputId}>{label}</label>
 
       <div className="admin-search-row">
         <input
           id={inputId}
           type="search"
-          placeholder="Nhập địa chỉ hoặc tên địa điểm tại Hà Nội"
+          placeholder={placeholder}
           maxLength={200}
           value={query}
           disabled={disabled}
@@ -90,7 +96,7 @@ export default function PlaceSearch({ onSelect, disabled = false }) {
           disabled={disabled || loading}
           onClick={search}
         >
-          {loading ? "Đang tìm…" : "Tìm địa chỉ"}
+          {loading ? "Đang tìm…" : buttonLabel}
         </button>
       </div>
 

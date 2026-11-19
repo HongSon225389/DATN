@@ -24,8 +24,17 @@ def estimate(result, request):
     seconds=result.get('base_time_seconds')
     if result.get('state')=='found' and isinstance(seconds,(int,float)) and not isinstance(seconds,bool) and math.isfinite(seconds) and seconds>=0:
         instant=at.astimezone(timezone.utc)
+        current_minute=datetime.now(timezone.utc).replace(second=0,microsecond=0)
         delta=timedelta(seconds=seconds)
         departure,arrival=(instant,instant+delta) if mode=='depart_at' else (instant-delta,instant)
-        schedule.update(state='estimated',estimated_departure=departure.astimezone(at.tzinfo).isoformat(),
+        schedule.update(estimated_departure=departure.astimezone(at.tzinfo).isoformat(),
                         estimated_arrival=arrival.astimezone(at.tzinfo).isoformat(),base_time_seconds=seconds)
+        if mode=='depart_at' and departure < current_minute:
+            schedule.update(state='unavailable',reason='departure_in_past',
+                            message='Không thể tìm lịch trình khởi hành trong quá khứ')
+        elif mode=='arrive_by' and departure < current_minute:
+            schedule.update(state='unavailable',reason='required_departure_in_past',
+                            message='Không khả dụng: để đến đúng giờ này, thời gian phải khởi hành đã ở trong quá khứ')
+        else:
+            schedule.update(state='estimated')
     return {**result,'schedule':schedule}

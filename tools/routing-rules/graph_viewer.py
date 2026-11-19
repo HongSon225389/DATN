@@ -22,6 +22,36 @@ def handler_for(data):
             try:
                 self.send_response(status);self.send_header('Content-Type',mime);self.send_header('Content-Length',str(len(body)));self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.send_header('Referrer-Policy','strict-origin-when-cross-origin');self.end_headers();self.wfile.write(body)
             except OSError:self.close_connection=True
+        def route(self,q,overlay=None):
+            one=lambda k,default:q.get(k,[default])[0];profile=one('profile','car');weight=one('weight','distance')
+            if profile not in data.graphs:raise ValueError('Phương tiện không hợp lệ')
+            timing=parse_request(one('schedule_mode',None),one('schedule_at',None))
+            if not route_lock.acquire(blocking=False):self.respond(429,{'message':'Đang tính tuyến khác, thử lại sau'});return
+            try:
+                if profile not in routers:routers[profile]=Router(data.graphs[profile])
+                args=([float(v) for v in one('start','').split(',')],[float(v) for v in one('end','').split(',')],weight,one('mode','strict'),float(one('max_snap','100')))
+                options={'start_edge':one('start_edge',None),'end_edge':one('end_edge',None)}
+                if one('avoid_flood','false') not in {'true','false'}:raise ValueError('avoid_flood không hợp lệ')
+                selected=overlay or getattr(data,'flood',None)
+                if one('avoid_flood','false')=='true':
+                    if selected is None:raise ValueError('Chưa nạp vùng ngập')
+                    comparison=selected.compare(routers[profile],*args,**options);result={**comparison['avoided'],'baseline':comparison['baseline'],'flood_overlay':comparison['overlay'],'distance_delta_m':comparison['distance_delta_m']}
+                else:result=routers[profile].route_edges(*args,**options)
+                result=estimate(result,timing)
+                if 'baseline' in result:result['baseline']=estimate(result['baseline'],timing)
+                self.respond(200,result)
+            finally:route_lock.release()
+        def do_POST(self):
+            url=urlsplit(self.path)
+            if self.headers.get('Host','') not in {f'localhost:{self.server.server_port}',f'127.0.0.1:{self.server.server_port}'}:self.respond(403,{'message':'Chỉ localhost'});return
+            if url.path!='/api/route-with-flood':self.send_error(501,"Unsupported method ('POST')");return
+            try:
+                size=int(self.headers.get('Content-Length','0'))
+                if not 1<=size<=1024*1024:raise ValueError('Kích thước body không hợp lệ')
+                body=json.loads(self.rfile.read(size));params=body.get('params',{});q={k:[str(v)] for k,v in params.items()}
+                from flood_overlay import Overlay
+                self.route(q,Overlay(body.get('flood'),body.get('evaluated_at')))
+            except (ValueError,TypeError,KeyError,json.JSONDecodeError) as exc:self.respond(400,{'message':str(exc) or 'Dữ liệu vùng ngập không hợp lệ'})
         def do_GET(self):
             url=urlsplit(self.path);q=parse_qs(url.query);one=lambda k,default:q.get(k,[default])[0]
             if self.headers.get('Host','') not in {f'localhost:{self.server.server_port}',f'127.0.0.1:{self.server.server_port}'}:
@@ -29,24 +59,7 @@ def handler_for(data):
             try:
                 profile=one('profile','car');weight=one('weight','distance');kind=one('kind','wcc')
                 if url.path=='/api/route':
-                    if profile not in data.graphs:raise ValueError('Phương tiện không hợp lệ')
-                    timing=parse_request(one('schedule_mode',None),one('schedule_at',None))
-                    if not route_lock.acquire(blocking=False):
-                        self.respond(429,{'message':'Đang tính tuyến khác, thử lại sau'});return
-                    try:
-                        if profile not in routers:routers[profile]=Router(data.graphs[profile])
-                        args=([float(v) for v in one('start','').split(',')],[float(v) for v in one('end','').split(',')],weight,one('mode','strict'),float(one('max_snap','100')))
-                        options={'start_edge':one('start_edge',None),'end_edge':one('end_edge',None)}
-                        if one('avoid_flood','false') not in {'true','false'}:raise ValueError('avoid_flood không hợp lệ')
-                        if one('avoid_flood','false')=='true':
-                            if getattr(data,'flood',None) is None:raise ValueError('Chưa nạp vùng ngập')
-                            comparison=data.flood.compare(routers[profile],*args,**options)
-                            result={**comparison['avoided'],'baseline':comparison['baseline'],'flood_overlay':comparison['overlay'],'distance_delta_m':comparison['distance_delta_m']}
-                        else:result=routers[profile].route_edges(*args,**options)
-                        result=estimate(result,timing)
-                        if 'baseline' in result:result['baseline']=estimate(result['baseline'],timing)
-                        self.respond(200,result)
-                    finally:route_lock.release()
+                    self.route(q)
                 elif url.path=='/api/review':
                     review=getattr(data,'review',None)
                     self.respond(200,review.catalog() if review else {'records':[],'sources':[],'notice':'Chưa nạp hồ sơ rà soát'})
