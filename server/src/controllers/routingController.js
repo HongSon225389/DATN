@@ -8,6 +8,7 @@ const allowedParams = new Set([
   "mode",
   "max_snap",
   "avoid_flood",
+  "use_traffic",
   "schedule_mode",
   "schedule_at",
 ]);
@@ -38,7 +39,18 @@ const getRoute = async (req, res, next) => {
         features.push({ type: "Feature", geometry: area.geometry, properties: { event_id: String(area._id), review_status: "approved", published: true, status: "flooded", action: "block", profiles: area.vehicleTypes, observed_at: observedAt.toISOString(), valid_from: area.validFrom.toISOString(), valid_until: area.reviewAt.toISOString(), depth_cm: depth, reviewer: String(area.createdBy), reason: area.reason } });
       }
       if (!features.length) return res.status(409).json({ message: "Chưa có vùng ngập đang hiệu lực cho phương tiện đã chọn" });
-      response = await fetch(`${ROUTER_BASE_URL}/api/route-with-flood`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ params: Object.fromEntries(query), evaluated_at: now.toISOString(), flood: { type: "FeatureCollection", data_mode: "admin_reviewed_database", features } }), signal: AbortSignal.timeout(30_000) });
+      let traffic = null;
+      if (query.get("use_traffic") === "true") {
+        const events = await TrafficEvent.find({ isPublished: true, endedAt: null, "location.type": "LineString", validFrom: { $lte: now }, validUntil: { $gt: now }, vehicleTypes: profile }).lean();
+        traffic = { type: "FeatureCollection", data_mode: "admin_reviewed_database", features: events.map((event) => ({ type: "Feature", geometry: event.location, properties: { event_id: String(event._id), title: event.title, corridor_width_m: event.corridorWidthMeters, direction: event.direction, time_multiplier: event.timeMultiplier, severity: event.severity, profiles: event.vehicleTypes, valid_from: event.validFrom.toISOString(), valid_until: event.validUntil.toISOString() } })) };
+      }
+      response = await fetch(`${ROUTER_BASE_URL}/api/route-with-overlays`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ params: Object.fromEntries(query), evaluated_at: now.toISOString(), flood: { type: "FeatureCollection", data_mode: "admin_reviewed_database", features }, traffic }), signal: AbortSignal.timeout(30_000) });
+    } else if (query.get("use_traffic") === "true") {
+      const now = new Date();
+      const profile = query.get("profile") || "car";
+      const events = await TrafficEvent.find({ isPublished: true, endedAt: null, "location.type": "LineString", validFrom: { $lte: now }, validUntil: { $gt: now }, vehicleTypes: profile }).lean();
+      const traffic = { type: "FeatureCollection", data_mode: "admin_reviewed_database", features: events.map((event) => ({ type: "Feature", geometry: event.location, properties: { event_id: String(event._id), title: event.title, corridor_width_m: event.corridorWidthMeters, direction: event.direction, time_multiplier: event.timeMultiplier, severity: event.severity, profiles: event.vehicleTypes, valid_from: event.validFrom.toISOString(), valid_until: event.validUntil.toISOString() } })) };
+      response = await fetch(`${ROUTER_BASE_URL}/api/route-with-overlays`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ params: Object.fromEntries(query), evaluated_at: now.toISOString(), traffic }), signal: AbortSignal.timeout(30_000) });
     } else {
       response = await fetch(`${ROUTER_BASE_URL}/api/route?${query}`, { signal: AbortSignal.timeout(30_000) });
     }
@@ -66,3 +78,4 @@ export default { getRoute };
 import FloodEvent from "../models/FloodEvent.js";
 import FloodObservation from "../models/FloodObservation.js";
 import RoutingAvoidance from "../models/RoutingAvoidance.js";
+import TrafficEvent from "../models/TrafficEvent.js";

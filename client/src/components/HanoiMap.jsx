@@ -27,10 +27,8 @@ function RoutingAreaController({ enabled }) {
     if (enabled) {
       map.fitBounds(ROUTING_AREA_BOUNDS, { padding: [24, 24] });
       map.setMaxBounds(ROUTING_AREA_BOUNDS);
-      map.options.maxBoundsViscosity = 1;
     } else {
       map.setMaxBounds(null);
-      map.options.maxBoundsViscosity = 0;
     }
   }, [enabled, map]);
   return null;

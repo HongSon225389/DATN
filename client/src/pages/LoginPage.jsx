@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useLocation } from "react-router";
 
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../contexts/authContextValue";
 
 export default function LoginPage() {
   const { user, login } = useAuth();

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 
 import authService from "../services/authService";
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../contexts/authContextValue";
 
 export default function PasswordPage({ mode }) {
   const isReset = mode === "reset";

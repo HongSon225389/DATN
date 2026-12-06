@@ -3,9 +3,7 @@ import { randomUUID } from "node:crypto";
 
 import FloodEvent from "../models/FloodEvent.js";
 import FloodObservation from "../models/FloodObservation.js";
-
-// Đăng ký model để populate nguồn bài viết.
-import "../models/SourceArticle.js";
+import SourceArticle from "../models/SourceArticle.js";
 
 const observationPopulate = {
   path: "latestObservationId",
@@ -260,6 +258,7 @@ const createFloodEvent = async (req, res, next) => {
       observedAt = null,
       observedDate = null,
       note,
+      sourceArticleId = null,
     } = req.body;
 
     const badRequest = (message) => {
@@ -387,6 +386,21 @@ const createFloodEvent = async (req, res, next) => {
       return badRequest("Ngày ghi nhận không được ở tương lai");
     }
 
+    let sourceArticle = null;
+    if (sourceArticleId !== null) {
+      if (!mongoose.isObjectIdOrHexString(sourceArticleId)) {
+        return badRequest("Bài nguồn không hợp lệ");
+      }
+      sourceArticle = await SourceArticle.findOne({
+        _id: sourceArticleId,
+        reviewStatus: "accepted",
+        processingStatus: "completed",
+      });
+      if (!sourceArticle) {
+        return badRequest("Bài nguồn phải được admin chấp nhận trước khi tạo điểm ngập");
+      }
+    }
+
     // Dữ liệu lịch sử phải xác định được ít nhất ngày ghi nhận.
     if (dataMode === "historical" && timePrecision === "unknown") {
       return badRequest("Dữ liệu lịch sử phải có ngày ghi nhận");
@@ -425,9 +439,9 @@ const createFloodEvent = async (req, res, next) => {
       observedAt: observationTime,
       observedDate,
 
-      sourceType: "admin",
+      sourceType: sourceArticle ? "web_article" : "admin",
       reportId: null,
-      sourceArticleId: null,
+      sourceArticleId: sourceArticle?._id ?? null,
 
       note: note.trim(),
       createdBy: req.user._id,

@@ -216,15 +216,7 @@ const getFloodEventById = async (req, res, next) => {
   }
 };
 
-// Giữ để route development cũ không gây lỗi khởi động.
-const getSurveyFloodEvents = (req, res) => {
-  return res.status(410).json({
-    message: "API khảo sát cũ đã ngừng sử dụng",
-  });
-};
-
 export default {
   getFloodEvents,
   getFloodEventById,
-  getSurveyFloodEvents,
 };

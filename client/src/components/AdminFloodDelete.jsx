@@ -8,10 +8,12 @@ export default function AdminFloodDelete({
   onDeleted,
   onUnauthorized,
   onReload,
+  initialConfirming = false,
+  onCancel = () => {},
 }) {
   const pending = useRef(false);
 
-  const [confirming, setConfirming] = useState(false);
+  const [confirming, setConfirming] = useState(initialConfirming);
   const [reason, setReason] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -103,6 +105,7 @@ export default function AdminFloodDelete({
           onClick={() => {
             setConfirming(false);
             setError("");
+            onCancel();
           }}
         >
           Hủy

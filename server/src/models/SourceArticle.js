@@ -51,6 +51,15 @@ const sourceArticleSchema = new mongoose.Schema(
       default: "",
     },
 
+    // Văn bản nguồn đã loại thẻ HTML để phục vụ đọc mẫu và truy vết bằng chứng.
+    // Đây chưa phải dữ liệu sự kiện đã được chuẩn hóa.
+    content: {
+      type: String,
+      trim: true,
+      maxlength: 50000,
+      default: "",
+    },
+
     publishedAt: {
       type: Date,
       default: null,
@@ -84,6 +93,8 @@ const sourceArticleSchema = new mongoose.Schema(
         "risk_warning",
         "recession_report",
         "mixed",
+        "traffic_report",
+        "traffic_analysis",
         "unknown",
       ],
       default: "unknown",

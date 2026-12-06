@@ -128,6 +128,11 @@ export default function PlaceSearch({
             >
               <strong>{place.name}</strong>
               <span>{place.address}</span>
+              {place.matchQuality === "street" && (
+                <small>
+                  Gần đúng theo tên đường — hãy kiểm tra và đặt lại điểm trên bản đồ
+                </small>
+              )}
             </button>
           </li>
         ))}

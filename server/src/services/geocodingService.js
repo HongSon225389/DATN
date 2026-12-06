@@ -29,6 +29,8 @@ const getSearchTerms = (query) => {
   ];
 };
 
+const isHouseNumberTerm = (term) => /^\d+[a-z]?$/.test(term);
+
 const serviceError = (message, status = 502) => {
   const error = new Error(message);
   error.status = status;
@@ -38,6 +40,8 @@ const serviceError = (message, status = 502) => {
 const searchPlaces = async (query) => {
   const searchText = query.trim();
   const terms = getSearchTerms(searchText);
+  const requestedHouseNumbers = terms.filter(isHouseNumberTerm);
+  const placeTerms = terms.filter((term) => !isHouseNumberTerm(term));
 
   if (terms.length === 0) {
     return [];
@@ -129,17 +133,31 @@ const searchPlaces = async (query) => {
       ).split(" "),
     );
 
-    if (!terms.every((term) => candidateWords.has(term))) {
+    if (!placeTerms.every((term) => candidateWords.has(term))) {
+      continue;
+    }
+
+    const candidateHouseNumber = normalizeText(properties.housenumber);
+    const candidateNumberTerms = [...candidateWords].filter(isHouseNumberTerm);
+    const hasRequestedHouseNumber = requestedHouseNumbers.length > 0;
+    const exactHouseNumber =
+      !hasRequestedHouseNumber ||
+      requestedHouseNumbers.every((term) => candidateWords.has(term));
+
+    // Khong bao gio tra mot so nha khac voi so nguoi dung da nhap. Photon co
+    // the chi tra ve duong khi OSM chua co dia chi; truong hop do van huu ich
+    // de nguoi dung chon gan dung roi dat lai diem chinh xac tren ban do.
+    if (
+      hasRequestedHouseNumber &&
+      !exactHouseNumber &&
+      (candidateHouseNumber || candidateNumberTerms.length > 0)
+    ) {
       continue;
     }
 
     const id = properties.osm_id
       ? `photon:${properties.osm_type}:${properties.osm_id}`
       : `photon:${lng},${lat}`;
-
-    if (seen.has(id)) continue;
-
-    seen.add(id);
 
     const streetAddress = [properties.housenumber, properties.street]
       .filter(Boolean)
@@ -155,6 +173,13 @@ const searchPlaces = async (query) => {
     ].filter(Boolean);
 
     const address = [...new Set(addressParts)].join(", ");
+    const matchQuality = exactHouseNumber ? "exact" : "street";
+    const duplicateKey = `${normalizeText(properties.name || streetAddress)}|${normalizeText(address)}|${matchQuality}`;
+
+    if (seen.has(id) || seen.has(duplicateKey)) continue;
+
+    seen.add(id);
+    seen.add(duplicateKey);
 
     data.push({
       id,
@@ -163,10 +188,17 @@ const searchPlaces = async (query) => {
       coordinates: [lng, lat],
       layer:
         properties.osm_value || (properties.housenumber ? "address" : "place"),
+      matchQuality,
     });
 
     if (data.length >= 5) break;
   }
+
+
+  data.sort((left, right) => {
+    if (left.matchQuality === right.matchQuality) return 0;
+    return left.matchQuality === "exact" ? -1 : 1;
+  });
 
   if (cache.size >= 100) {
     cache.delete(cache.keys().next().value);

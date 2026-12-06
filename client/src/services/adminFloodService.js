@@ -56,7 +56,7 @@ const getObservations = ({ id, token, signal, page = 1 }) => {
   );
 };
 
-const createFloodEvent = async ({ token, data }) => {
+const createFloodEvent = async ({ token, data, publish = false }) => {
   const response = await fetch(`${API_BASE_URL}/admin/flood-events`, {
     method: "POST",
     headers: {
@@ -65,7 +65,7 @@ const createFloodEvent = async ({ token, data }) => {
     },
     body: JSON.stringify({
       ...data,
-      isPublished: false,
+      isPublished: publish,
     }),
   });
 

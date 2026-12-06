@@ -23,6 +23,8 @@ import AdminFloodPage from "./pages/AdminFloodPage";
 import AdminFloodCreatePage from "./pages/AdminFloodCreatePage";
 import AdminUsersPage from "./pages/AdminUsersPage";
 import AdminAvoidancePage from "./pages/AdminAvoidancePage";
+import AdminSourceArticlesPage from "./pages/AdminSourceArticlesPage";
+import AdminTrafficPage from "./pages/AdminTrafficPage";
 
 export default function AppRoutes() {
   return (
@@ -79,6 +81,8 @@ export default function AppRoutes() {
 
         <Route path="/admin/users" element={<AdminUsersPage />} />
         <Route path="/admin/routing-avoidances" element={<AdminAvoidancePage />} />
+        <Route path="/admin/source-articles" element={<AdminSourceArticlesPage />} />
+        <Route path="/admin/traffic-events" element={<AdminTrafficPage />} />
       </Route>
 
       {/* Đường dẫn không tồn tại. */}

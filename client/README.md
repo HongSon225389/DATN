@@ -1,16 +1,22 @@
-# React + Vite
+# Giao diện Hanoi Flood Routing
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Ứng dụng React/Vite cung cấp bản đồ ngập, biểu mẫu tìm đường và các màn hình quản trị bài crawler, điểm ngập, báo cáo và người dùng.
 
-Currently, two official plugins are available:
+## Chạy cục bộ
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```powershell
+npm install
+Copy-Item .env.example .env
+npm run dev
+```
 
-## React Compiler
+Mặc định Vite chạy tại `http://localhost:5173`. API và dịch vụ router phải được chạy riêng hoặc khởi động đồng thời bằng `npm run dev` tại thư mục gốc dự án.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Kiểm tra
 
-## Expanding the Oxlint configuration
+```powershell
+npm run lint
+npm run build
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Frontend chỉ thu thập tham số và trình bày kết quả. Thuật toán tìm đường, quy tắc phương tiện và xử lý vùng ngập nằm ở backend cùng `tools/routing-rules/`.

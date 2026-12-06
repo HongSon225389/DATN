@@ -1,0 +1,148 @@
+import { useCallback, useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router";
+
+import { useAuth } from "../contexts/authContextValue";
+import adminSourceArticleService from "../services/adminSourceArticleService";
+import Pagination from "../components/Pagination";
+
+const statusLabel = {
+  pending: "Chờ duyệt",
+  accepted: "Đã chấp nhận",
+  rejected: "Đã từ chối",
+};
+
+export default function AdminSourceArticlesPage() {
+  const { token, logout } = useAuth();
+  const navigate = useNavigate();
+  const [keyword, setKeyword] = useState("");
+  const [filters, setFilters] = useState({ q: "", status: "pending", page: 1 });
+  const [result, setResult] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const unauthorized = useCallback(() => logout(), [logout]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    adminSourceArticleService.list({ ...filters, token, signal: controller.signal })
+      .then((data) => !controller.signal.aborted && setResult(data))
+      .catch((requestError) => {
+        if (controller.signal.aborted) return;
+        if ([401, 403].includes(requestError.status)) return unauthorized();
+        setError(requestError.message);
+      })
+      .finally(() => !controller.signal.aborted && setLoading(false));
+    return () => controller.abort();
+  }, [filters, token, reloadKey, unauthorized]);
+
+  const review = async (article, status) => {
+    const note = status === "rejected"
+      ? window.prompt("Nhập lý do từ chối bài nguồn:", "Không đủ căn cứ xác định điểm ngập tại Hà Nội")
+      : "Đã kiểm tra nguồn; tiếp tục xác định tọa độ trước khi tạo điểm ngập";
+    if (note === null || (status === "rejected" && !note.trim())) return;
+    setError("");
+    try {
+      const response = await adminSourceArticleService.review({
+        token, id: article.id, revision: article.revision, status, note,
+      });
+      if (status === "accepted") {
+        const traffic = String(response.data.informationType || "").startsWith("traffic_");
+        navigate(traffic ? "/admin/traffic-events" : "/admin/flood-events/new", {
+          state: { sourceArticle: response.data },
+        });
+        return;
+      }
+      setMessage(response.message);
+      setLoading(true);
+      setReloadKey((value) => value + 1);
+    } catch (requestError) {
+      if ([401, 403].includes(requestError.status)) return unauthorized();
+      setError(requestError.message);
+    }
+  };
+
+  const pagination = result?.pagination;
+  return (
+    <main className="admin-page">
+      <header className="admin-heading">
+        <div>
+          <h1>Bài crawler ngập Hà Nội</h1>
+          <p>Duyệt nguồn trước khi tạo điểm ngập. Bài crawler không tự công khai hoặc chặn đường.</p>
+        </div>
+      </header>
+
+      {message && <p className="admin-success-message" role="status">{message}</p>}
+      <section className="admin-panel">
+        <form className="admin-search" onSubmit={(event) => {
+          event.preventDefault();
+          setLoading(true);
+          setError("");
+          setFilters((previous) => ({ ...previous, q: keyword.trim(), page: 1 }));
+        }}>
+          <label htmlFor="source-keyword">Tìm bài nguồn</label>
+          <div className="admin-search-row">
+            <input id="source-keyword" type="search" value={keyword} maxLength={200}
+              placeholder="Tiêu đề hoặc địa điểm"
+              onChange={(event) => setKeyword(event.target.value)} />
+            <button className="refresh-button" type="submit">Tìm kiếm</button>
+          </div>
+        </form>
+
+        <div className="admin-filters">
+          <label>Trạng thái
+            <select value={filters.status} onChange={(event) => {
+              setLoading(true);
+              setError("");
+              setFilters((previous) => ({ ...previous, status: event.target.value, page: 1 }));
+            }}>
+              <option value="">Tất cả</option>
+              <option value="pending">Chờ duyệt</option>
+              <option value="accepted">Đã chấp nhận</option>
+              <option value="rejected">Đã từ chối</option>
+            </select>
+          </label>
+          <button type="button" className="refresh-button" disabled={loading} onClick={() => {
+            setLoading(true);
+            setError("");
+            setReloadKey((value) => value + 1);
+          }}>Tải lại</button>
+        </div>
+
+        {loading && <p role="status">Đang tải bài crawler…</p>}
+        {error && <p className="error-message" role="alert">{error}</p>}
+        {!loading && !error && result && <>
+          <p>Tổng cộng: {pagination.total} bài</p>
+          {result.data.length === 0 ? <p className="notice">Không có bài phù hợp.</p> :
+            <div className="admin-table-wrapper"><table className="admin-table">
+              <caption className="visually-hidden">Danh sách bài crawler</caption>
+              <thead><tr><th>Bài nguồn</th><th>Gợi ý địa điểm</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+              <tbody>{result.data.map((article) => {
+                const suggestedLocations = Array.isArray(article.suggestedLocations)
+                  ? article.suggestedLocations
+                  : [];
+                return <tr key={article.id}>
+                <td><strong>{article.title}</strong><span>{article.publisher}</span><small>{article.publishedAt ? new Date(article.publishedAt).toLocaleString("vi-VN") : "Không rõ ngày đăng"}</small><a href={article.url} target="_blank" rel="noreferrer">Mở bài gốc</a></td>
+                <td>{suggestedLocations.length ? <ul className="source-location-list">{suggestedLocations.slice(0, 4).map((item) => <li key={item}>{item}</li>)}</ul> : "Chưa trích xuất được"}</td>
+                <td>{statusLabel[article.reviewStatus]}</td>
+                <td><div className="source-actions">
+                  {article.reviewStatus === "pending" && <>
+                    <button className="refresh-button" type="button" onClick={() => review(article, "accepted")}>Chấp nhận</button>
+                    <button className="danger-button" type="button" onClick={() => review(article, "rejected")}>Từ chối</button>
+                  </>}
+                  {article.reviewStatus === "accepted" && <Link className="refresh-button" to="/admin/flood-events/new" state={{ sourceArticle: article }}>Tạo điểm ngập nháp</Link>}
+                </div></td>
+              </tr>;
+              })}</tbody>
+            </table></div>}
+          <Pagination page={filters.page} totalPages={pagination.totalPages} onPageChange={(page) => {
+            setLoading(true);
+            setError("");
+            setFilters((previous) => ({ ...previous, page }));
+          }} />
+        </>}
+      </section>
+    </main>
+  );
+}

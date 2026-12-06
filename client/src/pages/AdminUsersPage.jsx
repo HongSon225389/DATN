@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../contexts/authContextValue";
 import adminUserService from "../services/adminUserService";
 import AdminDialog from "../components/AdminDialog";
+import Pagination from "../components/Pagination";
 const formatTime = (value) => {
   if (!value) return "—";
 
@@ -112,27 +113,11 @@ function UserReports({ user, token, onUnauthorized }) {
             ))}
           </div>
 
-          <div className="admin-pagination">
-            <button
-              type="button"
-              disabled={page <= 1}
-              onClick={() => setPage((value) => value - 1)}
-            >
-              Trước
-            </button>
-
-            <span>
-              Trang {page}/{Math.max(1, result.pagination.totalPages)}
-            </span>
-
-            <button
-              type="button"
-              disabled={page >= result.pagination.totalPages}
-              onClick={() => setPage((value) => value + 1)}
-            >
-              Sau
-            </button>
-          </div>
+          <Pagination
+            page={page}
+            totalPages={result.pagination.totalPages}
+            onPageChange={setPage}
+          />
         </>
       )}
     </section>
@@ -525,37 +510,11 @@ export default function AdminUsersPage() {
               </div>
             )}
 
-            <div className="admin-pagination">
-              <button
-                type="button"
-                disabled={filters.page <= 1}
-                onClick={() =>
-                  setFilters((previous) => ({
-                    ...previous,
-                    page: previous.page - 1,
-                  }))
-                }
-              >
-                Trước
-              </button>
-
-              <span>
-                Trang {filters.page}/{Math.max(1, result.pagination.totalPages)}
-              </span>
-
-              <button
-                type="button"
-                disabled={filters.page >= result.pagination.totalPages}
-                onClick={() =>
-                  setFilters((previous) => ({
-                    ...previous,
-                    page: previous.page + 1,
-                  }))
-                }
-              >
-                Sau
-              </button>
-            </div>
+            <Pagination
+              page={filters.page}
+              totalPages={result.pagination.totalPages}
+              onPageChange={(page) => setFilters((previous) => ({ ...previous, page }))}
+            />
           </>
         )}
       </section>

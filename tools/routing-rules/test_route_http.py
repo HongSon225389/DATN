@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta, timezone
 from http.client import HTTPConnection
 import json
 import threading
@@ -22,7 +23,8 @@ class RouteHttpTests(unittest.TestCase):
         status,data=self.request();self.assertEqual(status,200);self.assertEqual(data['state'],'found');self.assertEqual(data['route']['geometry']['type'],'LineString')
     def test_schedule_api_estimates_without_changing_route(self):
         _,base=self.request()
-        status,r=self.request(schedule_mode='arrive_by',schedule_at='2026-10-29T09:00:00+07:00')
+        future_arrival=(datetime.now(timezone.utc)+timedelta(days=1)).isoformat()
+        status,r=self.request(schedule_mode='arrive_by',schedule_at=future_arrival)
         self.assertEqual(status,200);self.assertEqual(r['edge_ids'],base['edge_ids'])
         self.assertEqual(r['schedule']['state'],'estimated')
         self.assertFalse(r['schedule']['time_dependent_routing'])

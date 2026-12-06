@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
 
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../contexts/authContextValue";
 import authService from "../services/authService";
 
 export default function RegisterPage() {

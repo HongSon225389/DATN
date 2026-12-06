@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import adminFloodService from "../services/adminFloodService";
 import AdminFloodEditor from "./AdminFloodEditor";
 import AdminFloodDelete from "./AdminFloodDelete";
+import AdminAvoidancePage from "../pages/AdminAvoidancePage";
+import Pagination from "./Pagination";
 const formatTime = (value) => {
   if (!value) return "Chưa có";
 
@@ -49,6 +51,7 @@ export default function AdminFloodDetails({
   token,
   onClose,
   onUnauthorized,
+  initialMode = "details",
 }) {
   const [event, setEvent] = useState(null);
   const [history, setHistory] = useState(null);
@@ -64,8 +67,10 @@ export default function AdminFloodDetails({
   const [publishMessage, setPublishMessage] = useState("");
   const [confirmPublish, setConfirmPublish] = useState(false);
 
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(initialMode === "edit");
   const [saveMessage, setSaveMessage] = useState("");
+  const [showAvoidance, setShowAvoidance] = useState(initialMode === "avoidance");
+  const [deleting, setDeleting] = useState(initialMode === "delete");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -191,10 +196,8 @@ export default function AdminFloodDetails({
             </p>
           )}
 
-          {!editing &&
-            !publishing &&
-            ((!event.isPublished && !event.publishedAt) ||
-              event.isPublished) && (
+          {!editing && !publishing && !deleting && (
+            <div className="detail-action-bar" aria-label="Thao tác điểm ngập">
               <button
                 type="button"
                 className="refresh-button"
@@ -206,7 +209,31 @@ export default function AdminFloodDetails({
               >
                 {event.isPublished ? "Cập nhật tình trạng" : "Sửa bản nháp"}
               </button>
-            )}
+              <button type="button" className="danger-button" onClick={() => { setDeleting(true); setShowAvoidance(false); }}>
+                Xóa
+              </button>
+              {event.dataMode === "current" && event.isPublished && observation?.status === "flooded" && (
+                <button type="button" className="publish-button" onClick={() => setShowAvoidance((value) => !value)}>
+                  {showAvoidance ? "Đóng vùng tránh" : "Tạo vùng tránh"}
+                </button>
+              )}
+            </div>
+          )}
+
+          {deleting && (
+            <div className="delete-section delete-section-prominent">
+              <AdminFloodDelete
+                key={`${event.id}-${event.revision}-direct`}
+                event={event}
+                token={token}
+                initialConfirming
+                onCancel={() => setDeleting(false)}
+                onUnauthorized={onUnauthorized}
+                onDeleted={onClose}
+                onReload={() => setReloadKey((value) => value + 1)}
+              />
+            </div>
+          )}
 
           {editing && (
             <AdminFloodEditor
@@ -278,6 +305,10 @@ export default function AdminFloodDetails({
             <p className="admin-success-message" role="status">
               {publishMessage}
             </p>
+          )}
+
+          {showAvoidance && !deleting && event.dataMode === "current" && event.isPublished && observation?.status === "flooded" && (
+            <AdminAvoidancePage key={`${event.id}-${event.revision}`} initialEvent={event} embedded />
           )}
 
           <dl className="event-details">
@@ -383,45 +414,12 @@ export default function AdminFloodDetails({
           </div>
 
           {history && (
-            <div className="admin-pagination">
-              <button
-                type="button"
-                className="refresh-button"
-                disabled={editing || publishing || historyPage <= 1}
-                onClick={() => setHistoryPage((value) => value - 1)}
-              >
-                Trước
-              </button>
-
-              <span>
-                Trang {historyPage}/{Math.max(1, history.pagination.totalPages)}
-              </span>
-
-              <button
-                type="button"
-                className="refresh-button"
-                disabled={
-                  editing ||
-                  publishing ||
-                  historyPage >= history.pagination.totalPages
-                }
-                onClick={() => setHistoryPage((value) => value + 1)}
-              >
-                Sau
-              </button>
-            </div>
-          )}
-          {!editing && !publishing && !confirmPublish && (
-            <div className="delete-section">
-              <AdminFloodDelete
-                key={`${event.id}-${event.revision}`}
-                event={event}
-                token={token}
-                onUnauthorized={onUnauthorized}
-                onDeleted={onClose}
-                onReload={() => setReloadKey((value) => value + 1)}
-              />
-            </div>
+            <Pagination
+              page={historyPage}
+              totalPages={history.pagination.totalPages}
+              disabled={editing || publishing}
+              onPageChange={setHistoryPage}
+            />
           )}
         </>
       )}

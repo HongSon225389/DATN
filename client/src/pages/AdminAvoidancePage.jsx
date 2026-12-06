@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CircleMarker, MapContainer, Polygon, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../contexts/authContextValue";
 import adminAvoidanceService from "../services/adminAvoidanceService";
 import adminFloodService from "../services/adminFloodService";
 
@@ -13,12 +13,12 @@ function DrawingController({ coordinates, drawing, onAdd }) {
   return null;
 }
 
-export default function AdminAvoidancePage() {
+export default function AdminAvoidancePage({ initialEvent = null, embedded = false }) {
   const { token, logout } = useAuth();
   const pending = useRef(false);
   const [keyword, setKeyword] = useState("");
   const [events, setEvents] = useState([]);
-  const [selected, setSelected] = useState(null);
+  const [selected, setSelected] = useState(initialEvent);
   const [areas, setAreas] = useState([]);
   const [vertices, setVertices] = useState([]);
   const [drawing, setDrawing] = useState(false);
@@ -31,10 +31,10 @@ export default function AdminAvoidancePage() {
   const [message, setMessage] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
 
-  const handleError = (requestError) => {
+  const handleError = useCallback((requestError) => {
     if ([401, 403].includes(requestError.status)) logout();
     else setError(requestError.message);
-  };
+  }, [logout]);
 
   useEffect(() => {
     if (!selected) return undefined;
@@ -43,7 +43,7 @@ export default function AdminAvoidancePage() {
       .then((result) => { if (!controller.signal.aborted) setAreas(result.data); })
       .catch((requestError) => { if (!controller.signal.aborted) handleError(requestError); });
     return () => controller.abort();
-  }, [selected, token, reloadKey]);
+  }, [selected, token, reloadKey, handleError]);
 
   const search = async (event) => {
     event.preventDefault(); if (pending.current) return;
@@ -79,15 +79,16 @@ export default function AdminAvoidancePage() {
   const positions = vertices.map(([lng, lat]) => [lat, lng]);
   const toggleProfile = (profile) => setProfiles((current) => current.includes(profile) ? current.filter((item) => item !== profile) : [...current, profile]);
 
-  return <main className="admin-page">
-    <header className="admin-heading"><div><h1>Vùng đường bị ngập</h1><p>Chọn điểm ngập đã công bố, rồi vẽ đúng phần đường cần tránh.</p></div></header>
+  const Wrapper = embedded ? "div" : "main";
+  return <Wrapper className={embedded ? "embedded-avoidance" : "admin-page"}>
+    <header className="admin-heading"><div>{embedded ? <h2>Tạo vùng tránh tại điểm ngập này</h2> : <h1>Vùng đường bị ngập</h1>}<p>{embedded ? "Vẽ trực tiếp phần đường cần tránh quanh điểm ngập đang xem." : "Chọn điểm ngập đã công bố, rồi vẽ đúng phần đường cần tránh."}</p></div></header>
     {error && <p className="error-message" role="alert">{error}</p>}
     {message && <p className="admin-success-message" role="status">{message}</p>}
 
-    <section className="admin-panel">
+    {!embedded && <section className="admin-panel">
       <form onSubmit={search}><label htmlFor="avoidance-search">Tìm điểm đang ngập đã công bố</label><div className="admin-search-row"><input id="avoidance-search" value={keyword} maxLength={200} required disabled={busy} onChange={(event) => setKeyword(event.target.value)} /><button type="submit" disabled={busy}>Tìm</button></div></form>
       <div className="review-event-list">{events.map((item) => <button type="button" key={item.id} className="review-event-option" disabled={busy} aria-pressed={selected?.id === item.id} onClick={() => { setSelected(item); setAreas([]); setVertices([]); setDrawing(false); setConfirmed(false); setReason(""); setError(""); }}><strong>{item.title}</strong><span>{item.address}</span></button>)}</div>
-    </section>
+    </section>}
 
     {selected && <section className="admin-panel">
       <h2>{selected.title}</h2>
@@ -116,5 +117,5 @@ export default function AdminAvoidancePage() {
       </form>
       <h3>Vùng đang quản lý</h3>{areas.map((area) => <div className="location-card" key={area.id}><p>{area.reason}</p><p>Phương tiện: {area.vehicleTypes?.join(", ")}</p><p>Rà soát: {new Date(area.reviewAt).toLocaleString("vi-VN")}</p><button type="button" disabled={busy} onClick={() => endArea(area)}>Kết thúc vùng này</button></div>)}
     </section>}
-  </main>;
+  </Wrapper>;
 }

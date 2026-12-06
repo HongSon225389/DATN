@@ -1,15 +1,13 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useRef,
   useState,
 } from "react";
 
 import authService from "../services/authService";
+import AuthContext from "./authContextValue";
 
-const AuthContext = createContext(null);
 const TOKEN_KEY = "hanoi-flood-auth-token";
 
 export function AuthProvider({ children }) {
@@ -153,14 +151,4 @@ export function AuthProvider({ children }) {
       )}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-
-  if (!context) {
-    throw new Error("useAuth phải nằm trong AuthProvider");
-  }
-
-  return context;
 }

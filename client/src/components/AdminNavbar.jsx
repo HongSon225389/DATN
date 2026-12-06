@@ -1,6 +1,6 @@
 import { Link, NavLink } from "react-router";
 
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../contexts/authContextValue";
 
 export default function AdminNavbar() {
   const { logout } = useAuth();
@@ -23,8 +23,12 @@ export default function AdminNavbar() {
           Tạo điểm ngập
         </NavLink>
 
-        <NavLink to="/admin/routing-avoidances" className={linkClass}>
-          Vùng tránh
+        <NavLink to="/admin/source-articles" className={linkClass}>
+          Bài crawler
+        </NavLink>
+
+        <NavLink to="/admin/traffic-events" className={linkClass}>
+          Tắc nghẽn
         </NavLink>
 
         <NavLink to="/admin/flood-reports" className={linkClass}>

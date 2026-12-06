@@ -1,6 +1,6 @@
 import { Link, Navigate, Outlet } from "react-router";
 
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../contexts/authContextValue";
 import AdminNavbar from "./AdminNavbar";
 
 export default function AdminRoute() {

@@ -1,0 +1,562 @@
+{
+  "generatedAt": "2026-12-02T15:13:50.755Z",
+  "sourceFile": "E:\\hanoi-flood-routing\\data\\traffic-articles.json",
+  "totalArticles": 12,
+  "actionable": 3,
+  "invalidContent": 2,
+  "candidates": [
+    {
+      "sourceArticleIndex": 1,
+      "sourceUrl": "https://vovgiaothong.vn/newsaudio/ach-tac-vanh-dai-25--nguyen-trai-bat-hop-ly-trong-to-chuc-d57143.html",
+      "title": "Ách tắc Vành đai 2,5 - Nguyễn Trãi, bất hợp lý trong tổ chức",
+      "eventKind": "recurring_congestion",
+      "contentQuality": {
+        "status": "valid",
+        "reasons": []
+      },
+      "actionable": true,
+      "requiresReview": true,
+      "confidence": "high",
+      "publishedAt": "2026-12-02T00:04:00.000Z",
+      "schedules": [],
+      "effectiveDateEvidence": [
+        "11/20",
+        "44/51",
+        "01/12/2026"
+      ],
+      "causes": [
+        "construction",
+        "bottleneck",
+        "traffic_organization",
+        "excessive_demand",
+        "weather"
+      ],
+      "vehicleTypes": [],
+      "locationEvidence": [
+        "Vành đai 2,5 thông tuyến một phần, nút giao Nguyễn Trãi thêm ùn tắc\nTừ ngày đoạn đường Vành đai 2,5, từ Đầm Hồng ra Nguyễn Trãi thông tuyến một phần, việc di chuyển hàng ngày của anh Hoàng Minh trở nên khó khăn hơn nhiều so với trước đây.",
+        "Thực tế, theo báo cáo của Sở Xây dựng Hà Nội, năm 2026, toàn thành phố xác định 51 điểm, trục tuyến đường thường xuyên xảy ra ùn tắc, trong đó có 26 điểm chuyển tiếp từ năm 2025 và 25 điểm phát sinh mới.",
+        "Vành đai 2,5 thông tuyến một phần, nút giao Nguyễn Trãi thêm ùn tắc"
+      ],
+      "directionEvidence": [
+        "Theo anh Hoàng Minh, “nút thắt cổ chai” khiến con đường đến trường của trẻ nhỏ, đến chỗ làm việc của người lớn như một sự khổ ải: \"Khi mà nó giao nhau ở đây thì hai bên đổ ra cùng một lúc, tức là khi xe ở đây ra để quay đầu thì đi chéo sang đấy thì gần quá, nó phải lui lên trên một đoạn thì ổn hơn.\"",
+        "\"Cứ 6 giờ 30 là bắt đầu tắc đến 9 giờ mới thông, quay đầu thì có một đoạn ngắn rồi thì chen chúc ở chỗ đó.",
+        "\"Chật lắm không đi nổi luôn, từ đây lên tận chỗ đèn xanh đèn đỏ đi ra đoạn này tắc mất độ 1 giờ đến hơn 1 giờ từ đèn xanh đèn đỏ ra đây.\"",
+        "\"Đây là câu chuyện mà chúng ta quá chú ý đến đầu tư hạ tầng mà quên mất chiến lược của giao thông đô thị hiện đại là người ta chuyển sang từ đẩy mạnh hạ tầng sang tối ưu di chuyển, phải đưa tiêu chí rằng là di chuyển tối ưu thế nào, thời gian thế nào câu chuyện của nó là phải tính được hiệu quả của đầu tư hạ tầng hướng đến mục tiêu là di chuyển hiệu quả chứ không phải số km, diện tích đường được mở rộng.\"",
+        "Đến cuối tháng 11/2026, qua phối hợp với công an thành phố và các đơn vị liên quan, cơ quan chức năng đã xử lý được 44/51 điểm, đạt khoảng 86,3%."
+      ],
+      "mapping": {
+        "coordinates": null,
+        "osmWayIds": [],
+        "graphEdgeIds": [],
+        "status": "pending_geocoding"
+      }
+    },
+    {
+      "sourceArticleIndex": 2,
+      "sourceUrl": "https://vovgiaothong.vn/newsaudio/can-can-nhac-ky-viec-xen-via-he-de-giam-un-tac-d56681.html",
+      "title": "Cần cân nhắc kỹ việc xén vỉa hè để giảm ùn tắc",
+      "eventKind": "policy_analysis",
+      "contentQuality": {
+        "status": "valid",
+        "reasons": []
+      },
+      "actionable": false,
+      "requiresReview": true,
+      "confidence": "medium",
+      "publishedAt": "2026-11-12T00:19:00.000Z",
+      "schedules": [],
+      "effectiveDateEvidence": [
+        "11/20"
+      ],
+      "causes": [
+        "construction",
+        "traffic_organization",
+        "excessive_demand"
+      ],
+      "vehicleTypes": [
+        "bus"
+      ],
+      "locationEvidence": [
+        "Mặc dù việc mở rộng mặt đường có thể tăng khả năng lưu thông, giảm ùn tắc trước mắt, song một số ý kiến cho rằng, đó không phải là giải pháp lâu dài, căn cơ để giảm ùn tắc.",
+        "Bởi vậy, việc xén vỉa hè, dù với mục đích mở rộng mặt đường, giảm ùn tắc thì đó cũng chỉ là giải pháp tình thế:\n\"Cắt bỏ những quy định theo tiêu chuẩn như vậy, rõ ràng chúng ta thấy một là quy hoạch chưa đúng, hai là thực hiện chưa chuẩn.",
+        "TS Vũ Anh Tuấn, Trường Đại học GTVT cũng cho rằng, việc xén vỉa hè cần thực hiện một cách thận trọng, không nên áp dụng máy móc, bởi đến một thời điểm nào đó, khi nhu cầu giao thông cá nhân như hiện nay, có mở rộng đường đến mấy, kể cả những tuyến đường rất lớn, được làm sau này, thì vẫn đối diện nguy cơ quá tải, ùn tắc.",
+        "Bởi vậy, việc xén vỉa hè, dù với mục đích mở rộng mặt đường, giảm ùn tắc thì đó cũng chỉ là giải pháp tình thế:",
+        "TS Vũ Anh Tuấn cho rằng, thay vì xén vỉa hè để giải quyết nhu cầu trước mắt, cần kết hợp việc phân luồng, tổ chức giao thông, với đẩy nhanh tiến độ các dự án giao thông công cộng khối lượng lớn như đường sắt đô thị, metro:"
+      ],
+      "directionEvidence": [
+        "Không những vậy, việc giảm diện tích vỉa hè còn ảnh hưởng đến không gian đi bộ...",
+        "Không những vậy, việc giảm diện tích vỉa hè còn ảnh hưởng đến không gian đi bộ - vốn là giải pháp cốt lõi để thu hút hành khách sử dụng phương tiện vận tải công cộng, giảm ùn tắc bền vững.",
+        "Hàng ngày đi qua khu vực này, ông Nguyễn Xuân Toàn (ở Tây Hồ, Hà Nội) bày tỏ: \"Xén cái thì đi lại ngon lành hơn, thoải mái hơn, ngày xưa chưa xén người ta đi trên vỉa hè rất nhiều, nhưng từ ngày xén đến giờ, người ta chủ yếu đi dưới lòng đường, vì chỗ đó không thoát được.",
+        "Đón nhận thông tin này, anh Nguyễn Xuân Tuấn, một hành khách thường xuyên đi xe buýt bày tỏ, việc xén vỉa hè có thể ảnh hưởng đến việc đi bộ, khả năng tiếp cận phương tiện vận tải hành khách công cộng của người dân:",
+        "TS Vũ Anh Tuấn, Trường Đại học GTVT cũng cho rằng, việc xén vỉa hè cần thực hiện một cách thận trọng, không nên áp dụng máy móc, bởi đến một thời điểm nào đó, khi nhu cầu giao thông cá nhân như hiện nay, có mở rộng đường đến mấy, kể cả những tuyến đường rất lớn, được làm sau này, thì vẫn đối diện nguy cơ quá tải, ùn tắc.",
+        "Đó là chưa kể, việc xén vỉa hè sẽ ảnh hưởng đến khả năng tiếp cận phương tiện vận tải hành khách công cộng khối lượng lớn như xe buýt nhanh, đường sắt đô thị đang được triển khai mạnh mẽ."
+      ],
+      "mapping": {
+        "coordinates": null,
+        "osmWayIds": [],
+        "graphEdgeIds": [],
+        "status": "pending_geocoding"
+      }
+    },
+    {
+      "sourceArticleIndex": 3,
+      "sourceUrl": "https://vovgiaothong.vn/newsaudio/giai-bai-toan-un-tac-nhung-khong-duoc-xem-nhe-an-toan-d56272.html",
+      "title": "Giải bài toán ùn tắc, nhưng không được xem nhẹ an toàn",
+      "eventKind": "policy_analysis",
+      "contentQuality": {
+        "status": "valid",
+        "reasons": []
+      },
+      "actionable": false,
+      "requiresReview": true,
+      "confidence": "medium",
+      "publishedAt": "2026-10-27T11:55:00.000Z",
+      "schedules": [],
+      "effectiveDateEvidence": [],
+      "causes": [
+        "construction",
+        "bottleneck",
+        "traffic_organization",
+        "excessive_demand",
+        "collision_or_incident"
+      ],
+      "vehicleTypes": [],
+      "locationEvidence": [
+        "Vì thế, giải quyết ùn tắc là yêu cầu cấp thiết, nhưng không thể vì mục tiêu đó mà xem nhẹ an toàn của người tham gia giao thông.",
+        "Việc tổ chức thông xe kỹ thuật, khai thác tạm thời một tuyến đường, một dự án, giải quyết ùn tắc trước mắt là cần thiết, góp phần đáp ứng mong mỏi của người dân.",
+        "Tuy vậy để đảm bảo an toàn giao thông, chủ đầu tư, đơn vị thi công cần phối hợp với đơn vị chức năng tổ chức phân luồng, điều tiết giao thông, có các biện pháp cảnh báo an toàn cần thiết nhằm giảm thiểu nguy cơ tai nạn có thể xảy ra.",
+        "Chỉ cần một đoạn đường được đưa vào sử dụng sớm hơn dự kiến, áp lực giao thông tại những điểm nghẽn có thể được giảm bớt, hành trình đi lại của người dân được rút ngắn, hoạt động vận tải và lưu thông hàng hóa cũng thuận lợi hơn.",
+        "Hệ thống biển báo, đèn tín hiệu, vạch sơn, rào chắn và thiết bị cảnh báo phải được bố trí đầy đủ, dễ nhận biết, đặc biệt tại các vị trí chuyển tiếp giữa phần đường đã hoàn thiện và phần đường đang thi công.",
+        "Với những đoạn đường chưa đáp ứng điều kiện khai thác thông thường, cần có biện pháp phân luồng phù hợp, giới hạn tốc độ, tổ chức lực lượng hướng dẫn giao thông hoặc bố trí chiếu sáng bổ sung khi cần thiết."
+      ],
+      "directionEvidence": [
+        "Trong trường hợp điều kiện thực tế không còn bảo đảm, việc hạn chế phương tiện hoặc tạm dừng khai thác tại những vị trí cần thiết phải được thực hiện kịp thời, thay vì chờ đến khi xảy ra sự cố mới khắc phục.",
+        "Một yêu cầu quan trọng khác là thông tin đầy đủ, minh bạch đến người dân.",
+        "Về lâu dài, cần nhìn nhận việc thông xe kỹ thuật và khai thác tạm thời như một giải pháp chuyển tiếp có điều kiện, chứ không phải đích đến của dự án.",
+        "Việc đánh giá hiệu quả cũng không nên chỉ căn cứ vào số ngày rút ngắn tiến độ hay lượng phương tiện được giải tỏa, mà phải tính đến chất lượng vận hành, mức độ an toàn và sự thuận tiện thực tế của người dân."
+      ],
+      "mapping": {
+        "coordinates": null,
+        "osmWayIds": [],
+        "graphEdgeIds": [],
+        "status": "pending_geocoding"
+      }
+    },
+    {
+      "sourceArticleIndex": 4,
+      "sourceUrl": "https://vovgiaothong.vn/newsaudio/ha-noi-quyet-liet-thao-go-cac-diem-nghen-keo-giam-un-tac-d56177.html",
+      "title": "Hà Nội: Quyết liệt tháo gỡ các điểm nghẽn, kéo giảm ùn tắc",
+      "eventKind": "hotspot_inventory",
+      "contentQuality": {
+        "status": "valid",
+        "reasons": []
+      },
+      "actionable": false,
+      "requiresReview": true,
+      "confidence": "medium",
+      "publishedAt": "2026-10-20T11:34:18.000Z",
+      "schedules": [],
+      "effectiveDateEvidence": [
+        "20/10",
+        "23/4/2026",
+        "18/11"
+      ],
+      "causes": [
+        "construction",
+        "bottleneck",
+        "traffic_organization",
+        "excessive_demand",
+        "illegal_parking",
+        "collision_or_incident",
+        "weather"
+      ],
+      "vehicleTypes": [],
+      "locationEvidence": [
+        "Nhiều giải pháp tổ chức giao thông đã được triển khai nhằm giảm áp lực tại các tuyến, nút giao thường xuyên ùn tắc, nhất là những khu vực chịu ảnh hưởng của các công trình thi công.",
+        "Trước tình hình đó, Phòng CSGT đã phối hợp với các đơn vị thuộc Sở Xây dựng rà soát, xác định 51 điểm thường xuyên ùn tắc, 287 vị trí có nguy cơ ùn tắc và 128 vị trí có nguy cơ ngập úng.",
+        "Việc rà soát tiến độ giải quyết các điểm nghẽn ùn tắc giao thông là nhiệm vụ thường xuyên, đòi hỏi sự phối hợp chặt chẽ, trách nhiệm rõ ràng và giải pháp đồng bộ giữa các đơn vị.",
+        "Sáng 20/10, Phòng Cảnh sát giao thông (CSGT) - Công an thành phố Hà Nội tổ chức hội nghị rà soát tiến độ thực hiện các nhiệm vụ, giải pháp giải quyết điểm nghẽn ùn tắc giao thông trên địa bàn thành phố.",
+        "Có thời điểm, 11 dự án trọng điểm bố trí rào chắn tại 62 vị trí, ảnh hưởng trực tiếp đến khả năng lưu thông trên nhiều tuyến đường.",
+        "Tại hội nghị, các đơn vị tập trung đánh giá tiến độ, hiệu quả những giải pháp đã triển khai; làm rõ nguyên nhân các điểm nghẽn chưa được giải quyết triệt để, nhất là những vị trí chịu tác động của rào chắn thi công và các tuyến đường có lưu lượng phương tiện vượt khả năng đáp ứng của hạ tầng.",
+        "Qua rà soát, đánh giá thực tế, liên ngành thống nhất đưa khu vực tuyến Đào Tấn - Kim Mã - Núi Trúc và khu vực Km192 Quốc lộ 1A ra khỏi danh sách các điểm nghẽn.",
+        "Đối với khu vực Kim Mã, việc thu gọn rào chắn thi công đã góp phần mở rộng không gian lưu thông, giảm nguy cơ ùn tắc.",
+        "Trong đó, các vị trí bị ảnh hưởng bởi rào chắn thi công cần được kiểm soát chặt chẽ về phạm vi, tiến độ và phương án phân luồng; các điểm quá tải lưu lượng cần được nghiên cứu điều chỉnh tổ chức giao thông, khai thác hiệu quả hạ tầng hiện có và hạn chế tình trạng phương tiện dồn ứ tại các nút giao.",
+        "Phát biểu chỉ đạo tại hội nghị, Đại tá Trần Đình Nghĩa, Trưởng phòng CSGT nhấn mạnh yêu cầu các đơn vị tập trung rà soát, đánh giá thực chất tiến độ giải quyết từng điểm nghẽn; xác định rõ những nội dung đã hoàn thành, những tồn tại chưa được khắc phục và trách nhiệm của từng đơn vị trong quá trình triển khai.",
+        "Các đơn vị cần chủ động tham mưu lãnh đạo các sở rà soát phương án tổ chức giao thông, đánh giá tác động đến mạng lưới đường bộ, lưu lượng phương tiện và khả năng kết nối giữa các tuyến; không để xảy ra tình trạng công trình triển khai nhưng phương án phân luồng, hệ thống đèn tín hiệu, biển báo và các điều kiện bảo đảm an toàn giao thông chưa được chuẩn bị đầy đủ.",
+        "Đối với các tuyến đường, nút giao có mật độ phương tiện cao hoặc đang triển khai công trình, lực lượng CSGT cần thường xuyên nắm tình hình, kiểm tra tiến độ thi công, việc bố trí rào chắn, hệ thống cảnh báo và báo hiệu đường bộ.",
+        "Những bất cập về hạ tầng, biển báo, vạch kẻ đường, tổ chức phân luồng phải được kịp thời phát hiện, tổng hợp, kiến nghị Sở Xây dựng và các đơn vị liên quan phối hợp chính quyền địa phương khẩn trương khắc phục, bảo đảm trật tự, an toàn giao thông và trật tự đô thị."
+      ],
+      "directionEvidence": [
+        "Theo rà soát liên ngành, trong tổng số 51 điểm thường xuyên ùn tắc được xác định, đến nay đã có 44 điểm được xử lý, còn 7 điểm cần tiếp tục tập trung giải quyết.",
+        "Có thời điểm, 11 dự án trọng điểm bố trí rào chắn tại 62 vị trí, ảnh hưởng trực tiếp đến khả năng lưu thông trên nhiều tuyến đường.",
+        "Các đơn vị cần chủ động tham mưu lãnh đạo các sở rà soát phương án tổ chức giao thông, đánh giá tác động đến mạng lưới đường bộ, lưu lượng phương tiện và khả năng kết nối giữa các tuyến; không để xảy ra tình trạng công trình triển khai nhưng phương án phân luồng, hệ thống đèn tín hiệu, biển báo và các điều kiện bảo đảm an toàn giao thông chưa được chuẩn bị đầy đủ.",
+        "Tại hội nghị, đại diện các đội CSGT đường bộ đã kiến nghị 18 nội dung liên quan đến tổ chức giao thông, tập trung vào việc bổ sung biển báo, sơn kẻ vạch đường và điều chỉnh phương án lưu thông tại một số tuyến như Đinh Tiên Hoàng, Hàng Vôi, Ngô Quyền, Thanh Báo, Thụy Khuê, Trần Khát Chân, Đàm Quang Trung, Trung Thư, Quốc lộ 1A, Vành đai 4 và khu vực cầu Đuống."
+      ],
+      "mapping": {
+        "coordinates": null,
+        "osmWayIds": [],
+        "graphEdgeIds": [],
+        "status": "pending_geocoding"
+      }
+    },
+    {
+      "sourceArticleIndex": 5,
+      "sourceUrl": "https://vovgiaothong.vn/newsaudio/ha-noi-sap-van-hanh-36-man-hinh-led-thong-bao-un-tac-ngap-ung-tai-cac-nut-giao-d53853.html",
+      "title": "Hà Nội sắp vận hành 36 màn hình LED thông báo ùn tắc, ngập úng tại các nút giao",
+      "eventKind": "invalid_content",
+      "contentQuality": {
+        "status": "invalid",
+        "reasons": [
+          "Nội dung quá ngắn hoặc bị lấy thiếu"
+        ]
+      },
+      "actionable": false,
+      "requiresReview": true,
+      "confidence": "low",
+      "publishedAt": "2026-07-13T14:17:00.000Z",
+      "schedules": [],
+      "effectiveDateEvidence": [
+        "Từ ngày 15/7",
+        "11/20"
+      ],
+      "causes": [
+        "weather"
+      ],
+      "vehicleTypes": [],
+      "locationEvidence": [],
+      "directionEvidence": [],
+      "mapping": {
+        "coordinates": null,
+        "osmWayIds": [],
+        "graphEdgeIds": [],
+        "status": "missing_location"
+      }
+    },
+    {
+      "sourceArticleIndex": 6,
+      "sourceUrl": "https://vovgiaothong.vn/newsaudio/ha-noi-chu-dong-xu-ly-51-diem-nghen-ve-un-tac-giao-thong-d49771.html",
+      "title": "Hà Nội: Chủ động xử lý 51 “điểm nghẽn” về ùn tắc giao thông",
+      "eventKind": "hotspot_inventory",
+      "contentQuality": {
+        "status": "valid",
+        "reasons": []
+      },
+      "actionable": false,
+      "requiresReview": true,
+      "confidence": "medium",
+      "publishedAt": "2026-01-08T13:38:00.000Z",
+      "schedules": [],
+      "effectiveDateEvidence": [
+        "từ ngày 1/1/2026",
+        "1/1"
+      ],
+      "causes": [
+        "construction",
+        "bottleneck",
+        "traffic_organization",
+        "excessive_demand",
+        "illegal_parking"
+      ],
+      "vehicleTypes": [],
+      "locationEvidence": [
+        "Trước thực tế đó, thời gian qua, Phòng Cảnh sát giao thông, Công an TP Hà Nội, đã chủ động rà soát, đánh giá toàn diện và triển khai hàng loạt giải pháp nhằm xử lý dứt điểm các “điểm nghẽn” về giao thông, từng bước kéo giảm tình trạng ùn tắc, phục vụ tốt hơn nhu cầu đi lại của Nhân dân, đặc biệt là trong dịp đầu năm 2026.",
+        "Bên cạnh đó, tình trạng ùn tắc còn xuất phát từ nhiều nguyên nhân tổng hợp như: tốc độ đô thị hóa nhanh, dân số cơ học tăng mạnh, phương tiện cá nhân gia tăng trong khi hạ tầng giao thông chưa theo kịp; công tác tổ chức giao thông tại một số khu vực còn bất cập, thiếu tính kết nối; biển báo, vạch sơn chưa được điều chỉnh kịp thời; thiếu bãi đỗ xe ngầm, cao tầng khiến lòng đường, hè phố bị chiếm dụng.",
+        "Từ việc nhận diện rõ nguyên nhân, Phòng Cảnh sát giao thông Hà Nội đã tham mưu Ban Giám đốc Công an thành phố triển khai các giải pháp theo tinh thần “rõ người, rõ việc, rõ địa bàn”, tập trung xử lý dứt điểm các điểm nóng, không để phát sinh ùn tắc mới.",
+        "Nhờ triển khai đồng bộ, tình trạng ùn tắc tại các khu vực như Giải Phóng – Kim Đồng, ngõ Ngọc Hồi ra Quốc lộ 1B, Phạm Tu – Cầu Bươu đã giảm rõ rệt, nhất là trong dịp nghỉ Tết Dương lịch 2026, khi lưu lượng phương tiện tăng cao./.",
+        "Ùn tắc giao thông – câu chuyện không mới, nhưng luôn là nỗi ám ảnh thường trực của người dân Thủ đô, nhất là tại các cửa ngõ ra vào thành phố, các nút giao trọng điểm trong giờ cao điểm.",
+        "Đây được coi là giải pháp quan trọng nhằm tháo gỡ ùn tắc tại cửa ngõ phía Nam Thủ đô – khu vực vốn thường xuyên xảy ra ùn ứ kéo dài, nhất là trong giờ cao điểm.",
+        "\"Bây giờ ngõ 15 Ngọc Hồi này thông lên cao tốc Pháp Vân – Cầu Giẽ thì là rất tốt để giảm tải cho đường Ngọc Hồi và giảm tải ùn tắc giao thông xung quanh khu vực Bến xe Nước Ngầm.\"",
+        "\"Đường thông giữa ngõ 15 Ngọc Hồi đến cao tốc chắc chắn nó sẽ giảm tải ách tắc giao thông rất nhiều.\"",
+        "Chia sẻ về đề xuất thông tuyến ngõ 15 Ngọc Hồi ra cao tốc tốc Pháp Vân – Cầu Giẽ, Trung tá Phạm Đức Hoàng, Đội trưởng Đội CSGT đường bộ số 14, cho biết: “Đội CSGT đường bộ số 14, Phòng CSGT HN đã chủ động rà soát để tham mưu, đề xuất kiến nghị với lãnh đạo Phòng, lãnh đạo Công an thành phố, từ đó tham mưu cho Thành ủy và Ủy ban nhân dân thành phố giải quyết các điểm ùn tắc tại nút giao Đỗ Mười – Giải Phóng và nút giao Quốc lộ 1B – Đỗ Mười.",
+        "Có thể nói, đây là hai ‘điểm nghẽn’ về ùn tắc giao thông trọng điểm ở khu vực cửa ngõ phía Nam Thủ đô.",
+        "Ngay trong đêm ngày 1/1, Phòng CSGT đã phối hợp với Sở Xây dựng và ban quản lý dự án giao thông thành phố thảm lại mặt đường, dỡ bỏ rào chắn để thông tuyến quốc lộ 1A từ Km 185 (trước Binh đoàn 384, Lữ 205, tiểu đoàn 78) đến Km 186+ 400 (nút giao Ngũ Hiệp) đồng thời hoàn thiện tổ chức giao thông như sơn vạch kẻ đường, cắm biển báo… Ghi nhận hiện tại tuyến quốc lộ 1A đoạn từ khu công nghiệp Ngọc Hồi hướng về Trung tâm thành phố đã đưa vào vận hành với 4 làn xe.",
+        "Trong đó có việc điều chỉnh, duy tu hệ thống vạch sơn, lắp đặt và điều chỉnh biển báo cấm rẽ, cấm quay đầu, hạn chế phương tiện theo khung giờ tại nhiều nút giao; thu hẹp, dỡ bỏ rào chắn thi công, thu hồi các điểm trông giữ xe gây cản trở giao thông."
+      ],
+      "directionEvidence": [
+        "Theo Phòng Cảnh sát giao thông Hà Nội, trong số 51 điểm ùn tắc thường xuyên, có tới 16 vị trí liên quan đến các công trình đang rào chắn thi công.",
+        "\"Đường thông giữa ngõ 15 Ngọc Hồi đến cao tốc chắc chắn nó sẽ giảm tải ách tắc giao thông rất nhiều.\"",
+        "Ngay trong đêm ngày 1/1, Phòng CSGT đã phối hợp với Sở Xây dựng và ban quản lý dự án giao thông thành phố thảm lại mặt đường, dỡ bỏ rào chắn để thông tuyến quốc lộ 1A từ Km 185 (trước Binh đoàn 384, Lữ 205, tiểu đoàn 78) đến Km 186+ 400 (nút giao Ngũ Hiệp) đồng thời hoàn thiện tổ chức giao thông như sơn vạch kẻ đường, cắm biển báo… Ghi nhận hiện tại tuyến quốc lộ 1A đoạn từ khu công nghiệp Ngọc Hồi hướng về Trung tâm thành phố đã đưa vào vận hành với 4 làn xe."
+      ],
+      "mapping": {
+        "coordinates": null,
+        "osmWayIds": [],
+        "graphEdgeIds": [],
+        "status": "pending_geocoding"
+      }
+    },
+    {
+      "sourceArticleIndex": 7,
+      "sourceUrl": "https://vovgiaothong.vn/newsaudio/xen-dai-phan-cach-mo-rong-duong-nut-giao-thong-phia-nam-ha-noi-bot-un-tac-d55935.html",
+      "title": "Xén dải phân cách, mở rộng đường, nút giao thông phía Nam Hà Nội bớt ùn tắc",
+      "eventKind": "invalid_content",
+      "contentQuality": {
+        "status": "invalid",
+        "reasons": [
+          "Nội dung không khớp chủ đề giao thông của tiêu đề"
+        ]
+      },
+      "actionable": false,
+      "requiresReview": true,
+      "confidence": "low",
+      "publishedAt": "2026-10-10T05:35:00.000Z",
+      "schedules": [],
+      "effectiveDateEvidence": [
+        "10/10/1954",
+        "10/10/2026"
+      ],
+      "causes": [
+        "bottleneck",
+        "traffic_organization"
+      ],
+      "vehicleTypes": [],
+      "locationEvidence": [
+        "Công trình theo lệnh khẩn cấp cải tạo hạ tầng, tổ chức giao thông khu vực nút giao Pháp Vân, Bến xe Nước Ngầm và ngõ 15 Ngọc Hồi (nay là phố Bùi Huy Đáp) phát huy hiệu quả làm giảm điểm nghẽn ùn tắc tại khu vực cửa ngõ phía Nam Hà Nội."
+      ],
+      "directionEvidence": [
+        "Tuyến đường được quy hoạch với mặt cắt ngang từ 40 đến 50m, chia thành 13 đoạn để triển khai theo nhiều hình thức đầu tư khác nhau."
+      ],
+      "mapping": {
+        "coordinates": null,
+        "osmWayIds": [],
+        "graphEdgeIds": [],
+        "status": "pending_geocoding"
+      }
+    },
+    {
+      "sourceArticleIndex": 8,
+      "sourceUrl": "https://vovgiaothong.vn/newsaudio/ha-noi-tap-trung-giai-quyet-un-tac-tai-cong-trinh-trong-diem-d51987.html",
+      "title": "Hà Nội: Tập trung giải quyết ùn tắc tại công trình trọng điểm",
+      "eventKind": "recurring_congestion",
+      "contentQuality": {
+        "status": "valid",
+        "reasons": []
+      },
+      "actionable": true,
+      "requiresReview": true,
+      "confidence": "high",
+      "publishedAt": "2026-04-19T07:05:00.000Z",
+      "schedules": [
+        {
+          "rawText": "từ 6:30 đến 9:00",
+          "startTime": "06:30",
+          "endTime": "09:00"
+        },
+        {
+          "rawText": "từ 16:00 đến 19:30",
+          "startTime": "16:00",
+          "endTime": "19:30"
+        }
+      ],
+      "effectiveDateEvidence": [],
+      "causes": [
+        "construction",
+        "bottleneck",
+        "illegal_parking"
+      ],
+      "vehicleTypes": [],
+      "locationEvidence": [
+        "Đồng thời, chúng tôi thường xuyên nhắc nhở nhà thầu đảm bảo che chắn công trình, giữ gìn hành lang an toàn giao thông đường bộ, giúp tình hình ùn tắc trên địa bàn giảm đáng kể\".",
+        "Tuy nhiên, việc rào chắn, thu hẹp lòng đường tại các khu vực trung tâm đã tạo ra áp lực vô cùng lớn lên hạ tầng giao thông vốn đã đông đúc, đặc biệt là trong các khung giờ cao điểm.",
+        "Tại khu vực quản lý của Đội CSGT đường bộ số 3, các dự án lớn như Vành đai 1 và Metro Nhổn - ga Hà Nội đang rào chắn chiếm dụng một phần đáng kể lòng đường.",
+        "Để người dân không phải \"chôn chân\" hàng giờ, hàng ngày Đội CSGT số 3 đã bố trí lực lượng làm nhiệm vụ phân luồng, điều tiết giao thông tại các nút giao trọng điểm như La Thành - Giảng Võ, La Thành - Hoàng Cầu hay Cát Linh - Giảng Võ ngay từ tờ mờ sáng.",
+        "Tranh thủ phút nghỉ ngắn khi dòng xe vừa được khơi thông, Đại úy Hoàng Tuấn Anh, cán bộ Đội CSGT đường bộ số 3, chia sẻ về những giải pháp mà đơn vị đang quyết liệt triển khai: \"Hiện nay trên địa bàn Đội CSGT số 3, đặc biệt là tuyến đường La Thành đang thi công Vành đai 1, đơn vị đã bố trí cán bộ cắm chốt tại các nút trọng điểm như La Thành - Giảng Võ để phân luồng.",
+        "Không chỉ tập trung phân luồng, hướng dẫn lực lượng CSGT còn chủ động phối hợp với Sở Xây dựng HN và các nhà thầu để rà soát hiện trường.",
+        "Một giải pháp kỹ thuật hiệu quả đã được áp dụng là yêu cầu thu hẹp rào chắn đến mức tối đa có thể để mở rộng thêm mặt đường cho phương tiện lưu thông, đồng thời bố trí các lối đi bộ tạm dọc theo hàng rào công trường để bảo đảm an toàn cho người dân.",
+        "Thực hiện Kế hoạch 332 của Công an Thành phố Hà Nội về tháo gỡ các \"điểm nghẽn\" giao thông, Công an phường Văn Miếu đã phối hợp chặt chẽ với CSGT để lập lại trật tự.",
+        "Tại ngã ba Quốc Tử Giám - Văn Miếu, lực lượng Công an phường cùng an ninh cơ sở đang tích cực phân luồng và xử lý các trường hợp lấn chiếm vỉa hè, lòng đường để kinh doanh.",
+        "Tại phố Quốc Tử Giám có ga S11 đang thi công, Công an phường phối hợp chặt chẽ với Đội CSGT số 3 tổ chức phân luồng vào các giờ cao điểm sáng và chiều,."
+      ],
+      "directionEvidence": [
+        "Một giải pháp kỹ thuật hiệu quả đã được áp dụng là yêu cầu thu hẹp rào chắn đến mức tối đa có thể để mở rộng thêm mặt đường cho phương tiện lưu thông, đồng thời bố trí các lối đi bộ tạm dọc theo hàng rào công trường để bảo đảm an toàn cho người dân.",
+        "Tại đây, áp lực không chỉ đến từ rào chắn mà còn từ tình trạng giao thông tĩnh, xe dừng đỗ trái phép gây cản trở giao thông.",
+        "Theo Trung tá Phạm Ngọc Hùng, các ca trực được duy trì đều đặn từ 6:30 đến 9:00 sáng và từ 16:00 đến 19:30 chiều."
+      ],
+      "mapping": {
+        "coordinates": null,
+        "osmWayIds": [],
+        "graphEdgeIds": [],
+        "status": "pending_geocoding"
+      }
+    },
+    {
+      "sourceArticleIndex": 9,
+      "sourceUrl": "https://vovgiaothong.vn/newsaudio/trung-tam-du-lieu-giao-thong-thong-nhat-khi-du-lieu-di-theo-hanh-trinh-d55625.html",
+      "title": "Trung tâm Dữ liệu giao thông thống nhất: Khi dữ liệu đi theo hành trình",
+      "eventKind": "traffic_technology",
+      "contentQuality": {
+        "status": "valid",
+        "reasons": []
+      },
+      "actionable": false,
+      "requiresReview": true,
+      "confidence": "medium",
+      "publishedAt": "2026-09-28T00:27:00.000Z",
+      "schedules": [],
+      "effectiveDateEvidence": [],
+      "causes": [
+        "traffic_organization",
+        "excessive_demand",
+        "collision_or_incident"
+      ],
+      "vehicleTypes": [],
+      "locationEvidence": [
+        "Biết trước tuyến nào ùn tắc, có tai nạn hay sự cố mình có thể chủ động đổi đường, để đưa khách đến nơi nhanh và thuận lợi hơn.",
+        "Một vụ tai nạn được phát hiện sớm có thể giúp lực lượng chức năng xử lý nhanh hơn, người đi đường chủ động tránh ùn tắc."
+      ],
+      "directionEvidence": [
+        "Hệ thống sẽ được tổ chức theo hướng điều phối tập trung, phân cấp thực hiện, với Trung tâm cấp 1 đặt tại Cục Cảnh sát giao thông, Bộ Công an và các Trung tâm cấp 2 tại phòng Cảnh sát giao thông Công an các tỉnh, thành phố.",
+        "TS Nguyễn Đình Thạo, Giảng viên Khoa Công trình và Môi trường, Trường Đại học Giao thông Vận tải Hà Nội cho biết, việc kết nối dữ liệu giữa các cấp, các địa phương sẽ tạo ra một hệ thống thông tin liền mạch: “Nếu mà có một hệ thống đồng bộ từ cấp trung ương đến địa phương, như vậy thì chúng ta không bị vấn đề ngắt quãng hoặc bị điểm mù về thông tin dữ liệu trên toàn bộ, trên toàn quốc, ở trung ương sẽ nhìn thấy dữ liệu của toàn bộ, toàn quốc, của nhiều địa phương.",
+        "Chỉ khi nào sự việc lan rộng đến ra nhiều địa phương thì trên trung ương có thể thực hiện được các việc điều động, điều phối ở cấp cao hơn.”",
+        "Biết trước tuyến nào ùn tắc, có tai nạn hay sự cố mình có thể chủ động đổi đường, để đưa khách đến nơi nhanh và thuận lợi hơn.",
+        "Mình đi làm giờ cao điểm, chỉ cần biết trước một đoạn đang tắc là có thể đổi đường, chứ đến nơi rồi mới biết thì vừa mất thời gian, vừa rất khó xoay xở.”",
+        "Như vậy, dữ liệu giao thông không chỉ phục vụ cơ quan quản lý, mà có thể đi vào những quyết định cụ thể trên đường, từ xử lý sự cố đến lựa chọn hành trình và tổ chức vận tải.",
+        "Đặc biệt với những dữ liệu liên quan đến phương tiện và hành trình, bảo vệ dữ liệu là yêu cầu cần được tính đến ngay từ khi xây dựng hệ thống dùng chung.",
+        "Từ những hình ảnh trên camera đến dữ liệu về phương tiện, lưu lượng và tình trạng giao thông, khi được kết nối và khai thác đúng cách, những thông tin tưởng như rời rạc có thể trở thành cơ sở cho cách điều hành giao thông chủ động hơn.",
+        "Và khi dữ liệu được kết nối từ một tuyến đường, một địa phương đến phạm vi toàn quốc, hành trình của dữ liệu cũng trở thành một phần của hành trình giao thông – từ hệ thống quản lý đến từng con đường, từng phương tiện và từng người tham gia giao thông.",
+        "Đáng chú ý, có 105 trường hợp chạy quá tốc độ trên 20 km/h, tiềm ẩn nguy cơ cao dẫn đến tai nạn giao thông."
+      ],
+      "mapping": {
+        "coordinates": null,
+        "osmWayIds": [],
+        "graphEdgeIds": [],
+        "status": "pending_geocoding"
+      }
+    },
+    {
+      "sourceArticleIndex": 10,
+      "sourceUrl": "https://vovgiaothong.vn/newsaudio/khong-the-cham-hon-ha-noi-bat-dau-tu-nhung-ngay-cuoi-tuan-xanh-d52141.html",
+      "title": "Không thể chậm hơn, Hà Nội bắt đầu từ những ngày cuối tuần xanh",
+      "eventKind": "policy_analysis",
+      "contentQuality": {
+        "status": "valid",
+        "reasons": []
+      },
+      "actionable": false,
+      "requiresReview": true,
+      "confidence": "low",
+      "publishedAt": "2026-04-26T07:09:35.000Z",
+      "schedules": [],
+      "effectiveDateEvidence": [
+        "từ ngày 1/7/2026",
+        "1/7/2026",
+        "từ ngày 1/7",
+        "11/20"
+      ],
+      "causes": [
+        "excessive_demand",
+        "illegal_parking"
+      ],
+      "vehicleTypes": [
+        "bus"
+      ],
+      "locationEvidence": [],
+      "directionEvidence": [
+        "“Khách chủ yếu đi vào trung tâm, nếu bị hạn chế thì chúng tôi phải đi vòng hoặc không nhận được cuốc, ảnh hưởng trực tiếp đến thu nhập\".",
+        "“Tôi thấy phố đi bộ rộng hơn, ít xe cộ, không khí dễ chịu thì trải nghiệm du lịch chắc chắn sẽ tốt hơn, mà như thế thì chắc chắn nhiều du khách sẽ đến Hà Nội, kéo theo nhiều thứ phát triển, chúng ta chịu hy sinh một chút nhưng cái lợi sẽ được nhiều hơn\".",
+        "Đặc biệt, cần có cơ chế phù hợp để giảm tác động đến nhóm thu nhập thấp, người giao hàng, tài xế công nghệ… là những đối tượng dễ bị ảnh hưởng nhất."
+      ],
+      "mapping": {
+        "coordinates": null,
+        "osmWayIds": [],
+        "graphEdgeIds": [],
+        "status": "missing_location"
+      }
+    },
+    {
+      "sourceArticleIndex": 11,
+      "sourceUrl": "https://vovgiaothong.vn/news/them-doi-mat-giup-nguoi-dan-tranh-un-tac-d53972.amp",
+      "title": "Thêm \"đôi mắt\" giúp người dân tránh ùn tắc",
+      "eventKind": "traffic_technology",
+      "contentQuality": {
+        "status": "valid",
+        "reasons": []
+      },
+      "actionable": false,
+      "requiresReview": true,
+      "confidence": "medium",
+      "publishedAt": "2026-07-19T12:35:00.000Z",
+      "schedules": [],
+      "effectiveDateEvidence": [
+        "từ ngày 15/7"
+      ],
+      "causes": [
+        "traffic_organization",
+        "illegal_parking",
+        "collision_or_incident",
+        "weather"
+      ],
+      "vehicleTypes": [],
+      "locationEvidence": [
+        "Chỉ cần ngước nhìn lên những tấm màn hình LED mới xuất hiện tại các nút giao lớn, người tham gia giao thông ở Hà Nội đã có thêm một nguồn thông tin để chủ động lựa chọn lộ trình trước khi đi vào khu vực ùn tắc, tai nạn hay ngập úng.",
+        "Khi người lái xe biết trước phía trước đang ùn tắc để chủ động chuyển hướng, áp lực lên các tuyến đường cũng sẽ giảm đáng kể.",
+        "Các tình hình về trật tự an toàn giao thông, tình hình giao thông xung quanh khu vực lắp đặt biển báo điện tử, hoặc các phương án phân luồng giao thông, rồi là dữ liệu thời gian thực liên quan đến hoạt động của hệ thống.",
+        "Ví dụ khi xảy ra tai nạn tại một nút giao nào đấy, có thể gửi hình ảnh vi phạm, tai nạn đó lên, sau đó chúng tôi sẽ áp dụng một số thuật toán để tính toán, đưa ra các phương án phân luồng tối ưu, sau đó hiển thị lên cho người dân thực hiện nhằm phòng tránh đi vào khu vực tai nạn đó để hỗ trợ cho các lực lượng giải quyết vụ tai nạn một cách nhanh nhất, và thứ hai là tránh ùn tắc giao thông.\""
+      ],
+      "directionEvidence": [
+        "Thông tin giao thông đến tài xế theo thời gian thực",
+        "Các tình hình về trật tự an toàn giao thông, tình hình giao thông xung quanh khu vực lắp đặt biển báo điện tử, hoặc các phương án phân luồng giao thông, rồi là dữ liệu thời gian thực liên quan đến hoạt động của hệ thống."
+      ],
+      "mapping": {
+        "coordinates": null,
+        "osmWayIds": [],
+        "graphEdgeIds": [],
+        "status": "pending_geocoding"
+      }
+    },
+    {
+      "sourceArticleIndex": 12,
+      "sourceUrl": "https://vovgiaothong.vn/news/ha-noi-tu-09-10-dieu-chinh-giao-thong-tren-vanh-dai-1-doan-hoang-cau--voi-phuc-d55913.amp",
+      "title": "Hà Nội: Từ 09/10, điều chỉnh giao thông trên Vành đai 1 đoạn Hoàng Cầu - Voi Phục",
+      "eventKind": "planned_restriction",
+      "contentQuality": {
+        "status": "valid",
+        "reasons": []
+      },
+      "actionable": true,
+      "requiresReview": true,
+      "confidence": "high",
+      "publishedAt": "2026-10-09T07:24:00.000Z",
+      "schedules": [],
+      "effectiveDateEvidence": [
+        "09/10",
+        "Từ ngày 9/10/2026",
+        "10/10",
+        "Từ ngày 9/10/2026",
+        "10/10",
+        "từ ngày 9/10/2026",
+        "1/9/2026",
+        "10/10/2026"
+      ],
+      "causes": [
+        "construction",
+        "traffic_organization",
+        "illegal_parking"
+      ],
+      "vehicleTypes": [
+        "bus"
+      ],
+      "locationEvidence": [
+        "Từ ngày 9/10/2026, Hà Nội triển khai phương án tổ chức giao thông mới trên tuyến Vành đai 1, đoạn Hoàng Cầu – Voi Phục, nhằm bảo đảm an toàn, hạn chế ùn tắc và chuẩn bị cho kế hoạch thông xe toàn tuyến vào ngày 10/10.",
+        "Cụ thể, trên tuyến chính Vành đai 1, đoạn từ nút giao Hoàng Cầu đến gần nút giao Giảng Võ – Láng Hạ, các phương tiện lưu thông theo hai chiều đường riêng biệt, sử dụng bề rộng mặt đường theo thiết kế đã được phê duyệt.",
+        "Tương tự, đoạn từ nút giao Giảng Võ đến Nguyễn Chí Thanh và từ Nguyễn Chí Thanh đến Voi Phục cũng được tổ chức lưu thông theo hai chiều đường riêng biệt, áp dụng với tất cả các loại phương tiện.",
+        "Đáng chú ý, trên đường La Thành, các phương tiện chỉ được lưu thông một chiều theo hướng từ Nguyễn Chí Thanh đến Voi Phục.",
+        "Để bảo đảm việc đi lại an toàn, Sở Xây dựng Hà Nội yêu cầu Ban Quản lý dự án đầu tư xây dựng công trình dân dụng thành phố khẩn trương hoàn thiện hệ thống biển báo, vạch sơn, rào chắn và triển khai phương án phân luồng đã được chấp thuận.",
+        "Đồng thời, phối hợp với Ban Quản lý Đường sắt đô thị Hà Nội thống nhất phương án rào chắn tại nút giao Nguyễn Chí Thanh; đẩy nhanh thi công các hạng mục cầu cạn tại khu vực Giảng Võ – Láng Hạ và Nguyễn Chí Thanh.",
+        "Người tham gia giao thông qua khu vực cần chú ý hệ thống biển báo, hướng dẫn của lực lượng chức năng, đặc biệt tại các nút giao còn đang thi công và đoạn đường La Thành tổ chức lưu thông một chiều."
+      ],
+      "directionEvidence": [
+        "Theo Thông báo số 1489/TB-SXD của Sở Xây dựng Hà Nội, phương án tổ chức giao thông mới được áp dụng từ ngày 9/10/2026 cho đến khi có thông báo thay thế.",
+        "Cụ thể, trên tuyến chính Vành đai 1, đoạn từ nút giao Hoàng Cầu đến gần nút giao Giảng Võ – Láng Hạ, các phương tiện lưu thông theo hai chiều đường riêng biệt, sử dụng bề rộng mặt đường theo thiết kế đã được phê duyệt.",
+        "Tương tự, đoạn từ nút giao Giảng Võ đến Nguyễn Chí Thanh và từ Nguyễn Chí Thanh đến Voi Phục cũng được tổ chức lưu thông theo hai chiều đường riêng biệt, áp dụng với tất cả các loại phương tiện.",
+        "Đáng chú ý, trên đường La Thành, các phương tiện chỉ được lưu thông một chiều theo hướng từ Nguyễn Chí Thanh đến Voi Phục.",
+        "Người tham gia giao thông qua khu vực cần chú ý hệ thống biển báo, hướng dẫn của lực lượng chức năng, đặc biệt tại các nút giao còn đang thi công và đoạn đường La Thành tổ chức lưu thông một chiều."
+      ],
+      "mapping": {
+        "coordinates": null,
+        "osmWayIds": [],
+        "graphEdgeIds": [],
+        "status": "pending_geocoding"
+      }
+    }
+  ]
+}

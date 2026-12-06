@@ -6,7 +6,6 @@ import morgan from "morgan";
 import healthRoutes from "./routes/healthRoutes.js";
 import errorMiddleware from "./middlewares/errorMiddleware.js";
 import floodRoutes from "./routes/floodRoutes.js";
-import devRoutes from "./routes/devRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import adminFloodRoutes from "./routes/adminFloodRoutes.js";
 import placeRoutes from "./routes/placeRoutes.js";
@@ -15,6 +14,8 @@ import adminFloodReportRoutes from "./routes/adminFloodReportRoutes.js";
 import adminUserRoutes from "./routes/adminUserRoutes.js";
 import routingRoutes from "./routes/routingRoutes.js";
 import adminAvoidanceRoutes from "./routes/adminAvoidanceRoutes.js";
+import adminSourceArticleRoutes from "./routes/adminSourceArticleRoutes.js";
+import adminTrafficRoutes from "./routes/adminTrafficRoutes.js";
 
 const app = express();
 
@@ -40,16 +41,14 @@ app.use("/api/flood-events", floodRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/admin/flood-events", adminFloodRoutes);
 
-// Chỉ mở API khảo sát khi cấu hình rõ development.
-if (process.env.NODE_ENV === "development") {
-  app.use("/api/dev", devRoutes);
-}
 app.use("/api/places", placeRoutes);
 app.use("/api/flood-reports", floodReportRoutes);
 app.use("/api/admin/flood-reports", adminFloodReportRoutes);
 app.use("/api/admin/users", adminUserRoutes);
 app.use("/api/routing", routingRoutes);
 app.use("/api/admin/routing-avoidances", adminAvoidanceRoutes);
+app.use("/api/admin/source-articles", adminSourceArticleRoutes);
+app.use("/api/admin/traffic-events", adminTrafficRoutes);
 
 // Xử lý đường dẫn không tồn tại và lỗi.
 // Phải đặt sau các routes.

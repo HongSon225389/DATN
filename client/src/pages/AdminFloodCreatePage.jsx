@@ -1,20 +1,23 @@
 import { useRef, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../contexts/authContextValue";
 import LocationPicker from "../components/LocationPicker";
 import adminFloodService from "../services/adminFloodService";
 
 export default function AdminFloodCreatePage() {
   const { token, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const sourceArticle = location.state?.sourceArticle ?? null;
 
   const submitting = useRef(false);
 
   const [coordinates, setCoordinates] = useState(null);
-  const [dataMode, setDataMode] = useState("current");
+  const [dataMode, setDataMode] = useState(sourceArticle ? "historical" : "current");
   const [status, setStatus] = useState("flooded");
   const [depthKnown, setDepthKnown] = useState(false);
+  const [createAvoidanceAfterPublish, setCreateAvoidanceAfterPublish] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -31,6 +34,7 @@ export default function AdminFloodCreatePage() {
       return;
     }
 
+    const publishNow = event.nativeEvent.submitter?.value === "publish";
     const form = new FormData(event.currentTarget);
     const title = String(form.get("title") || "").trim();
     const address = String(form.get("address") || "").trim();
@@ -97,21 +101,41 @@ export default function AdminFloodCreatePage() {
       observedAt: null,
 
       note,
+      sourceArticleId: sourceArticle?.id ?? null,
     };
+
+    if (publishNow && !window.confirm(
+      "Đăng điểm ngập này lên bản đồ ngay? Hãy chắc chắn bạn đã kiểm tra địa chỉ, tọa độ và tình trạng ngập.",
+    )) return;
 
     submitting.current = true;
     setLoading(true);
 
     try {
-      await adminFloodService.createFloodEvent({
+      const response = await adminFloodService.createFloodEvent({
         token,
         data: payload,
+        publish: publishNow,
       });
+
+      if (publishNow && createAvoidanceAfterPublish) {
+        const eventId = response.data?.floodEvent?._id;
+        navigate("/admin/flood-events", {
+          replace: true,
+          state: {
+            successMessage: "Đã đăng điểm ngập. Hãy khoanh vùng đường cần tránh nếu đã xác định rõ.",
+            selectedEvent: eventId ? { id: eventId, mode: "avoidance" } : null,
+          },
+        });
+        return;
+      }
 
       navigate("/admin/flood-events", {
         replace: true,
         state: {
-          successMessage: "Đã tạo bản nháp. Điểm ngập chưa được công khai.",
+          successMessage: publishNow
+            ? "Đã đăng điểm ngập lên bản đồ."
+            : "Đã tạo bản nháp. Điểm ngập chưa được công khai.",
         },
       });
     } catch (error) {
@@ -128,7 +152,7 @@ export default function AdminFloodCreatePage() {
   };
 
   return (
-    <main className="admin-page">
+    <main className="admin-page admin-create-page">
       <header className="admin-heading">
         <div>
           <h1>Tạo điểm ngập</h1>
@@ -136,7 +160,13 @@ export default function AdminFloodCreatePage() {
         </div>
       </header>
 
-      <form className="admin-panel admin-form" onSubmit={handleSubmit}>
+      {sourceArticle && (
+        <p className="admin-success-message" role="status">
+          Đang tạo bản nháp từ bài crawler đã duyệt: {sourceArticle.title}. Hãy tự xác minh và chọn tọa độ trên bản đồ.
+        </p>
+      )}
+
+      <form className="admin-panel admin-form flood-create-form" onSubmit={handleSubmit}>
         <fieldset disabled={loading}>
           <legend>Thông tin địa điểm</legend>
 
@@ -147,6 +177,7 @@ export default function AdminFloodCreatePage() {
             required
             maxLength={200}
             placeholder="Ví dụ: Ngập khu vực đường..."
+            defaultValue={sourceArticle?.title ?? ""}
           />
 
           <label htmlFor="flood-address">Địa chỉ *</label>
@@ -156,6 +187,7 @@ export default function AdminFloodCreatePage() {
             required
             maxLength={1000}
             rows={2}
+            defaultValue={sourceArticle?.suggestedLocations?.[0] ?? ""}
           />
 
           <label>Vị trí trên bản đồ *</label>
@@ -172,6 +204,7 @@ export default function AdminFloodCreatePage() {
             maxLength={1000}
             rows={2}
             placeholder="Mốc nhận diện hoặc phạm vi cần kiểm tra"
+            defaultValue={sourceArticle ? `Nguồn crawler: ${sourceArticle.url}` : ""}
           />
         </fieldset>
 
@@ -200,6 +233,7 @@ export default function AdminFloodCreatePage() {
                 name="observedDate"
                 type="date"
                 required={dataMode === "historical"}
+                defaultValue={sourceArticle?.publishedAt?.slice(0, 10) ?? ""}
               />
             </div>
 
@@ -289,6 +323,7 @@ export default function AdminFloodCreatePage() {
             maxLength={2000}
             rows={4}
             placeholder="Căn cứ xác nhận và những thông tin cần lưu lại"
+            defaultValue={sourceArticle ? `Bài nguồn đã được duyệt: ${sourceArticle.title} (${sourceArticle.url})` : ""}
           />
         </fieldset>
 
@@ -298,12 +333,28 @@ export default function AdminFloodCreatePage() {
           </p>
         )}
 
+        <label className="post-publish-option">
+          <input
+            type="checkbox"
+            checked={createAvoidanceAfterPublish}
+            onChange={(event) => setCreateAvoidanceAfterPublish(event.target.checked)}
+          />
+          <span>
+            <strong>Sau khi đăng, tạo vùng tránh ngay</strong>
+            <small>Không bắt buộc. Bỏ chọn nếu chưa xác định rõ phạm vi đường bị ngập.</small>
+          </span>
+        </label>
+
         <div className="admin-form-actions">
-          <button type="submit" className="refresh-button" disabled={loading}>
-            {loading ? "Đang lưu…" : "Lưu bản nháp"}
+          <button type="submit" name="submitAction" value="draft" className="draft-button" disabled={loading}>
+            {loading ? "Đang xử lý…" : "Lưu bản nháp"}
           </button>
 
-          {!loading && <Link to="/admin/flood-events">Hủy</Link>}
+          <button type="submit" name="submitAction" value="publish" className="publish-button" disabled={loading}>
+            {loading ? "Đang xử lý…" : "Đăng lên"}
+          </button>
+
+          {!loading && <Link className="cancel-link" to="/admin/flood-events">Hủy</Link>}
         </div>
       </form>
     </main>

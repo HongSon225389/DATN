@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import FloodDetails from "./components/FloodDetails";
 import HanoiMap from "./components/HanoiMap";
@@ -21,6 +21,14 @@ export default function App() {
   const [routePickMode, setRoutePickMode] = useState(null);
   const [routeResult, setRouteResult] = useState(null);
   const panelRef = useRef(null);
+  const floodListScrollRef = useRef(0);
+  const restoreFloodListScrollRef = useRef(false);
+
+  useLayoutEffect(() => {
+    if (selectedEvent || !restoreFloodListScrollRef.current || !panelRef.current) return;
+    panelRef.current.scrollTop = floodListScrollRef.current;
+    restoreFloodListScrollRef.current = false;
+  }, [selectedEvent]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -48,6 +56,9 @@ export default function App() {
   }, [reloadKey]);
 
   const selectEvent = (event, fromMap = false) => {
+    if (!selectedEvent && panelRef.current) {
+      floodListScrollRef.current = panelRef.current.scrollTop;
+    }
     setSelectedEvent(event);
     const coordinates = event.location?.coordinates;
     if (Array.isArray(coordinates) && coordinates.length === 2 && coordinates.every(Number.isFinite)) {
@@ -57,6 +68,11 @@ export default function App() {
     if (fromMap && window.matchMedia("(max-width: 700px)").matches) {
       panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
+  };
+
+  const closeEvent = () => {
+    restoreFloodListScrollRef.current = true;
+    setSelectedEvent(null);
   };
 
   const selectRoutePoint = ([lat, lng]) => {
@@ -106,8 +122,8 @@ export default function App() {
               </div>
               {selectedEvent ? (
                 <>
-                  <button type="button" className="back-button" onClick={() => setSelectedEvent(null)}>← Danh sách địa điểm</button>
-                  <FloodDetails event={selectedEvent} onClose={() => setSelectedEvent(null)} />
+                  <button type="button" className="back-button" onClick={closeEvent}>← Danh sách địa điểm</button>
+                  <FloodDetails event={selectedEvent} onClose={closeEvent} />
                 </>
               ) : (
                 <div className="flood-list">

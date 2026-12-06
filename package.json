@@ -1,9 +1,8 @@
 {
   "name": "hanoi-flood-routing",
   "version": "1.0.0",
-  "description": "",
+  "description": "Bản đồ và tìm đường tránh ngập tại Hà Nội",
   "private": true,
-  "main": "index.js",
   "scripts": {
     "dev": "concurrently -k -n ROUTER,API,WEB \"set PYTHONUTF8=1&& py -3 tools/routing-rules/graph_viewer.py --graph data/routing-graph/20261029T111208298189Z --snapshot data/osm-survey/20261028T094314131389Z --port 8777\" \"npm run dev --prefix server\" \"npm run dev --prefix client -- --port 5173 --strictPort\"",
     "dev:server": "npm run dev --prefix server",
@@ -15,7 +14,6 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
   "devDependencies": {
     "concurrently": "^10.0.6"
   }

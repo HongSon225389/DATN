@@ -7,7 +7,11 @@
   "type": "module",
   "scripts": {
     "dev": "nodemon src/server.js",
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "crawl:flood": "node scripts/crawl-flood-sources.js",
+    "crawl:traffic": "node scripts/crawl-traffic-sources.js",
+    "extract:traffic": "node scripts/extract-traffic-candidates.js",
+    "test:crawler": "node --test test/*.test.js"
   },
   "keywords": [],
   "author": "",

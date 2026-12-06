@@ -8,6 +8,7 @@ const findRoute = async ({
   end,
   weight,
   avoidFlood,
+  useTraffic,
   scheduleMode,
   scheduleAt,
   signal,
@@ -20,6 +21,7 @@ const findRoute = async ({
     mode: profile === "walking" ? "strict" : "diagnostic",
     max_snap: "300",
     avoid_flood: avoidFlood ? "true" : "false",
+    use_traffic: useTraffic ? "true" : "false",
   });
 
   if (scheduleMode !== "none") {

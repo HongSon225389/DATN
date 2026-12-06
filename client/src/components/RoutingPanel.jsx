@@ -43,6 +43,7 @@ export default function RoutingPanel({
   const [profile, setProfile] = useState("car");
   const [weight, setWeight] = useState("distance");
   const [avoidFlood, setAvoidFlood] = useState(false);
+  const [useTraffic, setUseTraffic] = useState(true);
   const [scheduleMode, setScheduleMode] = useState("none");
   const [scheduleAt, setScheduleAt] = useState(currentLocalMinute);
   const [loading, setLoading] = useState(false);
@@ -84,6 +85,7 @@ export default function RoutingPanel({
         end,
         weight,
         avoidFlood,
+        useTraffic,
         scheduleMode,
         scheduleAt,
       });
@@ -240,6 +242,18 @@ export default function RoutingPanel({
         <span>
           <strong>Tránh vùng ngập đã duyệt</strong>
           <small>Chỉ áp dụng polygon thật đã được admin xác minh.</small>
+        </span>
+      </label>
+
+      <label className="route-toggle">
+        <input
+          type="checkbox"
+          checked={useTraffic}
+          onChange={(event) => setUseTraffic(event.target.checked)}
+        />
+        <span>
+          <strong>Tính theo tắc nghẽn đã duyệt</strong>
+          <small>Giữ nguyên đường đi được, nhưng tăng thời gian trên đoạn đang tắc.</small>
         </span>
       </label>
 

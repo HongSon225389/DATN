@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../contexts/authContextValue";
 import floodReportService from "../services/floodReportService";
+import Pagination from "../components/Pagination";
 
 const labels = {
   pending: "Chờ xác minh",
@@ -212,29 +213,11 @@ export default function ReportListPage({ admin = false }) {
               </div>
             )}
 
-            <div className="admin-pagination">
-              <button
-                type="button"
-                className="refresh-button"
-                disabled={filters.page <= 1}
-                onClick={() => changePage(filters.page - 1)}
-              >
-                Trước
-              </button>
-
-              <span>
-                Trang {filters.page}/{Math.max(1, result.pagination.totalPages)}
-              </span>
-
-              <button
-                type="button"
-                className="refresh-button"
-                disabled={filters.page >= result.pagination.totalPages}
-                onClick={() => changePage(filters.page + 1)}
-              >
-                Sau
-              </button>
-            </div>
+            <Pagination
+              page={filters.page}
+              totalPages={result.pagination.totalPages}
+              onPageChange={changePage}
+            />
           </>
         )}
       </section>

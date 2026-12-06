@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { Link, NavLink, Outlet } from "react-router";
 
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../contexts/authContextValue";
 
 export default function PublicLayout() {
   const { user, logout } = useAuth();

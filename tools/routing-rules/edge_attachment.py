@@ -23,7 +23,7 @@ def candidates(router,point,weight,max_m):
         groups[key]['directions'].append(eid)
     return sorted(groups.values(),key=lambda x:(x['offset_m'],x['edge_id']))
 
-def route_edges(router,start,end,weight='distance',mode='strict',max_snap_m=100,max_states=150000,max_seconds=15,start_edge=None,end_edge=None,blocked_edge_ids=None):
+def route_edges(router,start,end,weight='distance',mode='strict',max_snap_m=100,max_states=150000,max_seconds=15,start_edge=None,end_edge=None,blocked_edge_ids=None,edge_time_multipliers=None):
     # Delegate validation and coverage semantics to the established search.
     if mode not in {'strict','diagnostic'} or weight not in {'distance','time'} or not 0<max_snap_m<=500:raise ValueError('Chế độ/trọng số/giới hạn nối không hợp lệ')
     coordinate(start);coordinate(end)
@@ -45,7 +45,11 @@ def route_edges(router,start,end,weight='distance',mode='strict',max_snap_m=100,
         fraction=project(c['position'],[na['lon'],na['lat']],[nb['lon'],nb['lat']])[0]
         if blocked.intersection(c['directions']) and 1e-9<fraction<1-1e-9:
             return {'state':'endpoint_blocked_by_flood','blocked_endpoint':role,'route':None,'attachment_method':'edge_projection','snapped_start':a,'snapped_end':b,'start_candidates':ca[:8],'end_candidates':cb[:8]}
-    g={**router.g,'nodes':dict(router.g['nodes']),'edges':{eid:e for eid,e in router.edges.items() if eid not in blocked}};partials={}
+    multipliers=edge_time_multipliers or {}
+    g={**router.g,'nodes':dict(router.g['nodes']),'edges':{
+        eid:{**e,'base_time_seconds':None if e['base_time_seconds'] is None else e['base_time_seconds']*float(multipliers.get(eid,1.0))}
+        for eid,e in router.edges.items() if eid not in blocked
+    }};partials={}
     def attach(c,point,role):
         e=router.edges[c['edge_id']];na=g['nodes'][e['graph_from']];nb=g['nodes'][e['graph_to']]
         t,pos,offset=project(point,[na['lon'],na['lat']],[nb['lon'],nb['lat']])
@@ -55,7 +59,7 @@ def route_edges(router,start,end,weight='distance',mode='strict',max_snap_m=100,
     a=attach(a,start,'start');b=attach(b,end,'end')
     def part(eid,lo,hi,src,dst,label):
         if hi-lo<=1e-9 or eid in blocked:return
-        e=router.edges[eid];pid='@'+label+':'+eid
+        e=g['edges'].get(eid,router.edges[eid]);pid='@'+label+':'+eid
         g['edges'][pid]={**e,'edge_id':pid,'graph_from':src,'graph_to':dst,'length_m':e['length_m']*(hi-lo),'base_time_seconds':None if e['base_time_seconds'] is None else e['base_time_seconds']*(hi-lo)}
         partials[pid]={'source_edge_id':eid,'from_fraction':lo,'to_fraction':hi}
     for c,point,role in [(a,start,'start'),(b,end,'end')]:
@@ -76,6 +80,10 @@ def route_edges(router,start,end,weight='distance',mode='strict',max_snap_m=100,
     r=local.route(start,end,weight,mode,max_snap_m,max_states,max_seconds)
     r['attachment_method']='edge_projection';r['start_candidates']=ca[:8];r['end_candidates']=cb[:8]
     r['partial_edges']={eid:partials[eid] for eid in r.get('edge_ids',[]) if eid in partials}
+    source_ids=[partials.get(eid,{}).get('source_edge_id',eid) for eid in r.get('edge_ids',[])]
+    applied={eid:float(multipliers[eid]) for eid in source_ids if eid in multipliers}
+    r['traffic_multiplier_edges']=applied
+    r['traffic_adjusted']=bool(applied) and weight=='time'
     r['warnings']=[w for w in r.get('warnings',[]) if not w.startswith(('Node snapping','Not shortest over'))]+['Nearest eligible segment projection; no automatic reachable-road fallback','Click-to-road access is unverified and excluded from route cost; inspect the selected road and side']
     if r['state']=='same_snapped_node':r['state']='same_attachment'
     return r

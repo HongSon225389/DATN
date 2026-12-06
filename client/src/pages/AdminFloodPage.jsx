@@ -1,11 +1,15 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../contexts/authContextValue";
 import AdminFloodDetails from "../components/AdminFloodDetails";
+import Pagination from "../components/Pagination";
 import adminFloodService from "../services/adminFloodService";
 
 export default function AdminFloodPage() {
   const { user, token, logout } = useAuth();
+  const location = useLocation();
+  const restoreScrollRef = useRef(null);
+  const [lastViewedId, setLastViewedId] = useState(null);
 
   const [keyword, setKeyword] = useState("");
   const [filters, setFilters] = useState({
@@ -17,12 +21,11 @@ export default function AdminFloodPage() {
   });
 
   const [result, setResult] = useState(null);
-  const [selectedId, setSelectedId] = useState(null);
+  const [selectedEvent, setSelectedEvent] = useState(location.state?.selectedEvent ?? null);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
-  const location = useLocation();
 
   const handleUnauthorized = useCallback(() => {
     logout();
@@ -67,8 +70,21 @@ export default function AdminFloodPage() {
     return () => controller.abort();
   }, [filters, token, reloadKey, handleUnauthorized]);
 
+  useEffect(() => {
+    if (selectedEvent || loading || !result || restoreScrollRef.current === null) return;
+    const top = restoreScrollRef.current;
+    restoreScrollRef.current = null;
+    requestAnimationFrame(() => window.scrollTo({ top, behavior: "instant" }));
+  }, [selectedEvent, loading, result]);
+
+  const openAction = (eventId, mode) => {
+    restoreScrollRef.current = window.scrollY;
+    setLastViewedId(eventId);
+    setSelectedEvent({ id: eventId, mode });
+  };
+
   const changeFilter = (key, value) => {
-    setSelectedId(null);
+    setSelectedEvent(null);
 
     setFilters((previous) => ({
       ...previous,
@@ -99,13 +115,15 @@ export default function AdminFloodPage() {
         </p>
       )}
 
-      {selectedId ? (
+      {selectedEvent ? (
         <AdminFloodDetails
-          key={selectedId}
-          id={selectedId}
+          key={`${selectedEvent.id}-${selectedEvent.mode}`}
+          id={selectedEvent.id}
+          initialMode={selectedEvent.mode}
           token={token}
           onClose={() => {
-            setSelectedId(null);
+            setLastViewedId(selectedEvent.id);
+            setSelectedEvent(null);
             setReloadKey((value) => value + 1);
           }}
           onUnauthorized={handleUnauthorized}
@@ -215,7 +233,7 @@ export default function AdminFloodPage() {
 
                     <tbody>
                       {result.data.map((event) => (
-                        <tr key={event.id}>
+                        <tr key={event.id} className={event.id === lastViewedId ? "recently-viewed-row" : ""}>
                           <td>
                             <strong>{event.title}</strong>
                             <span>{event.address || "Chưa có địa chỉ"}</span>
@@ -244,15 +262,30 @@ export default function AdminFloodPage() {
                                 : "Chưa rõ"}
                           </td>
 
-                          <td>
+                          <td className="flood-row-actions">
                             <button
                               type="button"
                               className="refresh-button"
                               aria-label={`Xem chi tiết ${event.title}`}
-                              onClick={() => setSelectedId(event.id)}
+                              onClick={() => openAction(event.id, "details")}
                             >
                               Chi tiết
                             </button>
+                            <button type="button" className="refresh-button" onClick={() => openAction(event.id, "edit")}>Sửa</button>
+                            <button type="button" className="danger-button" onClick={() => openAction(event.id, "delete")}>Xóa</button>
+                            <button
+                              type="button"
+                              className="publish-button"
+                              disabled={!(event.dataMode === "current" && event.isPublished && event.latestObservation?.status === "flooded")}
+                              title={event.dataMode !== "current"
+                                ? "Dữ liệu lịch sử không tạo vùng tránh"
+                                : !event.isPublished
+                                  ? "Cần đăng điểm ngập trước khi tạo vùng tránh"
+                                  : event.latestObservation?.status !== "flooded"
+                                    ? "Điểm đã rút nước nên không cần vùng tránh"
+                                    : "Tạo vùng tránh cho điểm này"}
+                              onClick={() => openAction(event.id, "avoidance")}
+                            >Vùng tránh</button>
                           </td>
                         </tr>
                       ))}
@@ -261,39 +294,11 @@ export default function AdminFloodPage() {
                 </div>
               )}
 
-              <div className="admin-pagination">
-                <button
-                  type="button"
-                  className="refresh-button"
-                  disabled={filters.page <= 1}
-                  onClick={() =>
-                    setFilters((previous) => ({
-                      ...previous,
-                      page: previous.page - 1,
-                    }))
-                  }
-                >
-                  Trước
-                </button>
-
-                <span>
-                  Trang {filters.page}/{Math.max(1, pagination.totalPages)}
-                </span>
-
-                <button
-                  type="button"
-                  className="refresh-button"
-                  disabled={filters.page >= pagination.totalPages}
-                  onClick={() =>
-                    setFilters((previous) => ({
-                      ...previous,
-                      page: previous.page + 1,
-                    }))
-                  }
-                >
-                  Sau
-                </button>
-              </div>
+              <Pagination
+                page={filters.page}
+                totalPages={pagination.totalPages}
+                onPageChange={(page) => setFilters((previous) => ({ ...previous, page }))}
+              />
             </>
           )}
         </section>
