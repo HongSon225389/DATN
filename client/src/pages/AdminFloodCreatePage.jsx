@@ -5,7 +5,7 @@ import { useAuth } from "../contexts/authContextValue";
 import LocationPicker from "../components/LocationPicker";
 import adminFloodService from "../services/adminFloodService";
 
-export default function AdminFloodCreatePage() {
+export default function AdminFloodCreatePage({ embedded = false }) {
   const { token, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -120,7 +120,7 @@ export default function AdminFloodCreatePage() {
 
       if (publishNow && createAvoidanceAfterPublish) {
         const eventId = response.data?.floodEvent?._id;
-        navigate("/admin/flood-events", {
+        navigate("/admin/events", {
           replace: true,
           state: {
             successMessage: "Đã đăng điểm ngập. Hãy khoanh vùng đường cần tránh nếu đã xác định rõ.",
@@ -130,7 +130,7 @@ export default function AdminFloodCreatePage() {
         return;
       }
 
-      navigate("/admin/flood-events", {
+      navigate("/admin/events", {
         replace: true,
         state: {
           successMessage: publishNow
@@ -152,7 +152,7 @@ export default function AdminFloodCreatePage() {
   };
 
   return (
-    <main className="admin-page admin-create-page">
+    <div className={embedded ? "admin-embedded admin-create-page" : "admin-page admin-create-page"}>
       <header className="admin-heading">
         <div>
           <h1>Tạo điểm ngập</h1>
@@ -354,9 +354,9 @@ export default function AdminFloodCreatePage() {
             {loading ? "Đang xử lý…" : "Đăng lên"}
           </button>
 
-          {!loading && <Link className="cancel-link" to="/admin/flood-events">Hủy</Link>}
+          {!loading && <Link className="cancel-link" to="/admin/events">Hủy</Link>}
         </div>
       </form>
-    </main>
+    </div>
   );
 }

@@ -10,25 +10,21 @@ export default function AdminNavbar() {
 
   return (
     <nav className="admin-navbar" aria-label="Điều hướng quản trị">
-      <Link className="admin-nav-brand" to="/admin/flood-events">
+      <Link className="admin-nav-brand" to="/admin/events">
         Hanoi Flood · Admin
       </Link>
 
       <div className="admin-nav-links">
-        <NavLink to="/admin/flood-events" end className={linkClass}>
-          Điểm ngập
+        <NavLink to="/admin/events" end className={linkClass}>
+          Sự kiện
         </NavLink>
 
-        <NavLink to="/admin/flood-events/new" className={linkClass}>
-          Tạo điểm ngập
+        <NavLink to="/admin/events/new" className={linkClass}>
+          Tạo sự kiện
         </NavLink>
 
         <NavLink to="/admin/source-articles" className={linkClass}>
           Bài crawler
-        </NavLink>
-
-        <NavLink to="/admin/traffic-events" className={linkClass}>
-          Tắc nghẽn
         </NavLink>
 
         <NavLink to="/admin/flood-reports" className={linkClass}>

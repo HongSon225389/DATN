@@ -5,7 +5,7 @@ import AdminFloodDetails from "../components/AdminFloodDetails";
 import Pagination from "../components/Pagination";
 import adminFloodService from "../services/adminFloodService";
 
-export default function AdminFloodPage() {
+export default function AdminFloodPage({ embedded = false }) {
   const { user, token, logout } = useAuth();
   const location = useLocation();
   const restoreScrollRef = useRef(null);
@@ -101,7 +101,7 @@ export default function AdminFloodPage() {
   const pagination = result?.pagination;
 
   return (
-    <main className="admin-page">
+    <div className={embedded ? "admin-embedded" : "admin-page"}>
       <header className="admin-heading">
         <div>
           <h1>Quản lý điểm ngập</h1>
@@ -303,6 +303,6 @@ export default function AdminFloodPage() {
           )}
         </section>
       )}
-    </main>
+    </div>
   );
 }

@@ -49,8 +49,8 @@ export default function AdminSourceArticlesPage() {
       });
       if (status === "accepted") {
         const traffic = String(response.data.informationType || "").startsWith("traffic_");
-        navigate(traffic ? "/admin/traffic-events" : "/admin/flood-events/new", {
-          state: { sourceArticle: response.data },
+        navigate("/admin/events/new", {
+          state: { sourceArticle: response.data, eventType: traffic ? "traffic" : "flood" },
         });
         return;
       }
@@ -122,6 +122,7 @@ export default function AdminSourceArticlesPage() {
                 const suggestedLocations = Array.isArray(article.suggestedLocations)
                   ? article.suggestedLocations
                   : [];
+                const trafficArticle = String(article.informationType || "").startsWith("traffic_");
                 return <tr key={article.id}>
                 <td><strong>{article.title}</strong><span>{article.publisher}</span><small>{article.publishedAt ? new Date(article.publishedAt).toLocaleString("vi-VN") : "Không rõ ngày đăng"}</small><a href={article.url} target="_blank" rel="noreferrer">Mở bài gốc</a></td>
                 <td>{suggestedLocations.length ? <ul className="source-location-list">{suggestedLocations.slice(0, 4).map((item) => <li key={item}>{item}</li>)}</ul> : "Chưa trích xuất được"}</td>
@@ -131,7 +132,7 @@ export default function AdminSourceArticlesPage() {
                     <button className="refresh-button" type="button" onClick={() => review(article, "accepted")}>Chấp nhận</button>
                     <button className="danger-button" type="button" onClick={() => review(article, "rejected")}>Từ chối</button>
                   </>}
-                  {article.reviewStatus === "accepted" && <Link className="refresh-button" to="/admin/flood-events/new" state={{ sourceArticle: article }}>Tạo điểm ngập nháp</Link>}
+                  {article.reviewStatus === "accepted" && <Link className="refresh-button" to="/admin/events/new" state={{ sourceArticle: article, eventType: trafficArticle ? "traffic" : "flood" }}>{trafficArticle ? "Tạo đoạn tắc nghẽn" : "Tạo điểm ngập nháp"}</Link>}
                 </div></td>
               </tr>;
               })}</tbody>

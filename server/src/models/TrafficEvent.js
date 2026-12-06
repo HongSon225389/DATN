@@ -33,6 +33,10 @@ const trafficEventSchema = new mongoose.Schema({
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
   updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
   endedAt: { type: Date, default: null },
+  isDeleted: { type: Boolean, default: false },
+  deletedAt: { type: Date, default: null },
+  deletedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
+  deleteReason: { type: String, trim: true, maxlength: 500, default: "" },
 }, {
   timestamps: true,
   collection: "trafficEvents",
@@ -50,6 +54,6 @@ trafficEventSchema.pre("validate", function () {
 
 trafficEventSchema.index({ location: "2dsphere" });
 trafficEventSchema.index({ title: "text", description: "text" });
-trafficEventSchema.index({ isPublished: 1, endedAt: 1, validFrom: 1, validUntil: 1, vehicleTypes: 1 });
+trafficEventSchema.index({ isDeleted: 1, isPublished: 1, endedAt: 1, validFrom: 1, validUntil: 1, vehicleTypes: 1 });
 
 export default mongoose.model("TrafficEvent", trafficEventSchema);

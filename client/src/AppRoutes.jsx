@@ -19,12 +19,11 @@ import ReportDetailPage from "./pages/ReportDetailPage";
 import ReportEditPage from "./pages/ReportEditPage";
 
 // Quản trị.
-import AdminFloodPage from "./pages/AdminFloodPage";
-import AdminFloodCreatePage from "./pages/AdminFloodCreatePage";
 import AdminUsersPage from "./pages/AdminUsersPage";
 import AdminAvoidancePage from "./pages/AdminAvoidancePage";
 import AdminSourceArticlesPage from "./pages/AdminSourceArticlesPage";
-import AdminTrafficPage from "./pages/AdminTrafficPage";
+import AdminEventsPage from "./pages/AdminEventsPage";
+import AdminEventCreatePage from "./pages/AdminEventCreatePage";
 
 export default function AppRoutes() {
   return (
@@ -62,11 +61,13 @@ export default function AppRoutes() {
 
       {/* Quản trị: kiểm tra quyền và hiển thị navbar admin. */}
       <Route element={<AdminRoute />}>
-        <Route path="/admin/flood-events" element={<AdminFloodPage />} />
+        <Route path="/admin/events" element={<AdminEventsPage />} />
+        <Route path="/admin/events/new" element={<AdminEventCreatePage />} />
+        <Route path="/admin/flood-events" element={<AdminEventsPage initialType="flood" />} />
 
         <Route
           path="/admin/flood-events/new"
-          element={<AdminFloodCreatePage />}
+          element={<AdminEventCreatePage initialType="flood" />}
         />
 
         <Route
@@ -82,7 +83,7 @@ export default function AppRoutes() {
         <Route path="/admin/users" element={<AdminUsersPage />} />
         <Route path="/admin/routing-avoidances" element={<AdminAvoidancePage />} />
         <Route path="/admin/source-articles" element={<AdminSourceArticlesPage />} />
-        <Route path="/admin/traffic-events" element={<AdminTrafficPage />} />
+        <Route path="/admin/traffic-events" element={<AdminEventsPage initialType="traffic" />} />
       </Route>
 
       {/* Đường dẫn không tồn tại. */}

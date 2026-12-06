@@ -6,8 +6,16 @@ const request = async (path, { token, method = "GET", data } = {}) => {
   return payload;
 };
 export default {
-  list: ({ token, page = 1 }) => request(`/admin/traffic-events?page=${page}&limit=20`, { token }),
+  list: ({ token, page = 1, limit = 20, q = "", published = "" }) => {
+    const query = new URLSearchParams({ page: String(page), limit: String(limit) });
+    if (q) query.set("q", q);
+    if (published !== "") query.set("published", published);
+    return request(`/admin/traffic-events?${query}`, { token });
+  },
+  getById: ({ token, id }) => request(`/admin/traffic-events/${encodeURIComponent(id)}`, { token }),
   create: ({ token, data }) => request("/admin/traffic-events", { token, method: "POST", data }),
+  update: ({ token, id, data }) => request(`/admin/traffic-events/${encodeURIComponent(id)}`, { token, method: "PATCH", data }),
+  remove: ({ token, id, revision, reason = "" }) => request(`/admin/traffic-events/${encodeURIComponent(id)}`, { token, method: "DELETE", data: { revision, reason } }),
   publish: ({ token, id, revision }) => request(`/admin/traffic-events/${id}/publish`, { token, method: "POST", data: { revision } }),
   end: ({ token, id, revision }) => request(`/admin/traffic-events/${id}/end`, { token, method: "POST", data: { revision } }),
 };
