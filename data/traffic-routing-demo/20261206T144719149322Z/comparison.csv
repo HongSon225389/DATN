@@ -1,0 +1,2 @@
+﻿same_start_end,route_changed,matched_edge_count,baseline_length_m,baseline_time_seconds,traffic_length_m,traffic_time_seconds,delta_length_m,delta_time_seconds
+True,True,6,4070.0808735993764,488.4097048319252,4252.127398446689,573.0967182128028,182.0465248473124,84.6870133808776

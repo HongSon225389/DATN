@@ -1,0 +1,1 @@
+{"overlay_version":"hanoi-traffic-overlay-0.1.0","evaluated_at":"2026-10-29T08:00:00+07:00","edge_time_multipliers":{"740599803:3:forward":8.0,"740599803:4:forward":8.0,"740599803:5:forward":8.0,"856460790:4:forward":8.0,"856460790:5:forward":8.0,"856460790:6:forward":8.0},"decisions":[{"event_id":"DEMO-TRAFFIC-01","matched_edge_count":6,"time_multiplier":8.0}]}
