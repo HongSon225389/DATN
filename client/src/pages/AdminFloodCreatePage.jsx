@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../contexts/authContextValue";
 import LocationPicker from "../components/LocationPicker";
 import adminFloodService from "../services/adminFloodService";
+import EventSuccessDialog from "../components/EventSuccessDialog";
 
 export default function AdminFloodCreatePage({ embedded = false }) {
   const { token, logout } = useAuth();
@@ -21,6 +22,7 @@ export default function AdminFloodCreatePage({ embedded = false }) {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState(null);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -104,10 +106,6 @@ export default function AdminFloodCreatePage({ embedded = false }) {
       sourceArticleId: sourceArticle?.id ?? null,
     };
 
-    if (publishNow && !window.confirm(
-      "Đăng điểm ngập này lên bản đồ ngay? Hãy chắc chắn bạn đã kiểm tra địa chỉ, tọa độ và tình trạng ngập.",
-    )) return;
-
     submitting.current = true;
     setLoading(true);
 
@@ -120,9 +118,10 @@ export default function AdminFloodCreatePage({ embedded = false }) {
 
       if (publishNow && createAvoidanceAfterPublish) {
         const eventId = response.data?.floodEvent?._id;
-        navigate("/admin/events", {
-          replace: true,
-          state: {
+        setSuccess({
+          title: "Đã tạo điểm ngập",
+          message: "Điểm ngập đã được đăng. Bấm OK để chuyển sang bước khoanh vùng đường cần tránh.",
+          navigationState: {
             successMessage: "Đã đăng điểm ngập. Hãy khoanh vùng đường cần tránh nếu đã xác định rõ.",
             selectedEvent: eventId ? { id: eventId, mode: "avoidance" } : null,
           },
@@ -130,9 +129,13 @@ export default function AdminFloodCreatePage({ embedded = false }) {
         return;
       }
 
-      navigate("/admin/events", {
-        replace: true,
-        state: {
+      setSuccess({
+        title: publishNow ? "Đã đăng điểm ngập" : "Đã lưu bản nháp",
+        message: publishNow
+          ? "Điểm ngập đã được tạo và hiển thị trên hệ thống. Bấm OK để về trang sự kiện."
+          : "Bản nháp điểm ngập đã được lưu. Bấm OK để về trang sự kiện.",
+        navigationState: {
+          eventType: "flood",
           successMessage: publishNow
             ? "Đã đăng điểm ngập lên bản đồ."
             : "Đã tạo bản nháp. Điểm ngập chưa được công khai.",
@@ -357,6 +360,16 @@ export default function AdminFloodCreatePage({ embedded = false }) {
           {!loading && <Link className="cancel-link" to="/admin/events">Hủy</Link>}
         </div>
       </form>
+      {success && (
+        <EventSuccessDialog
+          title={success.title}
+          message={success.message}
+          onConfirm={() => navigate("/admin/events", {
+            replace: true,
+            state: success.navigationState,
+          })}
+        />
+      )}
     </div>
   );
 }

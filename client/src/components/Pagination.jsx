@@ -21,6 +21,10 @@ export default function Pagination({
   const safeTotalPages = Math.max(1, Number(totalPages) || 1);
   const safePage = Math.min(Math.max(1, Number(page) || 1), safeTotalPages);
   const pageItems = getPageItems(safePage, safeTotalPages);
+  const changePage = (nextPage) => {
+    onPageChange(nextPage);
+    window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+  };
 
   return (
     <nav className={`admin-pagination ${className}`.trim()} aria-label="Phân trang">
@@ -28,7 +32,7 @@ export default function Pagination({
         type="button"
         className="pagination-direction"
         disabled={disabled || safePage <= 1}
-        onClick={() => onPageChange(safePage - 1)}
+        onClick={() => changePage(safePage - 1)}
       >
         Trước
       </button>
@@ -43,7 +47,7 @@ export default function Pagination({
               aria-current={item === safePage ? "page" : undefined}
               disabled={disabled}
               key={item}
-              onClick={() => onPageChange(item)}
+              onClick={() => changePage(item)}
             >
               {item}
             </button>
@@ -57,7 +61,7 @@ export default function Pagination({
         type="button"
         className="pagination-direction"
         disabled={disabled || safePage >= safeTotalPages}
-        onClick={() => onPageChange(safePage + 1)}
+        onClick={() => changePage(safePage + 1)}
       >
         Tiếp
       </button>

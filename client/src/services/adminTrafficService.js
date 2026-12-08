@@ -6,10 +6,11 @@ const request = async (path, { token, method = "GET", data } = {}) => {
   return payload;
 };
 export default {
-  list: ({ token, page = 1, limit = 20, q = "", published = "" }) => {
+  list: ({ token, page = 1, limit = 10, q = "", published = "", severity = "" }) => {
     const query = new URLSearchParams({ page: String(page), limit: String(limit) });
     if (q) query.set("q", q);
     if (published !== "") query.set("published", published);
+    if (severity) query.set("severity", severity);
     return request(`/admin/traffic-events?${query}`, { token });
   },
   getById: ({ token, id }) => request(`/admin/traffic-events/${encodeURIComponent(id)}`, { token }),

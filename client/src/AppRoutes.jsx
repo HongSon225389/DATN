@@ -24,10 +24,13 @@ import AdminAvoidancePage from "./pages/AdminAvoidancePage";
 import AdminSourceArticlesPage from "./pages/AdminSourceArticlesPage";
 import AdminEventsPage from "./pages/AdminEventsPage";
 import AdminEventCreatePage from "./pages/AdminEventCreatePage";
+import ScrollToTop from "./components/ScrollToTop";
 
 export default function AppRoutes() {
   return (
-    <Routes>
+    <>
+      <ScrollToTop />
+      <Routes>
       {/* Bản đồ và báo cáo dùng chung navbar công khai. */}
       <Route element={<PublicLayout />}>
         <Route path="/" element={<App />} />
@@ -98,6 +101,7 @@ export default function AppRoutes() {
           </main>
         }
       />
-    </Routes>
+      </Routes>
+    </>
   );
 }

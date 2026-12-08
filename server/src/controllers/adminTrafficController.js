@@ -30,7 +30,7 @@ const validate = async (data, res) => {
   if (!data.points.every((p) => p.length === 2 && p.every(Number.isFinite)) || data.points[0].every((n, i) => n === data.points[1][i])) return bad(res, "Cần chọn hai điểm đầu và cuối khác nhau");
   if (!Number.isFinite(data.corridorWidthMeters) || data.corridorWidthMeters < 5 || data.corridorWidthMeters > 200) return bad(res, "Độ rộng hành lang phải từ 5 đến 200 m");
   if (!["both", "forward", "reverse"].includes(data.direction)) return bad(res, "Chiều ảnh hưởng không hợp lệ");
-  if (!Number.isFinite(data.timeMultiplier) || data.timeMultiplier < 1.05 || data.timeMultiplier > 10) return bad(res, "Hệ số thời gian phải từ 1,05 đến 10");
+  if (!Number.isFinite(data.timeMultiplier) || data.timeMultiplier < 1.05 || data.timeMultiplier > 1000) return bad(res, "Hệ số thời gian phải từ 1,05 đến 1.000");
   if (!["slow", "congested", "severe"].includes(data.severity)) return bad(res, "Mức độ không hợp lệ");
   if (!data.vehicleTypes.length || !data.vehicleTypes.every((v) => ["car", "motorcycle", "walking"].includes(v))) return bad(res, "Phương tiện không hợp lệ");
   if (Number.isNaN(data.validFrom.getTime()) || Number.isNaN(data.validUntil.getTime()) || data.validUntil <= data.validFrom) return bad(res, "Khoảng thời gian hiệu lực không hợp lệ");
@@ -60,6 +60,7 @@ const list = async (req, res, next) => {
     const filter = { isDeleted: { $ne: true } };
     if (req.query.published === "true") filter.isPublished = true;
     if (req.query.published === "false") filter.isPublished = false;
+    if (["slow", "congested", "severe"].includes(req.query.severity)) filter.severity = req.query.severity;
     if (req.query.q) filter.$text = { $search: String(req.query.q).slice(0, 200) };
     const [items, total] = await Promise.all([
       TrafficEvent.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),

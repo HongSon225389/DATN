@@ -17,7 +17,7 @@ const trafficEventSchema = new mongoose.Schema({
   },
   corridorWidthMeters: { type: Number, required: true, min: 5, max: 200, default: 25 },
   direction: { type: String, enum: ["both", "forward", "reverse"], default: "both" },
-  timeMultiplier: { type: Number, required: true, min: 1.05, max: 10, default: 1.5 },
+  timeMultiplier: { type: Number, required: true, min: 1.05, max: 1000, default: 1.5 },
   severity: { type: String, enum: ["slow", "congested", "severe"], default: "congested" },
   vehicleTypes: {
     type: [{ type: String, enum: ["car", "motorcycle", "walking"] }],

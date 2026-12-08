@@ -3,6 +3,7 @@ import {
   MapContainer,
   TileLayer,
   CircleMarker,
+  ScaleControl,
   Tooltip,
   useMap,
   useMapEvents,
@@ -65,6 +66,7 @@ export default function LocationPicker({ value, onChange, disabled = false }) {
             referrerPolicy="strict-origin-when-cross-origin"
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           />
+          <ScaleControl position="bottomleft" metric imperial={false} />
 
           <PickerController
             value={value}
@@ -94,6 +96,10 @@ export default function LocationPicker({ value, onChange, disabled = false }) {
           ? `Đã chọn: kinh độ ${value[0]}, vĩ độ ${value[1]}`
           : "Chưa chọn vị trí."}
       </p>
+      <div className="map-scope-note">
+        <strong>Phạm vi điểm ngập:</strong> dấu tròn xác định tâm ghi nhận, không tự cấm toàn bộ đường xung quanh.
+        Sau khi đăng, dùng chức năng “Vùng tránh” để khoanh đúng phần đường ngập; thước mét ở góc bản đồ giúp ước lượng kích thước.
+      </div>
     </div>
   );
 }

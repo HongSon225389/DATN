@@ -294,6 +294,429 @@
   }
 }
 
+/* Unified admin system: restrained surfaces, dense controls, and clear hierarchy. */
+.admin-shell {
+  min-height: 100dvh;
+  background: #f5f6f8;
+  color: #1c2b3a;
+}
+
+.admin-navbar {
+  min-height: 68px;
+  padding: 10px clamp(18px, 3vw, 40px);
+  border-bottom-color: #e3e6eb;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 4%);
+}
+
+.admin-nav-brand {
+  letter-spacing: -0.02em;
+}
+
+.admin-nav-link,
+.admin-nav-logout {
+  min-height: 44px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.admin-nav-link.active {
+  border-color: transparent;
+  background: #e7f3ff;
+  box-shadow: inset 0 0 0 1px #c7e0ff;
+}
+
+.admin-page {
+  width: min(100%, 1280px);
+  max-width: 1280px;
+  padding: 40px clamp(18px, 3vw, 36px) 64px;
+}
+
+.admin-events-page {
+  gap: 20px;
+}
+
+.admin-heading {
+  margin-bottom: 4px;
+}
+
+.admin-heading h1,
+.section-heading h1,
+.section-heading h2 {
+  color: #172b3f;
+  letter-spacing: -0.035em;
+}
+
+.admin-heading h1 {
+  font-size: clamp(28px, 3vw, 36px);
+  line-height: 1.18;
+}
+
+.admin-heading p {
+  max-width: 680px;
+  font-size: 15px;
+}
+
+.event-type-tabs {
+  width: fit-content;
+  padding: 4px;
+  gap: 4px;
+  border-color: #dfe3e8;
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 3%);
+}
+
+.event-type-tabs button {
+  min-width: 150px;
+  min-height: 46px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.event-type-tabs button:hover:not(.active) {
+  background: #f0f2f5;
+}
+
+.event-type-tabs button.active {
+  border-color: transparent;
+  background: #e7f3ff;
+  box-shadow: 0 1px 2px rgb(24 119 242 / 12%);
+}
+
+.event-group {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.admin-card,
+.admin-panel {
+  border-color: #e0e4e9;
+  border-radius: 18px;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 4%), 0 8px 28px rgb(16 24 40 / 4%);
+}
+
+.admin-card {
+  padding: clamp(22px, 3vw, 36px);
+}
+
+.section-heading {
+  margin-bottom: 26px;
+}
+
+.section-heading h1,
+.section-heading h2 {
+  margin: 5px 0 8px;
+  font-size: clamp(24px, 2.5vw, 31px);
+}
+
+.section-heading p {
+  margin: 0;
+}
+
+.section-kicker {
+  color: #1877f2;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+}
+
+.traffic-event-form {
+  display: grid;
+  gap: 20px;
+}
+
+.traffic-event-form fieldset,
+.flood-create-form fieldset {
+  margin: 0;
+  padding: clamp(18px, 2.5vw, 28px);
+  border-color: #e2e5e9;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: none;
+}
+
+.traffic-event-form legend,
+.flood-create-form legend {
+  padding: 0 10px;
+  color: #172b3f;
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.admin-form input,
+.admin-form textarea,
+.admin-form select,
+.admin-search-row input,
+.admin-filters select {
+  border-color: #ccd2da;
+  border-radius: 12px;
+  background: #fff;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.admin-form input:focus,
+.admin-form textarea:focus,
+.admin-form select:focus,
+.admin-search-row input:focus,
+.admin-filters select:focus {
+  border-color: #1877f2;
+  outline: 0;
+  box-shadow: 0 0 0 3px rgb(24 119 242 / 14%);
+}
+
+.route-searches {
+  gap: 14px;
+}
+
+.route-endpoint-group {
+  border-color: #e0e4e9;
+  border-radius: 14px;
+  background: #f8f9fa;
+}
+
+.map-instruction,
+.map-scope-note {
+  margin: 16px 0;
+  padding: 12px 14px;
+  border: 1px solid #d9e8fb;
+  border-radius: 12px;
+  background: #f2f7fd;
+  color: #45617e;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.traffic-corridor-map {
+  position: relative;
+  height: min(56vh, 520px);
+  border: 1px solid #d6dbe2;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 70%);
+}
+
+.map-legend {
+  position: absolute;
+  z-index: 500;
+  left: 14px;
+  bottom: 40px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  border: 1px solid rgb(255 255 255 / 80%);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 92%);
+  color: #34495e;
+  font-size: 12px;
+  box-shadow: 0 4px 14px rgb(15 23 42 / 14%);
+}
+
+.map-legend span {
+  width: 26px;
+  height: 10px;
+  border-radius: 5px;
+  background: rgb(251 146 60 / 50%);
+  border: 2px dashed #c2410c;
+}
+
+.scope-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.scope-summary div,
+.multiplier-preview {
+  padding: 14px;
+  border: 1px solid #e0e4e9;
+  border-radius: 12px;
+  background: #f8f9fa;
+}
+
+.scope-summary span,
+.scope-summary strong,
+.multiplier-preview span,
+.multiplier-preview strong {
+  display: block;
+}
+
+.scope-summary span,
+.multiplier-preview span {
+  color: #65758b;
+  font-size: 12px;
+}
+
+.scope-summary strong,
+.multiplier-preview strong {
+  margin-top: 5px;
+  color: #172b3f;
+  font-size: 16px;
+}
+
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.preset-row button {
+  min-height: 36px;
+  padding: 7px 13px;
+  border: 1px solid #d5dae1;
+  border-radius: 18px;
+  background: #fff;
+  color: #46596e;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.preset-row button:hover,
+.preset-row button.active {
+  border-color: #9bc5fb;
+  background: #e7f3ff;
+  color: #0b63ce;
+}
+
+.multiplier-preview {
+  align-self: end;
+  min-height: 76px;
+}
+
+.traffic-list-panel {
+  padding: clamp(22px, 3vw, 32px);
+}
+
+.result-count {
+  margin: 14px 0;
+}
+
+.admin-table {
+  border-spacing: 0;
+  border-collapse: separate;
+}
+
+.admin-table th {
+  background: #f5f6f8;
+  color: #43566b;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.admin-table th:first-child { border-radius: 10px 0 0 10px; }
+.admin-table th:last-child { border-radius: 0 10px 10px 0; }
+.admin-table tbody tr { transition: background-color 140ms ease; }
+.admin-table tbody tr:hover { background: #f8fbff; }
+
+.admin-actions button,
+.refresh-button,
+.draft-button,
+.publish-button {
+  min-height: 40px;
+  border-radius: 10px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.admin-actions button {
+  border: 1px solid #d5dae1;
+  background: #fff;
+  color: #29435f;
+}
+
+.multiplier-badge,
+.status-badge {
+  display: inline-flex !important;
+  width: fit-content;
+  margin: 0 !important;
+  padding: 5px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.multiplier-badge { background: #fff2e8; color: #b54708; }
+.status-badge.published { background: #e7f8ef; color: #067647; }
+.status-badge.draft { background: #eef2f6; color: #475467; }
+.status-badge.ended { background: #fff1f1; color: #b42318; }
+
+.empty-state,
+.list-loading {
+  padding: 46px 20px;
+  color: #65758b;
+  text-align: center;
+}
+
+.form-message,
+.admin-success-message {
+  padding: 12px 14px;
+  border: 1px solid #b7e4cb;
+  border-radius: 12px;
+  background: #eefaf3;
+  color: #087443 !important;
+}
+
+.event-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(15 23 42 / 52%);
+  backdrop-filter: blur(3px);
+}
+
+.event-dialog {
+  width: min(100%, 430px);
+  padding: 32px;
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 22px;
+  background: #fff;
+  text-align: center;
+  box-shadow: 0 24px 70px rgb(15 23 42 / 24%);
+  animation: dialog-enter 180ms ease-out;
+}
+
+.event-dialog-icon {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: #e7f8ef;
+  color: #087443;
+  font-size: 29px;
+  font-weight: 800;
+}
+
+.event-dialog h2 { margin: 0; color: #172b3f; letter-spacing: -0.025em; }
+.event-dialog p { margin: 12px 0 24px; color: #65758b; line-height: 1.65; }
+.event-dialog button {
+  width: 100%; min-height: 46px; border: 0; border-radius: 12px;
+  background: #1877f2; color: #fff; font: inherit; font-weight: 750; cursor: pointer;
+}
+
+@keyframes dialog-enter {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 760px) {
+  .admin-page { padding: 24px 12px 44px; }
+  .event-type-tabs { width: 100%; }
+  .event-type-tabs button { flex: 1; min-width: 0; }
+  .scope-summary { grid-template-columns: 1fr; }
+  .admin-form-grid { grid-template-columns: 1fr; }
+  .traffic-corridor-map { height: 420px; }
+  .event-dialog { padding: 26px 20px; }
+}
+
 .workspace-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -2008,4 +2431,57 @@ button.danger-button:disabled,
   .public-shell .workspace {
     height: auto;
   }
+}
+
+/* Final admin theme overrides are kept last so legacy page styles cannot win. */
+.admin-navbar {
+  min-height: 68px;
+  padding: 10px clamp(18px, 3vw, 40px);
+  border-bottom-color: #e3e6eb;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 4%);
+}
+
+.admin-nav-link,
+.admin-nav-logout {
+  min-height: 44px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.admin-nav-link.active {
+  border-color: transparent;
+  background: #e7f3ff;
+  box-shadow: inset 0 0 0 1px #c7e0ff;
+}
+
+.admin-page {
+  width: min(100%, 1280px);
+  max-width: 1280px;
+  padding: 40px clamp(18px, 3vw, 36px) 64px;
+}
+
+.admin-events-page { gap: 20px; }
+.admin-heading { margin-bottom: 4px; }
+.admin-heading h1 { font-size: clamp(28px, 3vw, 36px); line-height: 1.18; letter-spacing: -0.035em; }
+.event-type-tabs { width: fit-content; padding: 4px; gap: 4px; border-color: #dfe3e8; border-radius: 14px; }
+.event-type-tabs button { min-width: 150px; min-height: 46px; border-radius: 10px; }
+.event-type-tabs button.active { border-color: transparent; background: #e7f3ff; }
+.event-group { padding: 0; border: 0; background: transparent; }
+.admin-card,
+.admin-panel { border-color: #e0e4e9; border-radius: 18px; box-shadow: 0 1px 2px rgb(16 24 40 / 4%), 0 8px 28px rgb(16 24 40 / 4%); }
+.admin-card { padding: clamp(22px, 3vw, 36px); }
+.traffic-event-form fieldset,
+.flood-create-form fieldset { margin: 0; border-color: #e2e5e9; border-radius: 16px; box-shadow: none; }
+.admin-form input,
+.admin-form textarea,
+.admin-form select,
+.admin-search-row input,
+.admin-filters select { border-radius: 12px; }
+.route-endpoint-group { border-color: #e0e4e9; border-radius: 14px; background: #f8f9fa; }
+.traffic-corridor-map { height: min(56vh, 520px); border-radius: 16px; }
+
+@media (max-width: 760px) {
+  .admin-page { padding: 24px 12px 44px; }
+  .event-type-tabs { width: 100%; }
+  .event-type-tabs button { flex: 1; min-width: 0; }
 }

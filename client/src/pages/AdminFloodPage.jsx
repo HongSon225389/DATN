@@ -109,12 +109,6 @@ export default function AdminFloodPage({ embedded = false }) {
         </div>
       </header>
 
-      {location.state?.successMessage && (
-        <p className="admin-success-message" role="status">
-          {location.state.successMessage}
-        </p>
-      )}
-
       {selectedEvent ? (
         <AdminFloodDetails
           key={`${selectedEvent.id}-${selectedEvent.mode}`}
