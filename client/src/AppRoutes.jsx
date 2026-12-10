@@ -1,4 +1,4 @@
-import { Link, Route, Routes } from "react-router";
+import { Link, Navigate, Route, Routes } from "react-router";
 
 import App from "./App";
 
@@ -66,11 +66,11 @@ export default function AppRoutes() {
       <Route element={<AdminRoute />}>
         <Route path="/admin/events" element={<AdminEventsPage />} />
         <Route path="/admin/events/new" element={<AdminEventCreatePage />} />
-        <Route path="/admin/flood-events" element={<AdminEventsPage initialType="flood" />} />
+        <Route path="/admin/flood-events" element={<Navigate to="/admin/events?type=flood" replace />} />
 
         <Route
           path="/admin/flood-events/new"
-          element={<AdminEventCreatePage initialType="flood" />}
+          element={<Navigate to="/admin/events/new?type=flood" replace />}
         />
 
         <Route
@@ -86,7 +86,7 @@ export default function AppRoutes() {
         <Route path="/admin/users" element={<AdminUsersPage />} />
         <Route path="/admin/routing-avoidances" element={<AdminAvoidancePage />} />
         <Route path="/admin/source-articles" element={<AdminSourceArticlesPage />} />
-        <Route path="/admin/traffic-events" element={<AdminEventsPage initialType="traffic" />} />
+        <Route path="/admin/traffic-events" element={<Navigate to="/admin/events?type=traffic" replace />} />
       </Route>
 
       {/* Đường dẫn không tồn tại. */}

@@ -19,7 +19,7 @@ export default function RegisterPage() {
   if (user) {
     return (
       <Navigate
-        to={user.role === "admin" ? "/admin/flood-events" : "/"}
+        to={user.role === "admin" ? "/admin/events" : "/"}
         replace
       />
     );

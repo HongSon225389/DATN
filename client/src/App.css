@@ -2485,3 +2485,225 @@ button.danger-button:disabled,
   .event-type-tabs { width: 100%; }
   .event-type-tabs button { flex: 1; min-width: 0; }
 }
+
+/* Phone layout: keep navigation usable and give map/forms the full viewport width. */
+@media (max-width: 700px) {
+  html,
+  body,
+  #root {
+    width: 100%;
+    min-width: 0;
+    overflow-x: hidden;
+  }
+
+  .public-navbar,
+  .admin-navbar {
+    position: sticky;
+    display: block;
+    min-height: 0;
+    padding: 10px 12px 8px;
+  }
+
+  .public-brand,
+  .admin-nav-brand {
+    display: block;
+    width: fit-content;
+    margin-bottom: 8px;
+  }
+
+  .public-brand strong,
+  .admin-nav-brand {
+    font-size: 18px;
+    line-height: 1.2;
+  }
+
+  .public-nav-links,
+  .admin-nav-links {
+    width: calc(100% + 24px);
+    margin: 0 -12px;
+    padding: 0 12px 3px;
+    flex-wrap: nowrap;
+    gap: 6px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .public-nav-links::-webkit-scrollbar,
+  .admin-nav-links::-webkit-scrollbar {
+    display: none;
+  }
+
+  .public-nav-link,
+  .public-nav-button,
+  .admin-nav-link,
+  .admin-nav-logout {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .public-shell .workspace,
+  .workspace {
+    width: 100%;
+    height: auto;
+  }
+
+  .map-section {
+    width: 100%;
+    height: 48dvh;
+    min-height: 340px;
+    max-height: 480px;
+  }
+
+  .sidebar {
+    width: 100%;
+    padding: 14px 12px 28px;
+  }
+
+  .workspace-tabs {
+    position: sticky;
+    top: var(--public-header-height, 104px);
+    z-index: 1050;
+    margin: 0 0 16px;
+    background: #f3f7fc;
+    box-shadow: 0 4px 10px rgb(15 23 42 / 7%);
+  }
+
+  .workspace-tabs button {
+    min-height: 44px;
+    font-size: 14px;
+  }
+
+  .map-legend {
+    right: 8px;
+    bottom: 8px;
+    left: 8px;
+    max-width: none;
+    gap: 8px 12px;
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+
+  .leaflet-control-container .leaflet-top {
+    top: 4px;
+  }
+
+  .admin-page {
+    width: 100%;
+    padding: 22px 12px 40px;
+  }
+
+  .admin-heading {
+    display: block;
+    margin-bottom: 14px;
+  }
+
+  .admin-heading h1 {
+    font-size: 26px;
+    line-height: 1.2;
+  }
+
+  .admin-heading p {
+    margin-top: 8px;
+    font-size: 14px;
+  }
+
+  .event-type-tabs {
+    position: sticky;
+    top: 98px;
+    z-index: 1000;
+    width: 100%;
+    padding: 4px;
+  }
+
+  .event-type-tabs button {
+    min-width: 0;
+    min-height: 44px;
+    padding: 9px 8px;
+    font-size: 13px;
+  }
+
+  .event-group,
+  .admin-card,
+  .admin-panel {
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .traffic-event-form fieldset,
+  .flood-create-form fieldset,
+  .admin-form fieldset {
+    padding: 14px 12px;
+  }
+
+  .traffic-corridor-map,
+  .location-picker-map {
+    height: 360px;
+    min-height: 320px;
+    border-radius: 12px;
+  }
+
+  .admin-search-row,
+  .admin-filters,
+  .admin-form-actions,
+  .admin-actions {
+    align-items: stretch;
+  }
+
+  .admin-search-row button,
+  .admin-form-actions > *,
+  .admin-actions button {
+    min-height: 44px;
+  }
+
+  .admin-filters label {
+    flex: 1 1 100%;
+  }
+
+  .admin-table-wrapper {
+    width: calc(100% + 16px);
+    margin-right: -16px;
+    padding-right: 16px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .admin-table {
+    min-width: 720px;
+  }
+
+  .admin-table th,
+  .admin-table td {
+    padding: 12px 10px;
+  }
+
+  .admin-dialog-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .admin-dialog {
+    width: 100%;
+    max-height: 92dvh;
+    border-radius: 18px 18px 0 0;
+  }
+}
+
+@media (max-width: 380px) {
+  .map-section {
+    min-height: 310px;
+  }
+
+  .public-brand span {
+    display: none;
+  }
+
+  .admin-heading h1 {
+    font-size: 23px;
+  }
+}

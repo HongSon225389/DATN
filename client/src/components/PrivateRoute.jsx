@@ -9,7 +9,7 @@ export default function PrivateRoute() {
     return <Navigate to="/login" replace />;
   }
   if (user.role !== "user") {
-    return <Navigate to="/admin/flood-events" replace />;
+    return <Navigate to="/admin/events" replace />;
   }
   return <Outlet />;
 }

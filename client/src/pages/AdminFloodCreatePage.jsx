@@ -357,14 +357,14 @@ export default function AdminFloodCreatePage({ embedded = false }) {
             {loading ? "Đang xử lý…" : "Đăng lên"}
           </button>
 
-          {!loading && <Link className="cancel-link" to="/admin/events">Hủy</Link>}
+          {!loading && <Link className="cancel-link" to="/admin/events?type=flood">Hủy</Link>}
         </div>
       </form>
       {success && (
         <EventSuccessDialog
           title={success.title}
           message={success.message}
-          onConfirm={() => navigate("/admin/events", {
+          onConfirm={() => navigate("/admin/events?type=flood", {
             replace: true,
             state: success.navigationState,
           })}

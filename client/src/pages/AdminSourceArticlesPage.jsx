@@ -49,7 +49,7 @@ export default function AdminSourceArticlesPage() {
       });
       if (status === "accepted") {
         const traffic = String(response.data.informationType || "").startsWith("traffic_");
-        navigate("/admin/events/new", {
+        navigate(`/admin/events/new?type=${traffic ? "traffic" : "flood"}`, {
           state: { sourceArticle: response.data, eventType: traffic ? "traffic" : "flood" },
         });
         return;
@@ -132,7 +132,7 @@ export default function AdminSourceArticlesPage() {
                     <button className="refresh-button" type="button" onClick={() => review(article, "accepted")}>Chấp nhận</button>
                     <button className="danger-button" type="button" onClick={() => review(article, "rejected")}>Từ chối</button>
                   </>}
-                  {article.reviewStatus === "accepted" && <Link className="refresh-button" to="/admin/events/new" state={{ sourceArticle: article, eventType: trafficArticle ? "traffic" : "flood" }}>{trafficArticle ? "Tạo đoạn tắc nghẽn" : "Tạo điểm ngập nháp"}</Link>}
+                  {article.reviewStatus === "accepted" && <Link className="refresh-button" to={`/admin/events/new?type=${trafficArticle ? "traffic" : "flood"}`} state={{ sourceArticle: article, eventType: trafficArticle ? "traffic" : "flood" }}>{trafficArticle ? "Tạo đoạn tắc nghẽn" : "Tạo điểm ngập nháp"}</Link>}
                 </div></td>
               </tr>;
               })}</tbody>

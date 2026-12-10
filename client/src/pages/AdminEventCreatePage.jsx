@@ -1,13 +1,16 @@
-import { useState } from "react";
-import { useLocation } from "react-router";
+import { useLocation, useSearchParams } from "react-router";
 import AdminFloodCreatePage from "./AdminFloodCreatePage";
 import AdminTrafficPage from "./AdminTrafficPage";
 
 export default function AdminEventCreatePage({ initialType = "flood" }) {
   const location = useLocation();
-  const [type, setType] = useState(location.state?.eventType || initialType);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedType = searchParams.get("type");
+  const type = requestedType === "traffic" || requestedType === "flood"
+    ? requestedType
+    : location.state?.eventType || initialType;
   const selectType = (nextType) => {
-    setType(nextType);
+    setSearchParams({ type: nextType }, { replace: true });
     window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
   };
 

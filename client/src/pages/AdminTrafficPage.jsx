@@ -272,6 +272,6 @@ export default function AdminTrafficPage({ showForm = true, showList = true, emb
       {pagination && <Pagination page={pagination.page} totalPages={pagination.pages} disabled={loadingList} onPageChange={(page) => setFilters((current) => ({ ...current, page }))} />}
     </section>}
 
-    {success && <EventSuccessDialog title={success.title} message={success.message} onConfirm={() => navigate("/admin/events", { replace: true, state: { eventType: "traffic", successMessage: success.title } })} />}
+    {success && <EventSuccessDialog title={success.title} message={success.message} onConfirm={() => navigate("/admin/events?type=traffic", { replace: true, state: { eventType: "traffic", successMessage: success.title } })} />}
   </div>;
 }

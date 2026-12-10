@@ -57,7 +57,7 @@ export default function PublicLayout() {
           )}
 
           {user?.role === "admin" && (
-            <Link to="/admin/flood-events" className="public-nav-link">
+            <Link to="/admin/events" className="public-nav-link">
               Quản trị
             </Link>
           )}
