@@ -14,7 +14,9 @@ def project(point,a,b):
 def candidates(router,point,weight,max_m):
     coordinate(point);groups={}
     grid_size=getattr(router,'edge_grid_size',None);grid=getattr(router,'edge_grid',None)
-    if grid_size and grid is not None:
+    if hasattr(router,'candidate_edge_ids'):
+        edge_ids=router.candidate_edge_ids(point,max_m)
+    elif grid_size and grid is not None:
         lat_delta=max_m/111320
         lon_delta=max_m/(111320*max(.01,math.cos(math.radians(point[1]))))
         gx0=math.floor((point[0]-lon_delta)/grid_size);gx1=math.floor((point[0]+lon_delta)/grid_size)
@@ -87,18 +89,18 @@ def route_edges(router,start,end,weight='distance',mode='strict',max_snap_m=100,
         e=router.edges[c['edge_id']];na=nodes[e['graph_from']];nb=nodes[e['graph_to']]
         t,pos,offset=project(point,[na['lon'],na['lat']],[nb['lon'],nb['lat']])
         gid=e['graph_from'] if t<1e-9 else e['graph_to'] if t>1-1e-9 else '@'+role
-        if gid.startswith('@'):added_nodes[gid]={'osm_node_id':None,'lon':pos[0],'lat':pos[1],'snap_eligible':True,'terminal_port':False}
+        if isinstance(gid,str) and gid.startswith('@'):added_nodes[gid]={'osm_node_id':None,'lon':pos[0],'lat':pos[1],'snap_eligible':True,'terminal_port':False}
         return {**c,'graph_node':gid,'osm_node_id':nodes[gid]['osm_node_id'],'fraction':t}
     a=attach(a,start,'start');b=attach(b,end,'end')
     def part(eid,lo,hi,src,dst,label):
         if hi-lo<=1e-9 or eid in blocked:return
-        e=router.edges[eid];pid='@'+label+':'+eid
+        e=router.edges[eid];pid='@'+label+':'+str(eid)
         added_edges[pid]={**e,'edge_id':pid,'graph_from':src,'graph_to':dst,'length_m':e['length_m']*(hi-lo),'base_time_seconds':None if e['base_time_seconds'] is None else e['base_time_seconds']*(hi-lo)}
         added_adj[src].append(pid)
         partials[pid]={'source_edge_id':eid,'from_fraction':lo,'to_fraction':hi}
         if eid in multipliers:multipliers[pid]=multipliers[eid]
     for c,point,role in [(a,start,'start'),(b,end,'end')]:
-        if not c['graph_node'].startswith('@'):continue
+        if not isinstance(c['graph_node'],str) or not c['graph_node'].startswith('@'):continue
         for eid in c['directions']:
             e=router.edges[eid];na=nodes[e['graph_from']];nb=nodes[e['graph_to']]
             t,_,_=project(point,[na['lon'],na['lat']],[nb['lon'],nb['lat']])
@@ -121,10 +123,12 @@ def route_edges(router,start,end,weight='distance',mode='strict',max_snap_m=100,
     # leaving them unmapped makes a valid virtual-to-real endpoint pair look
     # disconnected (None != real component id). Inherit the component from the
     # directed road endpoint to which each virtual node is attached.
-    local.weak={key:dict(value) for key,value in router.weak.items()}
-    if a['graph_node'].startswith('@'):
+    # Keep compact component arrays shared; only virtual endpoint labels are
+    # request-local. Converting these mappings to dict would expand ~1M rows.
+    local.weak={key:ChainMap({},value) for key,value in router.weak.items()}
+    if isinstance(a['graph_node'],str) and a['graph_node'].startswith('@'):
         local.weak[weight][a['graph_node']]=next(iter(candidate_components(router,a,weight,'start')))
-    if b['graph_node'].startswith('@'):
+    if isinstance(b['graph_node'],str) and b['graph_node'].startswith('@'):
         local.weak[weight][b['graph_node']]=next(iter(candidate_components(router,b,weight,'end')))
     local.blocked_edges=blocked
     local.edge_time_multipliers=multipliers

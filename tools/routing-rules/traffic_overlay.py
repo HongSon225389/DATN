@@ -1,4 +1,5 @@
 """Approved congestion points increase time cost without closing graph edges."""
+import math
 from experimental_router import coordinate
 from edge_attachment import project
 
@@ -23,7 +24,13 @@ class TrafficOverlay:
             props=feature['properties']
             if profile not in props.get('profiles',[]):continue
             start,end=feature['geometry']['coordinates'];width=float(props['corridor_width_m']);factor=float(props['time_multiplier']);direction=props.get('direction','both');matched=[]
-            for eid,edge in graph['edges'].items():
+            compact=graph.get('_compact_router')
+            if compact:
+                lat_delta=width/111320;lon_delta=width/(111320*max(.01,math.cos(math.radians((start[1]+end[1])*.5))))
+                edge_ids=compact.edge_ids_in_bbox(min(start[0],end[0])-lon_delta,min(start[1],end[1])-lat_delta,max(start[0],end[0])+lon_delta,max(start[1],end[1])+lat_delta)
+            else:edge_ids=graph['edges']
+            for eid in edge_ids:
+                edge=graph['edges'][eid]
                 na=nodes[edge['graph_from']];nb=nodes[edge['graph_to']];a=[na['lon'],na['lat']];b=[nb['lon'],nb['lat']]
                 offsets=[project(start,a,b)[2],project(end,a,b)[2],project(a,start,end)[2],project(b,start,end)[2]]
                 line_dx=end[0]-start[0];line_dy=end[1]-start[1];edge_dx=b[0]-a[0];edge_dy=b[1]-a[1]

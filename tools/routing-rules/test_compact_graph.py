@@ -1,10 +1,12 @@
 import tempfile
+from collections.abc import Mapping
 from pathlib import Path
 import unittest
 
 import numpy as np
 
 from compact_graph import CompactGraph, CompactGraphBuilder, PROFILES
+from compact_router import CompactRouter
 
 
 def graph(profile, edges):
@@ -72,6 +74,22 @@ class CompactGraphTests(unittest.TestCase):
             builder.finalize()
             with CompactGraph(output) as compact:
                 self.assertEqual(compact.edge_id(0), "10:0:backward")
+
+    def test_compact_router_routes_without_expanding_graph(self):
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder) / "compact"
+            builder = CompactGraphBuilder(output)
+            builder.ingest(graph("car", [(10, "n1", "n2", 10)]))
+            builder.ingest(graph("motorcycle", [(10, "n1", "n2", 7), (11, "n2", "n3", 8)]))
+            builder.ingest(graph("walking", [(10, "n1", "n2", 70), (11, "n2", "n3", 70)]))
+            builder.finalize()
+            with CompactGraph(output) as compact:
+                router = CompactRouter(compact, "walking")
+                result = router.route_edges([105.8001, 21.0], [105.8199, 21.0], max_snap_m=100)
+                self.assertEqual(result["state"], "found")
+                self.assertGreater(result["length_m"], 0)
+                self.assertIsInstance(router.adj, Mapping)
+                del result, router
 
 
 if __name__ == "__main__":

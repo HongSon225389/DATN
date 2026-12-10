@@ -83,7 +83,9 @@ class Overlay:
             matched=[]
             if reason=='active':
                 active.append(f);ring=p['event_id'];coords=f['geometry']['coordinates'][0];west=min(x[0] for x in coords);east=max(x[0] for x in coords);south=min(x[1] for x in coords);north=max(x[1] for x in coords)
-                for eid,e in graph['edges'].items():
+                compact=graph.get('_compact_router');edge_ids=compact.edge_ids_in_bbox(west,south,east,north) if compact else graph['edges']
+                for eid in edge_ids:
+                    e=graph['edges'][eid]
                     a=graph['nodes'][e['graph_from']];b=graph['nodes'][e['graph_to']];a=[a['lon'],a['lat']];b=[b['lon'],b['lat']]
                     if max(a[0],b[0])<west or min(a[0],b[0])>east or max(a[1],b[1])<south or min(a[1],b[1])>north:continue
                     if hits(a,b,coords):blocked.setdefault(eid,[]).append(ring);matched.append(eid)

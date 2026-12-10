@@ -86,3 +86,7 @@ Source `graph-ef713407364bb835` was converted successfully:
 
 Build it with `npm run graph:compact`. The generated dataset is intentionally
 ignored by Git and can be reproduced from the reviewed source graph.
+
+The application now starts the shared runtime with `npm run dev`. Use
+`npm run dev:legacy` only as a temporary rollback to the one-profile-at-a-time
+JSON runtime.

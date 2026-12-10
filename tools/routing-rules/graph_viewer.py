@@ -48,7 +48,7 @@ class RouterPool:
                 self.data.graphs.unload(victim)
                 gc.collect()
                 print(f'Released {victim} routing data before loading {profile}.',flush=True)
-            router=Router(self.data.graphs[profile])
+            router=self.data.router(profile) if hasattr(self.data,'router') else Router(self.data.graphs[profile])
         except Exception:
             with self.condition:
                 self.loading.discard(profile);self.condition.notify_all()
@@ -149,7 +149,9 @@ def handler_for(data,routers=None):
                     self.respond(200,(STATIC/name).read_bytes(),mime)
                 else:self.respond(404,{'message':'Không có tài nguyên'})
             except KeyError:self.respond(404,{'message':'Không có đối tượng'})
-            except (ValueError,TypeError) as exc:self.respond(400,{'message':str(exc) if url.path.startswith('/api/review') else 'Tham số không hợp lệ'})
+            except (ValueError,TypeError) as exc:
+                print('Yêu cầu không hợp lệ:',repr(exc),file=sys.stderr,flush=True)
+                self.respond(400,{'message':str(exc) if url.path.startswith('/api/review') else 'Tham số không hợp lệ'})
             except OSError:self.respond(500,{'message':'Không đọc được giao diện'})
             except Exception as exc:
                 print('Lỗi xử lý yêu cầu:',repr(exc),file=sys.stderr,flush=True)
@@ -158,12 +160,16 @@ def handler_for(data,routers=None):
 
 def main():
     p=argparse.ArgumentParser(description='Dịch vụ tìm đường chạy tại localhost')
-    p.add_argument('--edge-scenario',type=Path);p.add_argument('--evidence',type=Path,default=Path(__file__).with_name('historical-evidence')/'intake-20250930.json');p.add_argument('--flood',type=Path);p.add_argument('--graph',type=Path,required=True);p.add_argument('--snapshot',type=Path,required=True);p.add_argument('--port',type=int,default=8766);p.add_argument('--runtime',action='store_true',help='Nạp từng profile theo yêu cầu, bỏ phân tích inspection tốn RAM')
+    p.add_argument('--edge-scenario',type=Path);p.add_argument('--evidence',type=Path,default=Path(__file__).with_name('historical-evidence')/'intake-20250930.json');p.add_argument('--flood',type=Path);p.add_argument('--graph',type=Path);p.add_argument('--compact',type=Path);p.add_argument('--snapshot',type=Path);p.add_argument('--port',type=int,default=8766);p.add_argument('--runtime',action='store_true',help='Nạp từng profile theo yêu cầu, bỏ phân tích inspection tốn RAM')
     p.add_argument('--preload',choices=('none','car','motorcycle','walking'),default=os.environ.get('ROUTER_PRELOAD','none'),help='Preload one routing profile and its spatial index before accepting requests')
     a=p.parse_args()
     try:
         if not 1<=a.port<=65535:raise ValueError('Port không hợp lệ')
-        if a.runtime:
+        if bool(a.graph)==bool(a.compact):raise ValueError('Chọn đúng một nguồn --graph hoặc --compact')
+        if a.compact:
+            from compact_router import CompactRuntimeDataset
+            print('Đang xác minh graph dùng chung...',flush=True);data=CompactRuntimeDataset(a.compact)
+        elif a.runtime:
             from runtime_dataset import RuntimeDataset
             print('Đang xác minh snapshot cho runtime...',flush=True);data=RuntimeDataset(a.graph,a.snapshot)
         else:
@@ -184,7 +190,7 @@ def main():
         routers={}
         if a.preload!='none':
             print(f'Đang nạp sẵn graph {a.preload} và lập chỉ mục không gian...',flush=True)
-            routers[a.preload]=Router(data.graphs[a.preload])
+            routers[a.preload]=data.router(a.preload) if hasattr(data,'router') else Router(data.graphs[a.preload])
             print(f'Hệ số dẫn đường {a.preload}: khoảng cách={routers[a.preload].distance_heuristic_scale:.6f}, thời gian={routers[a.preload].time_heuristic_scale:.6f}',flush=True)
             print(f'Graph {a.preload} đã sẵn sàng.',flush=True)
         server=ThreadingHTTPServer(('127.0.0.1',a.port),handler_for(data,routers));print(f'Dịch vụ tìm đường sẵn sàng tại http://localhost:{a.port} — Ctrl+C để dừng.',flush=True)
