@@ -11,7 +11,7 @@
     "motorcycle": ["motorcycle", "motor_vehicle", "vehicle"],
     "walking": ["foot"]
   },
-  "known_exception_tokens": ["motorcar", "motorcycle", "motor_vehicle", "vehicle", "foot", "bicycle", "moped", "mofa", "bus", "psv", "taxi", "hgv", "goods", "emergency", "agricultural", "forestry", "horse", "caravan", "hazmat", "delivery", "electric_vehicle", "school_bus", "tourist_bus", "atv", "snowmobile", "scooter"],
+  "known_exception_tokens": ["motorcar", "motorcycle", "motor_vehicle", "vehicle", "foot", "bicycle", "moped", "mofa", "motor_scooter", "bus", "psv", "taxi", "hgv", "goods", "emergency", "agricultural", "forestry", "horse", "caravan", "hazmat", "delivery", "electric_vehicle", "school_bus", "tourist_bus", "atv", "snowmobile", "scooter"],
   "no_values": ["no_left_turn", "no_right_turn", "no_straight_on", "no_u_turn"],
   "only_values": ["only_left_turn", "only_right_turn", "only_straight_on", "only_u_turn"],
   "deferred_values": ["no_entry", "no_exit"],

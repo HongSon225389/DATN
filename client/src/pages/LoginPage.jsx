@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, Navigate, useLocation } from "react-router";
 
 import { useAuth } from "../contexts/authContextValue";
+import AuthBackLink from "../components/AuthBackLink";
 
 export default function LoginPage() {
   const { user, login } = useAuth();
@@ -45,7 +46,7 @@ export default function LoginPage() {
   return (
     <main className="auth-page">
       <section className="auth-card">
-        <Link to="/">← Về bản đồ</Link>
+        <AuthBackLink>Về bản đồ</AuthBackLink>
 
         <h1>Đăng nhập</h1>
         <p>Đăng nhập tài khoản Hanoi Flood của bạn.</p>

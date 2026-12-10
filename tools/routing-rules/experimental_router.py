@@ -31,10 +31,28 @@ def coordinate(value):
 class Router:
     def __init__(self,graph):
         self.g=graph;self.edges=graph['edges'];self.adj=defaultdict(list);self.ends=defaultdict(set)
+        # Coarse spatial index for endpoint projection. Without this, every
+        # request scans ~1.8M directed edges twice before Dijkstra even starts.
+        self.edge_grid_size=.01
+        self.edge_grid=defaultdict(list)
+        self.distance_heuristic_scale=math.inf
+        self.time_heuristic_scale=math.inf
+        self.edge_keys={}
+        max_effective_kmh=0.0
         for eid,e in self.edges.items():
             if not math.isfinite(e['length_m']) or e['length_m']<=0:raise ValueError('Chi phí khoảng cách không dương/hữu hạn')
             if e['base_time_seconds'] is not None and (not math.isfinite(e['base_time_seconds']) or e['base_time_seconds']<=0):raise ValueError('Chi phí thời gian không dương/hữu hạn')
             self.adj[e['graph_from']].append(eid)
+            na=graph['nodes'][e['graph_from']];nb=graph['nodes'][e['graph_to']]
+            geographic_length=distance([na['lon'],na['lat']],[nb['lon'],nb['lat']])
+            if geographic_length>0:self.distance_heuristic_scale=min(self.distance_heuristic_scale,e['length_m']/geographic_length)
+            self.edge_keys[eid]=tr.seg_key(e)
+            if e['base_time_seconds'] is not None:
+                max_effective_kmh=max(max_effective_kmh,float(e.get('effective_kmh') or 0))
+            gx0=math.floor(min(na['lon'],nb['lon'])/self.edge_grid_size);gx1=math.floor(max(na['lon'],nb['lon'])/self.edge_grid_size)
+            gy0=math.floor(min(na['lat'],nb['lat'])/self.edge_grid_size);gy1=math.floor(max(na['lat'],nb['lat'])/self.edge_grid_size)
+            for gx in range(gx0,gx1+1):
+                for gy in range(gy0,gy1+1):self.edge_grid[gx,gy].append(eid)
             for weight in ['distance','time']:
                 if weight=='time' and e['base_time_seconds'] is None:continue
                 self.ends[weight,'start'].add(e['graph_from']);self.ends[weight,'end'].add(e['graph_to'])
@@ -51,6 +69,11 @@ class Router:
                 if a!=b:parent[a]=b
             self.weak[weight]={n:find(n) for n in parent}
         self.records=graph['turn_records'];self.last=defaultdict(set);self.first=defaultdict(set);self.limit=1;self.prefixes=set()
+        if not math.isfinite(self.distance_heuristic_scale):self.distance_heuristic_scale=0.0
+        # Time uses the fastest edge in this profile and the proven geometric
+        # lower bound above, retaining an admissible A* heuristic.
+        self.time_heuristic_scale=self.distance_heuristic_scale*3.6/max_effective_kmh if max_effective_kmh>0 else 0.0
+        self.blocked_edges=set();self.edge_time_multipliers={}
         for index,r in enumerate(self.records):
             if r['profile']!=graph['profile']:raise ValueError('Graph lẫn hồ sơ')
             if r['status']=='ready':
@@ -62,15 +85,16 @@ class Router:
             elif r['status'] in {'unresolved','invalid'}:
                 for s in r.get('incoming_guards',[]):self.last[tr.seg_key(s)].add(index)
     def compact_history(self,history):
-        keys=tuple(tr.seg_key(self.edges[eid]) for eid in history)
+        keys=tuple(self.edge_keys.get(eid) or tr.seg_key(self.edges[eid]) for eid in history)
         for n in range(min(len(keys),self.limit),1,-1):
             if keys[-n:] in self.prefixes:return tuple(history[-n:])
         return tuple(history[-1:]) # last edge needed for static/local pending guards
     def check(self,history,out):
-        raw=[self.edges[eid] for eid in history];indexes=set()
-        if raw:indexes.update(self.last.get(tr.seg_key(raw[-1]),set()))
-        for s in raw:indexes.update(self.first.get(tr.seg_key(s),set()))
+        indexes=set()
+        if history:indexes.update(self.last.get(self.edge_keys.get(history[-1]) or tr.seg_key(self.edges[history[-1]]),set()))
+        for eid in history:indexes.update(self.first.get(self.edge_keys.get(eid) or tr.seg_key(self.edges[eid]),set()))
         if not indexes:return 'not_blocked_by_evaluated_rules'
+        raw=[self.edges[eid] for eid in history]
         # Evaluate relevant rules only, but keep GLOBAL history length outside this helper.
         return vw.RestrictionMachine([self.records[i] for i in sorted(indexes)],self.g['profile']).advance(raw,out)['state']
     def route_edges(self,*args,**kwargs):
@@ -84,7 +108,7 @@ class Router:
             d=distance(point,[n['lon'],n['lat']])
             if best is None or d<best['offset_m']:best={'graph_node':gid,'osm_node_id':n['osm_node_id'],'position':[n['lon'],n['lat']],'offset_m':d}
         return best if best and best['offset_m']<=max_m else None
-    def route(self,start,end,weight='distance',mode='strict',max_snap_m=100,max_states=150000,max_seconds=15):
+    def route(self,start,end,weight='distance',mode='strict',max_snap_m=100,max_states=500000,max_seconds=60):
         if mode not in {'strict','diagnostic'} or weight not in {'distance','time'}:raise ValueError('Chế độ/trọng số không hợp lệ')
         if not 0<max_snap_m<=500 or not 1<=max_states<=500000 or not 0<max_seconds<=60:raise ValueError('Giới hạn tính toán không hợp lệ')
         coordinate(start);coordinate(end)
@@ -101,28 +125,36 @@ class Router:
         if a['graph_node']==b['graph_node']:result['state']='same_snapped_node';return result
         if self.weak[weight].get(a['graph_node'])!=self.weak[weight].get(b['graph_node']):
             result.update(state='no_route',no_route_reason='different_weak_components_after_graph_filters',expanded_states=0,discovered_states=0,rejections={});return result
-        initial=(a['graph_node'],());dist={initial:0.0};parents={};serial=itertools.count();queue=[(0.0,next(serial),initial)];expanded=0;rejections=Counter();started=time.monotonic();goal=None
+        goal_position=b['position']
+        def heuristic(node):
+            item=self.g['nodes'][node]
+            direct=distance([item['lon'],item['lat']],goal_position)
+            scale=self.distance_heuristic_scale if weight=='distance' else self.time_heuristic_scale
+            return direct*scale
+        initial=(a['graph_node'],());dist={initial:0.0};parents={};serial=itertools.count();queue=[(heuristic(a['graph_node']),0.0,next(serial),initial)];expanded=0;rejections=Counter();started=time.monotonic();goal=None
         while queue:
             if expanded>=max_states or len(dist)>max_states*4 or time.monotonic()-started>max_seconds:
                 result.update(state='search_limit',expanded_states=expanded,discovered_states=len(dist),rejections=dict(rejections));return result
-            cost,_,state=heapq.heappop(queue)
+            _,cost,_,state=heapq.heappop(queue)
             if cost!=dist.get(state):continue
             node,history=state;expanded+=1
             if node==b['graph_node']:goal=state;break
             for eid in self.adj[node]:
+                if eid in self.blocked_edges:continue
                 edge=self.edges[eid];step=edge['length_m'] if weight=='distance' else edge['base_time_seconds']
                 if step is None:rejections['missing_time_cost']+=1;continue
+                if weight=='time':step*=self.edge_time_multipliers.get(eid,1.0)
                 check=self.check(history,edge)
                 if check!='not_blocked_by_evaluated_rules':rejections[check]+=1;continue
                 nh=self.compact_history((*history,eid));ns=(edge['graph_to'],nh);nc=cost+step
-                if nc<dist.get(ns,math.inf):dist[ns]=nc;parents[ns]=(state,eid);heapq.heappush(queue,(nc,next(serial),ns))
+                if nc<dist.get(ns,math.inf):dist[ns]=nc;parents[ns]=(state,eid);heapq.heappush(queue,(nc+heuristic(edge['graph_to']),nc,next(serial),ns))
         result.update(expanded_states=expanded,discovered_states=len(dist),rejections=dict(rejections),search_seconds=time.monotonic()-started)
         if goal is None:result.update(state='no_route',no_route_reason='directed_or_turn_constraints_between_snapped_nodes');return result
         path=[];s=goal
         while s!=initial:s,eid=parents[s];path.append(eid)
         path.reverse();coords=[a['position']]+[[self.g['nodes'][self.edges[e]['graph_to']]['lon'],self.g['nodes'][self.edges[e]['graph_to']]['lat']] for e in path]
         length=sum(self.edges[e]['length_m'] for e in path)
-        secs=None if any(self.edges[e]['base_time_seconds'] is None for e in path) else sum(self.edges[e]['base_time_seconds'] for e in path)
+        secs=None if any(self.edges[e]['base_time_seconds'] is None for e in path) else sum(self.edges[e]['base_time_seconds']*self.edge_time_multipliers.get(e,1.0) for e in path)
         result.update(state='found',edge_ids=path,length_m=length,base_time_seconds=secs,total_cost=dist[goal],cost_unit='m' if weight=='distance' else 's',
                       route={'type':'Feature','geometry':{'type':'LineString','coordinates':coords},'properties':{'mode':mode,'coverage_complete':coverage,'research_only':True}},
                       source_assumptions={'speed_assumed':any(self.edges[e].get('speed_assumed',True) for e in path),'missing_osm_speed_limits':sum(self.edges[e].get('limit_status')=='missing' for e in path)})

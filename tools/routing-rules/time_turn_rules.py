@@ -93,7 +93,8 @@ def normalize_at(rel, profile, elements, rules, at, normalizer=tr.normalize):
     original.update(time_rules_version=VERSION, evaluated_at=at.isoformat(), time_zone='Asia/Ho_Chi_Minh', time_state='not_evaluated')
     tags = rel.get('tags', {})
     keys = rules['profile_keys'][profile]
-    conditions = [k for k in keys if k + ':conditional' in tags]
+    chosen = original.get('rule_key')
+    conditions = [chosen] if chosen and chosen + ':conditional' in tags else []
     # Preserve exception handling, malformed exceptions and missing profile applicability.
     if not conditions or original['status'] in {'exempt', 'not_applicable'}:
         original['time_state'] = 'not_applicable'
@@ -102,8 +103,6 @@ def normalize_at(rel, profile, elements, rules, at, normalizer=tr.normalize):
         return original
     try:
         chosen = original['rule_key']
-        if len(conditions) != 1 or conditions[0] != chosen:
-            raise ValueError('Nhiều tầng điều kiện/ưu tiên phương tiện chưa hỗ trợ')
         value, active = conditional(tags[chosen + ':conditional'], at, rules)
         effective = value if active else tags.get(chosen, '').strip()
         work = copy.deepcopy(rel)

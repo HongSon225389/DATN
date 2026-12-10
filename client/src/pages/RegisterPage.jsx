@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from "react-router";
 
 import { useAuth } from "../contexts/authContextValue";
 import authService from "../services/authService";
+import AuthBackLink from "../components/AuthBackLink";
 
 export default function RegisterPage() {
   const { user } = useAuth();
@@ -37,8 +38,13 @@ export default function RegisterPage() {
       return;
     }
 
-    if (password.length < 8 || new TextEncoder().encode(password).length > 72) {
-      setError("Mật khẩu phải có ít nhất 8 ký tự và không vượt quá 72 byte");
+    if (password.length < 8) {
+      setError("Mật khẩu phải có ít nhất 8 ký tự");
+      return;
+    }
+
+    if (password.length > 64 || new TextEncoder().encode(password).length > 72) {
+      setError("Mật khẩu quá dài. Vui lòng dùng tối đa 64 ký tự hoặc rút ngắn mật khẩu có nhiều biểu tượng đặc biệt");
       return;
     }
 
@@ -72,7 +78,7 @@ export default function RegisterPage() {
   return (
     <main className="auth-page">
       <section className="auth-card">
-        <Link to="/">← Về bản đồ</Link>
+        <AuthBackLink>Về bản đồ</AuthBackLink>
 
         <h1>Tạo tài khoản</h1>
         <p>Đăng ký để gửi thông tin ngập và quản lý báo cáo của bạn.</p>
@@ -110,6 +116,7 @@ export default function RegisterPage() {
             autoComplete="new-password"
             required
             minLength={8}
+            maxLength={64}
             aria-describedby="password-help"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
@@ -117,7 +124,7 @@ export default function RegisterPage() {
           />
 
           <small id="password-help" className="field-help">
-            Ít nhất 8 ký tự, tối đa 72 byte.
+            Từ 8 đến 64 ký tự.
           </small>
 
           <label htmlFor="register-confirm-password">Xác nhận mật khẩu</label>
@@ -127,6 +134,7 @@ export default function RegisterPage() {
             autoComplete="new-password"
             required
             minLength={8}
+            maxLength={64}
             value={confirmPassword}
             onChange={(event) => setConfirmPassword(event.target.value)}
             disabled={loading}

@@ -51,7 +51,7 @@ def oneway(tags,profile,rules):
             'reason':'Giả định hai chiều khi thiếu quy định áp dụng; không phải xác minh ngoài thực tế'}
 
 
-def directional_access(tags,profile,direction,access_rules):
+def directional_access(tags,profile,direction,access_rules,at=None):
     """Most specific mode wins; direction variant before base within same mode."""
     keys=access_rules['profiles'][profile]['access_keys']
     clean={k:v for k,v in tags.items() if k not in {key+':'+d for key in keys for d in ['forward','backward']}}
@@ -64,18 +64,18 @@ def directional_access(tags,profile,direction,access_rules):
         if key in tags:
             chosen=key
             break
-    decision=access.classify(clean,profile,access_rules)
+    decision=access.classify(clean,profile,access_rules,at)
     return {**decision,'directional_access_key':chosen or decision['source_key'],
             'directional_access_value':tags.get(chosen,decision['source_value'])}
 
 
-def classify(tags,profile,access_rules,direction_rules):
+def classify(tags,profile,access_rules,direction_rules,at=None):
     # Validate profile/tags through existing access stage before any lookup.
-    access.classify(tags,profile,access_rules)
+    access.classify(tags,profile,access_rules,at)
     policy=oneway(tags,profile,direction_rules)
     out=[]
     for direction in ['forward','backward']:
-        a=directional_access(tags,profile,direction,access_rules)
+        a=directional_access(tags,profile,direction,access_rules,at)
         p='unresolved' if policy['mode']=='unresolved' else 'permitted' if policy['mode'] in {'both',direction} else 'prohibited'
         if a['state']=='excluded':state='excluded'
         elif a['state']=='forbidden' or p=='prohibited':state='forbidden'

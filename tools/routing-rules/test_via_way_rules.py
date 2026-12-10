@@ -85,6 +85,13 @@ class ViaWayTests(unittest.TestCase):
         rs=v.evaluate_at([self.rel],self.es,self.rules,'2026-10-29T08:00:00+07:00')
         result=self.feed(self.path,v.RestrictionMachine(rs,'car'))
         self.assertFalse(result['coverage_complete']);self.assertEqual(rs[0]['status'],'unresolved')
+    def test_missing_from_is_localized_to_all_via_approaches(self):
+        self.rel['members']=[m for m in self.rel['members'] if m['role']!='from']
+        self.rel['members'][0]={'type':'node','ref':2,'role':'via'}
+        records=v.evaluate_at([self.rel],self.es,self.rules,'2026-10-29T08:00:00+07:00')
+        pending=next(r for r in records if r['profile']=='car')
+        self.assertEqual(pending['status'],'invalid');self.assertTrue(pending['incoming_guards'])
+        self.assertEqual(pending['conservative_localization'],'known via incident ways')
     def test_disconnected_history_and_transition(self):
         with self.assertRaises(ValueError):self.machine().advance([self.path[0],self.path[-1]],self.path[-1])
         self.assertEqual(self.machine().advance([self.path[0]],self.path[-1])['state'],'invalid_transition')

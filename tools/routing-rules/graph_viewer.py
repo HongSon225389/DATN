@@ -9,13 +9,67 @@ from urllib.parse import parse_qs,urlsplit
 from inspect_graph import Dataset
 from experimental_router import Router
 import threading
+import gc
+import os
 from route_timing import parse_request,estimate
 
 STATIC=Path(__file__).with_name('graph-viewer')
 
-def handler_for(data):
-    routers={}
-    route_lock=threading.Lock()
+class RouterPool:
+    """Bound memory while allowing concurrent requests on loaded profiles."""
+    def __init__(self,data,routers=None,max_cached=1):
+        self.data=data
+        self.max_cached=max_cached if hasattr(data.graphs,'unload') else None
+        self.entries={profile:{'router':router,'active':0,'used':index} for index,(profile,router) in enumerate((routers or {}).items(),1)}
+        if routers is not None:routers.clear()
+        self.loading=set();self.clock=len(self.entries);self.condition=threading.Condition()
+
+    def acquire(self,profile):
+        victim=None
+        with self.condition:
+            while True:
+                entry=self.entries.get(profile)
+                if entry is not None:
+                    self.clock+=1;entry['used']=self.clock;entry['active']+=1
+                    return entry['router']
+                if profile in self.loading:
+                    self.condition.wait();continue
+                if self.max_cached is not None and len(self.entries)+len(self.loading)>=self.max_cached:
+                    available=[(entry['used'],name) for name,entry in self.entries.items() if entry['active']==0]
+                    if not available:
+                        self.condition.wait();continue
+                    victim=min(available)[1]
+                    victim_entry=self.entries.pop(victim)
+                else:victim_entry=None
+                self.loading.add(profile);break
+        try:
+            if victim_entry is not None:
+                del victim_entry
+                self.data.graphs.unload(victim)
+                gc.collect()
+                print(f'Released {victim} routing data before loading {profile}.',flush=True)
+            router=Router(self.data.graphs[profile])
+        except Exception:
+            with self.condition:
+                self.loading.discard(profile);self.condition.notify_all()
+            raise
+        with self.condition:
+            self.clock+=1
+            self.entries[profile]={'router':router,'active':1,'used':self.clock}
+            self.loading.discard(profile);self.condition.notify_all()
+        print(f'{profile} ready (distance heuristic={router.distance_heuristic_scale:.6f}, time heuristic={router.time_heuristic_scale:.6f})',flush=True)
+        return router
+
+    def release(self,profile,router):
+        with self.condition:
+            entry=self.entries.get(profile)
+            if entry is not None and entry['router'] is router:
+                entry['active']=max(0,entry['active']-1)
+            self.condition.notify_all()
+
+def handler_for(data,routers=None):
+    router_pool=RouterPool(data,routers)
+
     class Handler(BaseHTTPRequestHandler):
         def respond(self,status,payload,mime='application/json; charset=utf-8'):
             body=payload if isinstance(payload,bytes) else json.dumps(payload,ensure_ascii=False,allow_nan=False).encode('utf-8')
@@ -26,24 +80,23 @@ def handler_for(data):
             one=lambda k,default:q.get(k,[default])[0];profile=one('profile','car');weight=one('weight','distance')
             if profile not in data.graphs:raise ValueError('Phương tiện không hợp lệ')
             timing=parse_request(one('schedule_mode',None),one('schedule_at',None))
-            if not route_lock.acquire(blocking=False):self.respond(429,{'message':'Đang tính tuyến khác, thử lại sau'});return
+            router=router_pool.acquire(profile)
             try:
-                if profile not in routers:routers[profile]=Router(data.graphs[profile])
                 args=([float(v) for v in one('start','').split(',')],[float(v) for v in one('end','').split(',')],weight,one('mode','strict'),float(one('max_snap','100')))
                 options={'start_edge':one('start_edge',None),'end_edge':one('end_edge',None)}
                 if one('avoid_flood','false') not in {'true','false'}:raise ValueError('avoid_flood không hợp lệ')
                 selected=overlay or getattr(data,'flood',None)
-                traffic_result=traffic.for_graph(routers[profile].g) if traffic is not None else {'edge_time_multipliers':{},'decisions':[]}
+                traffic_result=traffic.for_graph(router.g) if traffic is not None else {'edge_time_multipliers':{},'decisions':[]}
                 options['edge_time_multipliers']=traffic_result['edge_time_multipliers']
                 if one('avoid_flood','false')=='true':
                     if selected is None:raise ValueError('Chưa nạp vùng ngập')
-                    comparison=selected.compare(routers[profile],*args,**options);result={**comparison['avoided'],'baseline':comparison['baseline'],'flood_overlay':comparison['overlay'],'distance_delta_m':comparison['distance_delta_m']}
-                else:result=routers[profile].route_edges(*args,**options)
+                    comparison=selected.compare(router,*args,**options);result={**comparison['avoided'],'baseline':comparison['baseline'],'flood_overlay':comparison['overlay'],'distance_delta_m':comparison['distance_delta_m']}
+                else:result=router.route_edges(*args,**options)
                 if traffic is not None:result['traffic_overlay']=traffic_result
                 result=estimate(result,timing)
                 if 'baseline' in result:result['baseline']=estimate(result['baseline'],timing)
                 self.respond(200,result)
-            finally:route_lock.release()
+            finally:router_pool.release(profile,router)
         def do_POST(self):
             url=urlsplit(self.path)
             if self.headers.get('Host','') not in {f'localhost:{self.server.server_port}',f'127.0.0.1:{self.server.server_port}'}:self.respond(403,{'message':'Chỉ localhost'});return
@@ -61,6 +114,9 @@ def handler_for(data):
                     traffic=TrafficOverlay(body.get('traffic'),body.get('evaluated_at'))
                 self.route(q,flood,traffic)
             except (ValueError,TypeError,KeyError,json.JSONDecodeError) as exc:self.respond(400,{'message':str(exc) or 'Dữ liệu vùng ngập không hợp lệ'})
+            except Exception as exc:
+                print('Lỗi xử lý yêu cầu:',repr(exc),file=sys.stderr,flush=True)
+                self.respond(500,{'message':'Dịch vụ tìm đường tạm thời chưa xử lý được yêu cầu'})
         def do_GET(self):
             url=urlsplit(self.path);q=parse_qs(url.query);one=lambda k,default:q.get(k,[default])[0]
             if self.headers.get('Host','') not in {f'localhost:{self.server.server_port}',f'127.0.0.1:{self.server.server_port}'}:
@@ -95,16 +151,24 @@ def handler_for(data):
             except KeyError:self.respond(404,{'message':'Không có đối tượng'})
             except (ValueError,TypeError) as exc:self.respond(400,{'message':str(exc) if url.path.startswith('/api/review') else 'Tham số không hợp lệ'})
             except OSError:self.respond(500,{'message':'Không đọc được giao diện'})
+            except Exception as exc:
+                print('Lỗi xử lý yêu cầu:',repr(exc),file=sys.stderr,flush=True)
+                self.respond(500,{'message':'Dịch vụ tìm đường tạm thời chưa xử lý được yêu cầu'})
     return Handler
 
 def main():
-    p=argparse.ArgumentParser(description='Kiểm tra graph và Dijkstra thử nghiệm tại localhost')
-    p.add_argument('--edge-scenario',type=Path);p.add_argument('--evidence',type=Path,default=Path(__file__).with_name('historical-evidence')/'intake-20250930.json');p.add_argument('--flood',type=Path);p.add_argument('--graph',type=Path,required=True);p.add_argument('--snapshot',type=Path,required=True);p.add_argument('--port',type=int,default=8766)
+    p=argparse.ArgumentParser(description='Dịch vụ tìm đường chạy tại localhost')
+    p.add_argument('--edge-scenario',type=Path);p.add_argument('--evidence',type=Path,default=Path(__file__).with_name('historical-evidence')/'intake-20250930.json');p.add_argument('--flood',type=Path);p.add_argument('--graph',type=Path,required=True);p.add_argument('--snapshot',type=Path,required=True);p.add_argument('--port',type=int,default=8766);p.add_argument('--runtime',action='store_true',help='Nạp từng profile theo yêu cầu, bỏ phân tích inspection tốn RAM')
+    p.add_argument('--preload',choices=('none','car','motorcycle','walking'),default=os.environ.get('ROUTER_PRELOAD','none'),help='Preload one routing profile and its spatial index before accepting requests')
     a=p.parse_args()
     try:
         if not 1<=a.port<=65535:raise ValueError('Port không hợp lệ')
-        print('Đang đọc graph và tính thành phần liên thông...',flush=True);data=Dataset(a.graph,a.snapshot)
-        if a.evidence.is_file():
+        if a.runtime:
+            from runtime_dataset import RuntimeDataset
+            print('Đang xác minh snapshot cho runtime...',flush=True);data=RuntimeDataset(a.graph,a.snapshot)
+        else:
+            print('Đang đọc graph và tính thành phần liên thông...',flush=True);data=Dataset(a.graph,a.snapshot)
+        if not a.runtime and a.evidence.is_file():
             from historical_review import HistoricalReview
             data.review=HistoricalReview(data,a.evidence)
         if a.flood and a.edge_scenario:raise ValueError('Chọn một lớp: --flood hoặc --edge-scenario')
@@ -117,7 +181,13 @@ def main():
             from flood_overlay import Overlay
             data.flood=Overlay(json.loads(a.flood.read_text(encoding='utf-8-sig')))
             print('Vùng ngập:',data.flood.document['data_mode'],'— đánh giá tại thời điểm graph',flush=True)
-        server=ThreadingHTTPServer(('127.0.0.1',a.port),handler_for(data));print(f'Mở http://localhost:{a.port} — Ctrl+C để dừng. Có Dijkstra thử nghiệm; không thay coverage.',flush=True)
+        routers={}
+        if a.preload!='none':
+            print(f'Đang nạp sẵn graph {a.preload} và lập chỉ mục không gian...',flush=True)
+            routers[a.preload]=Router(data.graphs[a.preload])
+            print(f'Hệ số dẫn đường {a.preload}: khoảng cách={routers[a.preload].distance_heuristic_scale:.6f}, thời gian={routers[a.preload].time_heuristic_scale:.6f}',flush=True)
+            print(f'Graph {a.preload} đã sẵn sàng.',flush=True)
+        server=ThreadingHTTPServer(('127.0.0.1',a.port),handler_for(data,routers));print(f'Dịch vụ tìm đường sẵn sàng tại http://localhost:{a.port} — Ctrl+C để dừng.',flush=True)
         try:server.serve_forever()
         except KeyboardInterrupt:pass
         finally:server.server_close()

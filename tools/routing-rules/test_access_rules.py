@@ -44,6 +44,11 @@ class AccessRulesTests(unittest.TestCase):
         t={'highway':'residential','motor_vehicle':'yes','motor_vehicle:conditional':'no @ (07:00-09:00)'}
         self.check(t,'car','unresolved');self.check(t,'walking','allowed')
 
+    def test_supported_weekly_conditional_is_evaluated_at_graph_time(self):
+        tags={'highway':'secondary','motor_vehicle:conditional':'no @ (Fr 19:00-23:59; Sa 00:00-23:59; Su 00:00-23:59)'}
+        self.assertEqual(ar.classify(tags,'car',self.rules,'2026-12-10T17:00:00+07:00')['state'],'allowed')
+        self.assertEqual(ar.classify(tags,'car',self.rules,'2026-12-12T17:00:00+07:00')['state'],'forbidden')
+
     def test_directional_access_is_not_silently_ignored(self):
         self.check({'highway':'residential','motorcar:backward':'no'},'car','unresolved')
 

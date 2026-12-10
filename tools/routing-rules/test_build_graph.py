@@ -40,6 +40,9 @@ class GraphTests(unittest.TestCase):
         self.es['way',50]={'type':'way','id':50,'nodes':[2,5],'tags':{'barrier':'wall'}}
         x=self.graph();self.assertFalse(x['strict_coverage_complete']);self.assertEqual(len(x['unsupported_shape_barriers']),1)
         self.assertEqual(g.GraphTransitions(x).advance([],'10:0:forward')['state'],'coverage_incomplete')
+    def test_highway_barrier_is_excluded_without_global_coverage_failure(self):
+        self.ways[10]['tags']['barrier']='gate'
+        x=self.graph();self.assertTrue(x['strict_coverage_complete']);self.assertFalse(x['unsupported_shape_barriers']);self.assertNotIn('10:0:forward',x['edges'])
     def test_unknown_speed_distance_but_not_time(self):
         self.ways[10]['tags']['maxspeed']='signals';x=self.graph();self.assertIsNone(x['edges']['10:0:forward']['base_time_seconds'])
         self.assertEqual(g.GraphTransitions(x).advance([],'10:0:forward','time')['state'],'missing_time_cost')
@@ -53,10 +56,10 @@ class GraphTests(unittest.TestCase):
         rel=self.relation();rel['tags']['restriction:conditional']='no_left_turn @ (PH)'
         x=self.graph(turns=g.vw.evaluate_at([rel],self.es,self.rules,self.at))
         self.assertTrue(x['strict_coverage_complete']);self.assertEqual(g.GraphTransitions(x).advance(['10:1:forward'],'20:0:forward')['state'],'unresolved')
-    def test_unlocated_pending_disables_strict(self):
+    def test_malformed_turn_is_conservatively_localized(self):
         rel=self.relation();rel['members']=[m for m in rel['members'] if m['role']!='via']
         x=self.graph(turns=g.vw.evaluate_at([rel],self.es,self.rules,self.at))
-        self.assertFalse(x['strict_coverage_complete']);self.assertEqual(g.GraphTransitions(x).advance([],'10:0:forward')['state'],'coverage_incomplete')
+        self.assertTrue(x['strict_coverage_complete']);self.assertEqual(g.GraphTransitions(x).advance(['10:1:forward'],'20:0:forward')['state'],'unresolved')
     def test_via_way_history_preserved(self):
         self.ways[10]['nodes']=[1,2];self.ways[15]={'type':'way','id':15,'nodes':[2,3],'tags':{'highway':'residential'}};self.es['way',15]=self.ways[15]
         rel=self.relation();rel['members'][1]={'type':'way','role':'via','ref':15}

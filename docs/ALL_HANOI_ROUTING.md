@@ -7,7 +7,7 @@ Nhánh `allhanoi` dùng địa giới hành chính Hà Nội từ OSM relation `
 ```powershell
 $env:PYTHONUTF8='1'
 py -3 tools/osm-survey/survey.py `
-  --bbox '105.2889615,20.5645154,106.0200407,21.3854176' `
+  --bbox 105.2889615 20.5645154 106.0200407 21.3854176 `
   --area-relation 1903516 `
   --timeout 1800 `
   --max-response-mib 512 `
@@ -29,6 +29,11 @@ py -3 tools/routing-rules/build_graph.py `
 
 Sau khi dựng lại, cập nhật hai đường dẫn `--graph` và `--snapshot` trong script `dev` của `package.json`.
 
+Graph đang được ứng dụng sử dụng:
+
+- Snapshot: `data/osm-survey-allhanoi/20261210T030532659546Z`
+- Graph: `data/routing-graph-allhanoi/20261210T101313805324Z`
+
 ## 3. Chạy ứng dụng
 
 ```powershell
@@ -36,6 +41,8 @@ npm run dev
 ```
 
 Graph toàn Hà Nội lớn nên lần khởi động router đầu tiên lâu hơn đáng kể. Sau khi graph nằm trong RAM, phép tìm tuyến nội đô thử nghiệm mất dưới một giây trên máy phát triển hiện tại.
+
+Script `dev` dùng `graph_viewer.py --runtime`: dịch vụ mở cổng sau khi xác minh snapshot và chỉ nạp profile ô tô, xe máy hoặc đi bộ khi được yêu cầu lần đầu. Không dùng chế độ inspection mặc định để chạy web toàn Hà Nội vì chế độ đó nạp cả ba graph và tính lại component membership.
 
 ## Kết quả lần dựng hiện tại
 

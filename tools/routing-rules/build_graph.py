@@ -21,7 +21,7 @@ POLICY={'version':'hanoi-combined-policy-0.1.0','allow_access':['allowed'],
         'allow_node_barrier':['allowed_by_model','not_a_barrier'],
         'unknown_speed':'distance_only','unknown_barrier':'split_terminal_ports_no_through',
         'pending_turn_local':'block_all_transitions_from_known_incoming_guard',
-        'unlocated_pending_turn':'strict_routing_disabled_for_profile',
+        'unlocated_pending_turn':'conservatively localized to known via/member ways; unresolved global records disable strict routing',
         'non_node_barriers':'shared_nodes_blocked; unlocated shapes flagged, no coordinate intersection inference',
         'time':'one frozen evaluation time; unsupported conditions remain pending',
         'missing_legal_speed_limit':'unknown; research speed assumption permitted',
@@ -139,6 +139,10 @@ def node_decisions(ways,elements,profile,config,*,assume_b1_car_access=False):
     # Shape barriers need geometry intersection processing; do not silently claim coverage.
     for e in elements.values():
         if e['type']=='node' or not e.get('tags',{}).get('barrier'):continue
+        # A highway carrying barrier=* is already excluded in build_profile.
+        # Its complete removal handles the barrier conservatively; it is not
+        # an unprocessed shape crossing requiring a global coverage failure.
+        if e['type']=='way' and e['id'] in ways and e.get('tags',{}).get('highway'):continue
         shared=ids & set(e.get('nodes',[]))
         shape_issues.append({'osm_type':e['type'],'osm_id':e['id'],'barrier':e['tags']['barrier'],'shared_selected_nodes':sorted(shared),'state':'unsupported_shape_barrier'})
         for n in shared:
@@ -152,7 +156,7 @@ def build_profile(ways,elements,profile,config,access_rules,direction_rules,turn
     for wid,way in ways.items():
         tags=way.get('tags',{});dim=bs.dimensions(tags,profile,config)
         lengths=[bs.way_length_m({'nodes':way['nodes'][i:i+2]},elements) for i in range(len(way['nodes'])-1)]
-        for direction in dr.classify(tags,profile,access_rules,direction_rules):
+        for direction in dr.classify(tags,profile,access_rules,direction_rules,at):
             d=direction['direction'];speed=bs.speed(tags,profile,d,config,at)
             reasons=[]
             if direction['state']!='allowed':reasons.append('access_direction:'+direction['state'])
@@ -195,7 +199,7 @@ def build_profile(ways,elements,profile,config,access_rules,direction_rules,turn
              'blocked_control_nodes':sum(c['blocked'] for c in controls.values()),'way_direction_exclusion_reasons':dict(sorted(counts.items())), 'assumption_edge_counts':dict(assumptions),
              'local_pending_turn_relations':len(local),'unlocated_pending_turn_relations':len(unlocated),
              'unsupported_shape_barriers':len(shape_issues),'strict_coverage_complete':complete,
-             'strict_routing_ready':False,'strict_routing_note':'Router/snap not implemented; coverage gate additionally blocks unlocated pending restrictions and unsupported shape barriers'}
+             'strict_routing_ready':complete,'strict_routing_note':'Strict routing is ready only when every pending restriction is localized and every non-road shape barrier is handled'}
     return {'profile':profile,'evaluated_at':tt.instant(at).isoformat(),'nodes':nodes,'edges':edges,'adjacency':dict(adjacency),
             'node_controls':controls,'turn_records':records,'unlocated_pending_turn_relations':unlocated,
             'unsupported_shape_barriers':shape_issues,'strict_coverage_complete':complete,'summary':summary},decisions

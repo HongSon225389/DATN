@@ -146,7 +146,9 @@ const resetPassword = async (req, res, next) => {
       Buffer.byteLength(password, "utf8") > 72
     ) {
       return res.status(400).json({
-        message: "Mật khẩu cần ít nhất 8 ký tự và không quá 72 byte UTF-8",
+        message: typeof password === "string" && password.length < 8
+          ? "Mật khẩu phải có ít nhất 8 ký tự"
+          : "Mật khẩu quá dài. Vui lòng rút ngắn mật khẩu hoặc dùng ít biểu tượng đặc biệt hơn",
       });
     }
 

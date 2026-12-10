@@ -72,7 +72,7 @@ class TimeTurnTests(unittest.TestCase):
         self.rel['tags']['restriction:taxi:conditional']='no_right_turn @ (PH)'
         self.assertEqual(self.norm()['status'],'ready')
         self.rel['tags']['restriction:motorcar']='no_right_turn'
-        self.assertEqual(self.norm()['status'],'unresolved')
+        self.assertEqual(self.norm()['status'],'ready')
     def test_audit_metadata_and_hash(self):
         import hashlib
         with tempfile.TemporaryDirectory() as temp:

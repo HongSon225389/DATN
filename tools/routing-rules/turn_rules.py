@@ -83,7 +83,9 @@ def normalize(rel,profile,elements,rules):
     if exempt:
         if chosen!='restriction':return finish('unresolved','Ngoại lệ và restriction theo phương tiện cùng có mặt; cần rà soát ưu tiên')
         return finish('exempt','Phương tiện nằm trong except, không áp dụng hạn chế chung này')
-    relevant_conditions={k:tags[k] for key in keys for k in [key+':conditional'] if k in tags}
+    # A more specific static vehicle restriction overrides lower-priority
+    # generic conditional tags. Only the chosen precedence level applies.
+    relevant_conditions={chosen+':conditional':tags[chosen+':conditional']} if chosen+':conditional' in tags else {}
     if relevant_conditions:return finish('unresolved','Có restriction theo điều kiện; chưa đánh giá thời gian, không áp dụng tag tĩnh thay thế')
     value=tags.get(chosen,'').strip()
     if value not in rules['no_values']+rules['only_values']:

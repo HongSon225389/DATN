@@ -60,7 +60,7 @@ export default function RoutingPanel({
     if (!canSubmit) return;
 
     if (!isInsideRoutingArea(start) || !isInsideRoutingArea(end)) {
-      setError("Điểm đi hoặc điểm đến nằm ngoài phạm vi graph Hà Nội.");
+      setError("Điểm đi hoặc điểm đến nằm ngoài phạm vi hỗ trợ tại Hà Nội.");
       return;
     }
 
@@ -92,11 +92,11 @@ export default function RoutingPanel({
 
       if (route.state !== "found") {
         const labels = {
-          coverage_incomplete: "Graph chưa đủ coverage cho chế độ nghiêm ngặt",
-          snap_not_found: "Không tìm thấy đường phù hợp trong bán kính 300 m hoặc điểm nằm ngoài vùng graph",
-          same_snapped_node: "Hai điểm đang nối vào cùng một vị trí trên graph",
+          coverage_incomplete: "Dữ liệu đường đi cho phương tiện này đang được cập nhật. Vui lòng chọn tuyến khác.",
+          snap_not_found: "Không tìm thấy đường phù hợp gần điểm đã chọn. Hãy chọn lại điểm gần đường hơn.",
+          same_snapped_node: "Hai điểm đang nối vào cùng một vị trí trên đường.",
           no_route: "Không tìm thấy tuyến phù hợp",
-          search_limit: "Đã đạt giới hạn tìm kiếm",
+          search_limit: "Tuyến quá dài hoặc phức tạp, bộ tìm đường đã đạt giới hạn xử lý",
           endpoint_blocked_by_flood: "Điểm đi hoặc đến nằm trên đoạn bị chặn do ngập",
         };
         throw new Error(labels[route.state] || "Không tìm thấy tuyến phù hợp");
@@ -124,7 +124,7 @@ export default function RoutingPanel({
 
   const selectSearchedPlace = (place, onSelect) => {
     if (!isInsideRoutingArea(place.coordinates)) {
-      setError("Địa điểm này nằm ngoài phạm vi graph Hà Nội. Hãy chọn địa điểm khác trong khu vực hiển thị.");
+      setError("Địa điểm này nằm ngoài phạm vi hỗ trợ tại Hà Nội. Hãy chọn địa điểm khác trong khu vực hiển thị.");
       return;
     }
     setError("");
@@ -144,7 +144,7 @@ export default function RoutingPanel({
         Tìm theo địa chỉ hoặc chọn trực tiếp từng điểm trên bản đồ.
       </p>
       <p className="route-coverage-note">
-        Khung màu xanh trên bản đồ là vùng khảo sát hiện tại. Chỉ chọn điểm nằm trong khung này.
+        Chỉ chọn điểm nằm trong phạm vi Hà Nội đang hiển thị trên bản đồ.
       </p>
 
       <div className="route-searches">
@@ -253,7 +253,7 @@ export default function RoutingPanel({
         />
         <span>
           <strong>Tính theo tắc nghẽn đã duyệt</strong>
-          <small>Giữ nguyên đường đi được, nhưng tăng thời gian trên đoạn đang tắc.</small>
+          <small>Tính lại tuyến theo thời gian ảnh hưởng trên các đoạn đang tắc.</small>
         </span>
       </label>
 
@@ -277,11 +277,8 @@ export default function RoutingPanel({
                 <div><dt>Khởi hành dự kiến</dt><dd>{formatScheduleTime(result.schedule.estimated_departure)}</dd></div>
                 <div><dt>Đến nơi dự kiến</dt><dd>{formatScheduleTime(result.schedule.estimated_arrival)}</dd></div>
               </dl>
-              <p className="route-note">Lịch trình là ước tính trên graph cố định, chưa tái định tuyến theo thời gian.</p>
+              <p className="route-note">Thời gian dự kiến được tính theo dữ liệu hiện tại và có thể thay đổi khi di chuyển.</p>
             </>
-          )}
-          {result.mode === "diagnostic" && (
-            <p className="route-note">Tuyến chẩn đoán: coverage luật giao thông chưa đầy đủ.</p>
           )}
         </section>
       )}

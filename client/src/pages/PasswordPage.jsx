@@ -3,6 +3,7 @@ import { Link } from "react-router";
 
 import authService from "../services/authService";
 import { useAuth } from "../contexts/authContextValue";
+import AuthBackLink from "../components/AuthBackLink";
 
 export default function PasswordPage({ mode }) {
   const isReset = mode === "reset";
@@ -50,11 +51,13 @@ export default function PasswordPage({ mode }) {
         return;
       }
 
-      if (
-        password.length < 8 ||
-        new TextEncoder().encode(password).length > 72
-      ) {
-        setError("Mật khẩu cần ít nhất 8 ký tự và không quá 72 byte UTF-8");
+      if (password.length < 8) {
+        setError("Mật khẩu phải có ít nhất 8 ký tự");
+        return;
+      }
+
+      if (password.length > 64 || new TextEncoder().encode(password).length > 72) {
+        setError("Mật khẩu quá dài. Vui lòng dùng tối đa 64 ký tự hoặc rút ngắn mật khẩu có nhiều biểu tượng đặc biệt");
         return;
       }
 
@@ -89,7 +92,7 @@ export default function PasswordPage({ mode }) {
   return (
     <main className="auth-page">
       <section className="auth-card">
-        <Link to="/login">← Đăng nhập</Link>
+        <AuthBackLink to="/login">Về đăng nhập</AuthBackLink>
 
         <h1>{isReset ? "Đặt mật khẩu mới" : "Quên mật khẩu"}</h1>
 
@@ -116,10 +119,16 @@ export default function PasswordPage({ mode }) {
                     autoComplete="new-password"
                     required
                     minLength={8}
+                    maxLength={64}
+                    aria-describedby="new-password-help"
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                     disabled={loading}
                   />
+
+                  <small id="new-password-help" className="field-help">
+                    Từ 8 đến 64 ký tự.
+                  </small>
 
                   <label htmlFor="confirm-new-password">
                     Xác nhận mật khẩu mới
@@ -130,6 +139,7 @@ export default function PasswordPage({ mode }) {
                     autoComplete="new-password"
                     required
                     minLength={8}
+                    maxLength={64}
                     value={confirmPassword}
                     onChange={(event) => setConfirmPassword(event.target.value)}
                     disabled={loading}

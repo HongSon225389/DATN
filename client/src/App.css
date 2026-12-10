@@ -888,6 +888,19 @@
 .route-toggle small { display: block; }
 .route-toggle small { margin-top: 4px; color: #64748b; line-height: 1.5; }
 
+/* Form text-field rules must never stretch native selection controls. */
+.admin-form .route-toggle input[type="checkbox"] {
+  display: block;
+  width: 18px;
+  min-width: 18px;
+  height: 18px;
+  min-height: 18px;
+  margin: 3px 0 0;
+  padding: 0;
+  accent-color: #1877f2;
+  box-shadow: none;
+}
+
 .route-submit {
   width: 100%;
   min-height: 48px;
@@ -967,6 +980,42 @@
 .auth-card a {
   color: #1769d2;
   font-size: 14px;
+}
+
+.auth-card .auth-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 7px 11px 7px 8px;
+  border: 1px solid #d8e3f1;
+  border-radius: 999px;
+  background: #f7faff;
+  color: #175fb7;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+
+.auth-card .auth-back-link:hover {
+  border-color: #9fc1ec;
+  background: #edf5ff;
+  transform: translateX(-2px);
+}
+
+.auth-back-link svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.auth-back-link:focus-visible {
+  outline: 2px solid #1769d2;
+  outline-offset: 3px;
 }
 
 .auth-page {

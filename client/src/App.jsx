@@ -154,7 +154,7 @@ export default function App() {
         </aside>
 
         <section className="map-section" aria-label="Bản đồ ngập và tìm đường tại Hà Nội">
-          <HanoiMap floodEvents={floodEvents} floodRegions={routeResult?.flood_overlay?.active_regions?.features || []} selectedEventId={selectedEvent?.id} onEventSelect={(event) => selectEvent(event, true)} focus={focus} searchPosition={searchPosition} routeStart={routeStart} routeEnd={routeEnd} route={routeResult?.route} baselineRoute={routeResult?.baseline?.route} routingAreaActive={activePanel === "route"} pickingRoutePoint={activePanel === "route" && Boolean(routePickMode)} onMapClick={selectRoutePoint} />
+          <HanoiMap floodEvents={floodEvents} floodRegions={routeResult?.flood_overlay?.active_regions?.features || []} selectedEventId={selectedEvent?.id} onEventSelect={(event) => selectEvent(event, true)} focus={focus} searchPosition={searchPosition} routeStart={routeStart} routeEnd={routeEnd} route={routeResult?.route ? { ...routeResult.route, properties: { ...routeResult.route.properties, snappedStart: routeResult.snapped_start?.position, snappedEnd: routeResult.snapped_end?.position } } : null} baselineRoute={routeResult?.baseline?.route} routingAreaActive={activePanel === "route"} pickingRoutePoint={activePanel === "route" && Boolean(routePickMode)} onMapClick={selectRoutePoint} />
           <div className="map-legend" aria-label="Chú giải">
             <span><i className="legend-dot flooded" />Đang ngập</span>
             <span><i className="legend-dot receded" />Đã rút</span>

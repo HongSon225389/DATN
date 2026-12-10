@@ -3,6 +3,7 @@ from http.client import HTTPConnection
 import json
 import threading
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlencode
 import graph_viewer as gv
 import test_experimental_router as router_tests
@@ -19,8 +20,20 @@ class RouteHttpTests(unittest.TestCase):
         c=HTTPConnection('127.0.0.1',self.server.server_port,timeout=5)
         try:c.request('GET','/api/route?'+urlencode(query));r=c.getresponse();return r.status,json.loads(r.read())
         finally:c.close()
+    def post_overlays(self,body):
+        raw=json.dumps(body).encode()
+        c=HTTPConnection('127.0.0.1',self.server.server_port,timeout=5)
+        try:
+            c.request('POST','/api/route-with-overlays',body=raw,headers={'Content-Type':'application/json','Content-Length':str(len(raw))})
+            r=c.getresponse();return r.status,json.loads(r.read())
+        finally:c.close()
     def test_route_api_returns_geojson(self):
         status,data=self.request();self.assertEqual(status,200);self.assertEqual(data['state'],'found');self.assertEqual(data['route']['geometry']['type'],'LineString')
+    def test_concurrent_route_requests_are_both_served(self):
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results=list(pool.map(lambda _:self.request(),range(2)))
+        self.assertEqual([status for status,_ in results],[200,200])
+        self.assertTrue(all(body['state']=='found' for _,body in results))
     def test_schedule_api_estimates_without_changing_route(self):
         _,base=self.request()
         future_arrival=(datetime.now(timezone.utc)+timedelta(days=1)).isoformat()
@@ -42,6 +55,13 @@ class RouteHttpTests(unittest.TestCase):
         self.assertEqual(status,200);self.assertEqual(r['baseline']['state'],'found')
         self.assertEqual(r['state'],'no_route');self.assertIn('10',r['flood_overlay']['blocked_edges'])
         self.assertIn('10',self.g['edges'])
+    def test_traffic_overlay_changes_time_through_http_api(self):
+        start=self.g['nodes']['n1'];end=self.g['nodes']['n2']
+        traffic={'type':'FeatureCollection','features':[{'type':'Feature','geometry':{'type':'LineString','coordinates':[[start['lon'],start['lat']],[end['lon'],end['lat']]]},'properties':{'corridor_width_m':25,'direction':'both','time_multiplier':3,'profiles':['car']}}]}
+        params={'profile':'car','start':','.join(map(str,self.a)),'end':','.join(map(str,self.b)),'weight':'time','mode':'strict','max_snap':100}
+        status,result=self.post_overlays({'params':params,'traffic':traffic})
+        self.assertEqual(status,200);self.assertEqual(result['state'],'found')
+        self.assertTrue(result['traffic_overlay']['edge_time_multipliers'])
     def test_avoid_without_loaded_overlay_is_error(self):
         self.assertEqual(self.request(avoid_flood='true')[0],400)
     def test_review_endpoints_read_only(self):

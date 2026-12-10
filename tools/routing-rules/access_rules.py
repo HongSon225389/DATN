@@ -8,6 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+import re
 
 RULES_PATH = Path(__file__).with_name("access-rules.v1.json")
 STATES = {"allowed", "forbidden", "restricted", "unresolved", "excluded"}
@@ -23,10 +24,31 @@ def load_rules(path=RULES_PATH):
     return rules,hashlib.sha256(raw).hexdigest()
 
 
-def classify(tags, profile, rules):
+def resolve_time_access(tags,profile,rules,at):
+    """Resolve the supported single `value @ schedule` access form."""
+    import time_turn_rules as time_rules
+    if at is None:return tags
+    keys=rules['profiles'][profile]['access_keys']
+    present=[key for key in keys if key+':conditional' in tags]
+    if not present:return tags
+    # Multiple access levels need a separate precedence evaluator; retain the
+    # conservative unresolved behaviour rather than silently choosing one.
+    if len(present)!=1:return tags
+    key=present[0];text=tags[key+':conditional']
+    match=re.fullmatch(r'\s*([a-z_]+)\s*@\s*(?:\(([^()]*)\)|([^()]*))\s*',text)
+    if not match:return tags
+    try:active=time_rules.schedule(match[2] if match[2] is not None else match[3],time_rules.instant(at))
+    except ValueError:return tags
+    resolved=dict(tags);resolved.pop(key+':conditional',None)
+    if active:resolved[key]=match[1]
+    return resolved
+
+
+def classify(tags, profile, rules, at=None):
     if profile not in rules["profiles"]: raise ValueError("Phương tiện không hợp lệ")
     if not isinstance(tags,dict) or not all(isinstance(k,str) and isinstance(v,str) for k,v in tags.items()):
         raise ValueError("OSM tags cần là object chuỗi")
+    tags=resolve_time_access(tags,profile,rules,at)
     keys=rules["profiles"][profile]["access_keys"]
     highway=tags.get("highway","")
     trace={k:tags[k] for k in keys if k in tags}

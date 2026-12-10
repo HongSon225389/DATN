@@ -59,9 +59,44 @@ def normalize(rel, profile, elements, rules):
     return finish('ready','Đã chuẩn hóa chuỗi via-way duy nhất theo thứ tự nguồn; chưa áp dụng graph')
 
 
+def localize_pending(records,relations,elements):
+    """Fail closed near malformed OSM restrictions instead of disabling a whole profile."""
+    relation_by_id={r['id']:r for r in relations}
+    pending=[r for r in records if r['status'] in {'invalid','unresolved'} and not r.get('incoming_guards')]
+    via_nodes={m['ref'] for r in pending for m in relation_by_id[r['relation_id']].get('members',[]) if m.get('role')=='via' and m.get('type')=='node'}
+    incident={node:[] for node in via_nodes}
+    if via_nodes:
+        for (kind,_),element in elements.items():
+            if kind!='way':continue
+            for node in via_nodes.intersection(element.get('nodes',())):incident[node].append(element)
+    for record in pending:
+        relation=relation_by_id[record['relation_id']];guards=[]
+        used_via=False
+        for member in relation.get('members',[]):
+            if member.get('role')=='via' and member.get('type')=='node':
+                used_via=True
+                for way in incident.get(member['ref'],[]):guards.extend(tr.incoming_segments(way,member['ref']))
+        if not guards:
+            # With no trustworthy via node, make every known member way a
+            # conservative dead-end after entry. This may reject valid routes,
+            # but cannot silently permit the malformed restricted movement.
+            for member in relation.get('members',[]):
+                way=elements.get(('way',member.get('ref'))) if member.get('type')=='way' else None
+                if not way:continue
+                nodes=way.get('nodes',[])
+                for index,(a,b) in enumerate(zip(nodes,nodes[1:])):
+                    if a==b:continue
+                    guards.extend([tr.segment(way['id'],index,'forward',nodes),tr.segment(way['id'],index,'backward',nodes)])
+        unique={tr.seg_key(g):g for g in guards}
+        if unique:
+            record['incoming_guards']=list(unique.values())
+            record['conservative_localization']='known via incident ways' if used_via else 'known member ways'
+    return records
+
+
 def evaluate_at(relations,elements,rules,at):
     records=[tt.normalize_at(r,p,elements,rules,at,normalizer=normalize) for r in relations for p in rules['profile_keys']]
-    return tr.mark_only_conflicts(records)
+    return tr.mark_only_conflicts(localize_pending(records,relations,elements))
 
 
 class RestrictionMachine:
