@@ -8,6 +8,7 @@
     "dev:car": "set ROUTER_PRELOAD=car&& npm run dev",
     "dev:motorcycle": "set ROUTER_PRELOAD=motorcycle&& npm run dev",
     "dev:walking": "set ROUTER_PRELOAD=walking&& npm run dev",
+    "graph:compact": "set PYTHONUTF8=1&& py -3 tools/routing-rules/compact_graph.py --source data/routing-graph-allhanoi/20261210T115104576338Z --output data/routing-compact-allhanoi/20261210T115104576338Z",
     "dev:server": "npm run dev --prefix server",
     "dev:client": "npm run dev --prefix client -- --port 5173 --strictPort",
     "build": "npm run build --prefix client",
