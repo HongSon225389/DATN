@@ -60,7 +60,7 @@ export default function RoutingPanel({
     if (!canSubmit) return;
 
     if (!isInsideRoutingArea(start) || !isInsideRoutingArea(end)) {
-      setError("Điểm đi hoặc điểm đến nằm ngoài vùng graph thử nghiệm trung tâm Hà Nội.");
+      setError("Điểm đi hoặc điểm đến nằm ngoài phạm vi graph Hà Nội.");
       return;
     }
 
@@ -124,7 +124,7 @@ export default function RoutingPanel({
 
   const selectSearchedPlace = (place, onSelect) => {
     if (!isInsideRoutingArea(place.coordinates)) {
-      setError("Địa điểm này nằm ngoài vùng graph thử nghiệm trung tâm Hà Nội. Hãy chọn địa điểm khác trong khu vực hiển thị.");
+      setError("Địa điểm này nằm ngoài phạm vi graph Hà Nội. Hãy chọn địa điểm khác trong khu vực hiển thị.");
       return;
     }
     setError("");

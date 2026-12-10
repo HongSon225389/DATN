@@ -88,6 +88,22 @@ out body;
 '''
 
 
+def build_area_query(relation_id, timeout, maxsize):
+    """Fetch routable source elements inside one administrative relation."""
+    if not isinstance(relation_id, int) or isinstance(relation_id, bool) or relation_id <= 0:
+        raise ValueError("Administrative relation id must be a positive integer")
+    return f'''[out:json][timeout:{timeout}][maxsize:{maxsize}];
+rel({relation_id})->.boundary;
+.boundary map_to_area -> .searchArea;
+way["highway"](area.searchArea)->.roads;
+rel(bw.roads)["type"="restriction"]->.turns;
+node["barrier"](area.searchArea)->.barriers;
+(.roads;.turns;.barriers;);
+(._; >>;);
+out body;
+'''
+
+
 def parse_data(raw):
     data = json.loads(raw)
     if not isinstance(data, dict) or not isinstance(data.get("elements"), list):
@@ -301,15 +317,15 @@ def summarize(data, elements, study_box, download_box):
             "summary": summary, "issues": issues}
 
 
-def fetch_raw(endpoint, query, timeout, user_agent):
+def fetch_raw(endpoint, query, timeout, user_agent, max_response_bytes=128*1024*1024):
     if not endpoint.startswith("https://"):
         raise ValueError("Endpoint phải dùng HTTPS")
     request = urllib.request.Request(endpoint, data=urllib.parse.urlencode({"data": query}).encode(),
                                      headers={"User-Agent": user_agent, "Accept": "application/json"})
     with urllib.request.urlopen(request, timeout=timeout+15) as response:
-        raw = response.read(128*1024*1024+1)
-    if len(raw) > 128*1024*1024:
-        raise ValueError("Phản hồi vượt 128 MiB; hãy giảm phạm vi")
+        raw = response.read(max_response_bytes+1)
+    if len(raw) > max_response_bytes:
+        raise ValueError(f"Phản hồi vượt {max_response_bytes // (1024*1024)} MiB; hãy giảm phạm vi")
     parse_data(raw)  # Reject HTTP 200 + runtime-error partial payloads.
     return raw
 
@@ -318,21 +334,26 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Khảo sát OSM độc lập; không sửa DB/web")
     parser.add_argument("--bbox", nargs=4, type=float, default=DEFAULT_BBOX,
                         metavar=("WEST", "SOUTH", "EAST", "NORTH"))
+    parser.add_argument("--area-relation", type=int,
+                        help="OSM administrative relation; select roads inside its area")
     parser.add_argument("--buffer-km", type=float, default=2.0)
     parser.add_argument("--output", type=Path, default=Path("data/osm-survey"))
     parser.add_argument("--input", type=Path, help="Overpass JSON có nodes/ways/relations, không phải GeoJSON")
     parser.add_argument("--endpoint", default=DEFAULT_ENDPOINT)
     parser.add_argument("--timeout", type=int, default=90)
+    parser.add_argument("--max-response-mib", type=int, default=128)
     parser.add_argument("--user-agent", default="HanoiFloodRouting-OSMSurvey/1.0")
     parser.add_argument("--prepare-only", action="store_true", help="Chỉ xuất ranh giới và query, không gọi mạng")
     args = parser.parse_args(argv)
     try:
         study = validate_bbox(args.bbox)
-        download = padded_bbox(study, args.buffer_km)
-        if not 10 <= args.timeout <= 300:
-            raise ValueError("Timeout phải từ 10 đến 300 giây")
+        download = study if args.area_relation else padded_bbox(study, args.buffer_km)
+        if not 10 <= args.timeout <= 1800:
+            raise ValueError("Timeout phải từ 10 đến 1.800 giây")
+        if not 16 <= args.max_response_mib <= 1024:
+            raise ValueError("Giới hạn phản hồi phải từ 16 đến 1.024 MiB")
         # Avoid accidental requests covering huge areas.
-        if (download[2]-download[0])*(download[3]-download[1])*12364 > 500:
+        if not args.area_relation and (download[2]-download[0])*(download[3]-download[1])*12364 > 500:
             raise ValueError("Vùng tải vượt khoảng 500 km²; chia nhỏ phạm vi")
         if args.input and args.prepare_only:
             raise ValueError("Không kết hợp --input với --prepare-only")
@@ -340,12 +361,17 @@ def main(argv=None):
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
         run = args.output / stamp
         run.mkdir()  # Every run has its own directory; never clobber a snapshot.
-        query = build_query(download, args.timeout)
+        max_response_bytes = args.max_response_mib * 1024 * 1024
+        query = (build_area_query(args.area_relation, args.timeout, max_response_bytes)
+                 if args.area_relation else build_query(download, args.timeout))
         write_json(run/"study-area.geojson", area_feature(study, "Vùng phục vụ"))
         write_json(run/"download-area.geojson", area_feature(download, "Khung tải đệm xấp xỉ"))
         (run/"query.overpassql").write_text(query, encoding="utf-8")
         metadata = {"tool_version": VERSION, "started_at": utc_now(), "status": "prepared",
                     "study_bbox_wsen": study, "download_bbox_wsen": download,
+                    "area_relation_id": args.area_relation,
+                    "selection_method": "administrative_relation" if args.area_relation else "bounding_box",
+                    "max_response_mib": args.max_response_mib,
                     "buffer_km": args.buffer_km,
                     "buffer_method": "approximate rectangular geographic padding, not exact metric polygon buffer",
                     "query_sha256": hashlib.sha256(query.encode()).hexdigest(),
@@ -354,7 +380,9 @@ def main(argv=None):
                     "source": "OpenStreetMap contributors", "license": "ODbL 1.0",
                     "attribution_url": "https://www.openstreetmap.org/copyright",
                     "scope_note": "raw survey only; no access/speed/turn rules evaluated; no routing graph built",
-                    "coverage_note": "bbox selection uses OSM node inclusion; a crossing way with no node inside may be absent"}
+                    "coverage_note": ("road selection uses the Overpass area derived from the administrative relation"
+                                      if args.area_relation else
+                                      "bbox selection uses OSM node inclusion; a crossing way with no node inside may be absent")}
         write_json(run/"metadata.json", metadata)
         print("Thư mục kết quả:", run.resolve(), flush=True)
         if args.prepare_only:
@@ -362,7 +390,8 @@ def main(argv=None):
             return 0
         try:
             print("Đọc file đầu vào..." if args.input else "Đang tải OSM (không gọi API của dự án)...", flush=True)
-            raw = args.input.read_bytes() if args.input else fetch_raw(args.endpoint, query, args.timeout, args.user_agent)
+            raw = (args.input.read_bytes() if args.input else
+                   fetch_raw(args.endpoint, query, args.timeout, args.user_agent, max_response_bytes))
             # Keep exact bytes even for invalid offline input, for diagnosis.
             (run/"osm-raw.json").write_bytes(raw)
             data, elements = parse_data(raw)

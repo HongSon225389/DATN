@@ -58,3 +58,8 @@ __pycache__/
 /data/routing-pending-diagnostics/
 
 /data/routing-graph-comparison/
+
+# Full-Hanoi OSM snapshots, generated graphs and route benchmarks
+/data/osm-survey-allhanoi/
+/data/routing-graph-allhanoi/
+/data/routing-experiments-allhanoi/

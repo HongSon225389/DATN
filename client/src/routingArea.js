@@ -1,8 +1,9 @@
 export const ROUTING_AREA = {
-  west: 105.8,
-  south: 20.99,
-  east: 105.85,
-  north: 21.04,
+  // Administrative boundary envelope of Hanoi (OSM relation 1903516).
+  west: 105.2889615,
+  south: 20.5645154,
+  east: 106.0200407,
+  north: 21.3854176,
 };
 
 export const ROUTING_AREA_BOUNDS = [

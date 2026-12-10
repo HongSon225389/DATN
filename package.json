@@ -4,7 +4,7 @@
   "description": "Bản đồ và tìm đường tránh ngập tại Hà Nội",
   "private": true,
   "scripts": {
-    "dev": "concurrently -k -n ROUTER,API,WEB \"set PYTHONUTF8=1&& py -3 tools/routing-rules/graph_viewer.py --graph data/routing-graph/20261029T111208298189Z --snapshot data/osm-survey/20261028T094314131389Z --port 8777\" \"npm run dev --prefix server\" \"npm run dev --prefix client -- --port 5173 --strictPort\"",
+    "dev": "concurrently -k -n ROUTER,API,WEB \"set PYTHONUTF8=1&& py -3 tools/routing-rules/graph_viewer.py --graph data/routing-graph-allhanoi/20261210T022721288477Z --snapshot data/osm-survey-allhanoi/20261210T022348411288Z --port 8777\" \"npm run dev --prefix server\" \"npm run dev --prefix client -- --port 5173 --strictPort\"",
     "dev:server": "npm run dev --prefix server",
     "dev:client": "npm run dev --prefix client -- --port 5173 --strictPort",
     "build": "npm run build --prefix client",

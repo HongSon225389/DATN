@@ -78,6 +78,15 @@ class SurveyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             survey.validate_bbox([106, 21, 105, 22])
 
+    def test_administrative_relation_query(self):
+        query = survey.build_area_query(1903516, 1800, 512 * 1024 * 1024)
+        self.assertIn("rel(1903516)->.boundary", query)
+        self.assertIn("map_to_area", query)
+        self.assertIn('way["highway"](area.searchArea)', query)
+        self.assertIn("maxsize:536870912", query)
+        with self.assertRaises(ValueError):
+            survey.build_area_query(0, 90, 128 * 1024 * 1024)
+
     def test_empty_input_has_blank_percent_not_division_by_zero(self):
         data, elements = survey.parse_data('{"elements":[]}')
         result = survey.summarize(data, elements, self.box, self.box)

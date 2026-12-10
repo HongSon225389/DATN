@@ -46,7 +46,7 @@ export default function HanoiMap({ floodEvents = [], floodRegions = [], selected
   return <MapContainer center={[21.0285, 105.835]} zoom={13} className="hanoi-map">
     <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" referrerPolicy="strict-origin-when-cross-origin" attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' />
     <MapController focus={focus} /><RoutingAreaController enabled={routingAreaActive} /><MapClickController enabled={pickingRoutePoint} onClick={onMapClick} /><LocateControl />
-    {routingAreaActive && <Rectangle bounds={ROUTING_AREA_BOUNDS} pathOptions={{ color: "#1769d2", weight: 3, fillColor: "#1769d2", fillOpacity: 0.06, dashArray: "8 7" }}><Tooltip sticky>Vùng khảo sát routing hiện tại</Tooltip></Rectangle>}
+    {routingAreaActive && <Rectangle bounds={ROUTING_AREA_BOUNDS} pathOptions={{ color: "#1769d2", weight: 3, fillColor: "#1769d2", fillOpacity: 0.06, dashArray: "8 7" }}><Tooltip sticky>Phạm vi graph toàn Hà Nội</Tooltip></Rectangle>}
     {baselineLine.length > 1 && <Polyline positions={baselineLine} pathOptions={{ color: "#64748b", weight: 5, opacity: 0.7, dashArray: "8 10" }} />}
     {routeLine.length > 1 && <Polyline positions={routeLine} pathOptions={{ color: "#1769d2", weight: 6, opacity: 0.9 }} />}
     {floodRegions.map((feature, index) => <Polygon key={feature.properties?.event_id || index} positions={(feature.geometry?.coordinates?.[0] || []).map(([lng, lat]) => [lat, lng])} pathOptions={{ color: "#dc3545", weight: 3, fillColor: "#dc3545", fillOpacity: .2 }}><Tooltip>Vùng ngập đang được tuyến tránh</Tooltip></Polygon>)}
