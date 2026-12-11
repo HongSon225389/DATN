@@ -5,6 +5,7 @@ import { MapContainer, TileLayer, CircleMarker } from "react-leaflet";
 import { useAuth } from "../contexts/authContextValue";
 import ReportImage from "../components/ReportImage";
 import AdminReportReview from "../components/AdminReportReview";
+import BackNavigation from "../components/BackNavigation";
 import floodReportService from "../services/floodReportService";
 
 const statusLabels = {
@@ -91,9 +92,9 @@ export default function ReportDetailPage({ admin = false }) {
           <p>Mã: {id}</p>
         </div>
 
-        <Link to={admin ? "/admin/flood-reports" : "/reports"}>
-          ← Danh sách báo cáo
-        </Link>
+        <BackNavigation to={admin ? "/admin/flood-reports" : "/reports"}>
+          Danh sách báo cáo
+        </BackNavigation>
       </header>
 
       {loading && <p role="status">Đang tải báo cáo…</p>}

@@ -22,13 +22,14 @@ const currentLocalMinute = () => {
   return new Date(now.getTime() - offset).toISOString().slice(0, 16);
 };
 
-const formatScheduleTime = (value) => value
-  ? new Intl.DateTimeFormat("vi-VN", {
-      dateStyle: "short",
-      timeStyle: "short",
-      timeZone: "Asia/Ho_Chi_Minh",
-    }).format(new Date(value))
-  : "Chưa xác định";
+const formatScheduleTime = (value) =>
+  value
+    ? new Intl.DateTimeFormat("vi-VN", {
+        dateStyle: "short",
+        timeStyle: "short",
+        timeZone: "Asia/Ho_Chi_Minh",
+      }).format(new Date(value))
+    : "Chưa xác định";
 
 export default function RoutingPanel({
   start,
@@ -69,7 +70,9 @@ export default function RoutingPanel({
       const now = new Date();
       now.setSeconds(0, 0);
       if (!Number.isFinite(selected.getTime()) || selected < now) {
-        setError("Không thể tìm lịch trình khởi hành trong quá khứ. Hãy chọn thời gian hiện tại hoặc tương lai.");
+        setError(
+          "Không thể tìm lịch trình khởi hành trong quá khứ. Hãy chọn thời gian hiện tại hoặc tương lai.",
+        );
         return;
       }
     }
@@ -92,12 +95,17 @@ export default function RoutingPanel({
 
       if (route.state !== "found") {
         const labels = {
-          coverage_incomplete: "Dữ liệu đường đi cho phương tiện này đang được cập nhật. Vui lòng chọn tuyến khác.",
-          snap_not_found: "Không tìm thấy đường phù hợp gần điểm đã chọn. Hãy chọn lại điểm gần đường hơn.",
-          same_snapped_node: "Hai điểm đang nối vào cùng một vị trí trên đường.",
+          coverage_incomplete:
+            "Dữ liệu đường đi cho phương tiện này đang được cập nhật. Vui lòng chọn tuyến khác.",
+          snap_not_found:
+            "Không tìm thấy đường phù hợp gần điểm đã chọn. Hãy chọn lại điểm gần đường hơn.",
+          same_snapped_node:
+            "Hai điểm đang nối vào cùng một vị trí trên đường.",
           no_route: "Không tìm thấy tuyến phù hợp",
-          search_limit: "Tuyến quá dài hoặc phức tạp, bộ tìm đường đã đạt giới hạn xử lý",
-          endpoint_blocked_by_flood: "Điểm đi hoặc đến nằm trên đoạn bị chặn do ngập",
+          search_limit:
+            "Tuyến quá dài hoặc phức tạp, bộ tìm đường đã đạt giới hạn xử lý",
+          endpoint_blocked_by_flood:
+            "Điểm đi hoặc đến nằm trên đoạn bị chặn do ngập",
         };
         throw new Error(labels[route.state] || "Không tìm thấy tuyến phù hợp");
       }
@@ -124,7 +132,9 @@ export default function RoutingPanel({
 
   const selectSearchedPlace = (place, onSelect) => {
     if (!isInsideRoutingArea(place.coordinates)) {
-      setError("Địa điểm này nằm ngoài phạm vi hỗ trợ tại Hà Nội. Hãy chọn địa điểm khác trong khu vực hiển thị.");
+      setError(
+        "Địa điểm này nằm ngoài phạm vi hỗ trợ tại Hà Nội. Hãy chọn địa điểm khác trong khu vực hiển thị.",
+      );
       return;
     }
     setError("");
@@ -163,7 +173,9 @@ export default function RoutingPanel({
           >
             <span className="route-dot start" />
             <span>
-              <strong>{start ? "Điểm đi đã chọn" : "Chọn điểm đi trên bản đồ"}</strong>
+              <strong>
+                {start ? "Điểm đi đã chọn" : "Chọn điểm đi trên bản đồ"}
+              </strong>
               <small>{formatPoint(start)}</small>
             </span>
           </button>
@@ -184,7 +196,9 @@ export default function RoutingPanel({
           >
             <span className="route-dot end" />
             <span>
-              <strong>{end ? "Điểm đến đã chọn" : "Chọn điểm đến trên bản đồ"}</strong>
+              <strong>
+                {end ? "Điểm đến đã chọn" : "Chọn điểm đến trên bản đồ"}
+              </strong>
               <small>{formatPoint(end)}</small>
             </span>
           </button>
@@ -193,7 +207,10 @@ export default function RoutingPanel({
 
       <label className="route-field">
         Phương tiện
-        <select value={profile} onChange={(event) => setProfile(event.target.value)}>
+        <select
+          value={profile}
+          onChange={(event) => setProfile(event.target.value)}
+        >
           <option value="car">Ô tô</option>
           <option value="motorcycle">Xe máy</option>
           <option value="walking">Đi bộ</option>
@@ -202,7 +219,10 @@ export default function RoutingPanel({
 
       <label className="route-field">
         Ưu tiên
-        <select value={weight} onChange={(event) => setWeight(event.target.value)}>
+        <select
+          value={weight}
+          onChange={(event) => setWeight(event.target.value)}
+        >
           <option value="distance">Đường ngắn nhất</option>
           <option value="time">Thời gian ngắn nhất</option>
         </select>
@@ -253,7 +273,9 @@ export default function RoutingPanel({
         />
         <span>
           <strong>Tính theo tắc nghẽn đã duyệt</strong>
-          <small>Tính lại tuyến theo thời gian ảnh hưởng trên các đoạn đang tắc.</small>
+          <small>
+            Tính lại tuyến theo thời gian ảnh hưởng trên các đoạn đang tắc.
+          </small>
         </span>
       </label>
 
@@ -261,23 +283,49 @@ export default function RoutingPanel({
         {loading ? "Đang tìm đường…" : "Tìm đường"}
       </button>
 
-      {error && <p className="error-message" role="alert">{error}</p>}
+      {error && (
+        <p className="error-message" role="alert">
+          {error}
+        </p>
+      )}
 
       {result && (
         <section className="route-result" aria-live="polite">
           <strong>Đã tìm thấy tuyến</strong>
           <dl>
-            <div><dt>Quãng đường</dt><dd>{(result.length_m / 1000).toFixed(2)} km</dd></div>
-            <div><dt>Thời gian cơ sở</dt><dd>{formatDuration(result.base_time_seconds)}</dd></div>
-            <div><dt>Phương thức</dt><dd>{result.flood_overlay ? "Tránh ngập" : "Thông thường"}</dd></div>
+            <div>
+              <dt>Quãng đường</dt>
+              <dd>{(result.length_m / 1000).toFixed(2)} km</dd>
+            </div>
+            <div>
+              <dt>Thời gian cơ sở</dt>
+              <dd>{formatDuration(result.base_time_seconds)}</dd>
+            </div>
+            <div>
+              <dt>Phương thức</dt>
+              <dd>{result.flood_overlay ? "Tránh ngập" : "Thông thường"}</dd>
+            </div>
           </dl>
           {result.schedule?.state === "estimated" && (
             <>
               <dl>
-                <div><dt>Khởi hành dự kiến</dt><dd>{formatScheduleTime(result.schedule.estimated_departure)}</dd></div>
-                <div><dt>Đến nơi dự kiến</dt><dd>{formatScheduleTime(result.schedule.estimated_arrival)}</dd></div>
+                <div>
+                  <dt>Khởi hành dự kiến</dt>
+                  <dd>
+                    {formatScheduleTime(result.schedule.estimated_departure)}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Đến nơi dự kiến</dt>
+                  <dd>
+                    {formatScheduleTime(result.schedule.estimated_arrival)}
+                  </dd>
+                </div>
               </dl>
-              <p className="route-note">Thời gian dự kiến được tính theo dữ liệu hiện tại và có thể thay đổi khi di chuyển.</p>
+              <p className="route-note">
+                Thời gian dự kiến được tính theo dữ liệu hiện tại và có thể thay
+                đổi khi di chuyển.
+              </p>
             </>
           )}
         </section>

@@ -10,6 +10,7 @@
     "start": "node src/server.js",
     "crawl:flood": "node scripts/crawl-flood-sources.js",
     "crawl:traffic": "node scripts/crawl-traffic-sources.js",
+    "export:routing": "node scripts/export-routing-inputs.js",
     "extract:traffic": "node scripts/extract-traffic-candidates.js",
     "test:crawler": "node --test test/*.test.js"
   },

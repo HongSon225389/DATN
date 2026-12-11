@@ -19,7 +19,6 @@ export default function AdminEventsPage({ initialType = "flood" }) {
       <header className="admin-heading">
         <div>
           <h1>Quản lý sự kiện giao thông</h1>
-          <p>Điểm ngập và đoạn tắc nghẽn được quản lý tại cùng một nơi.</p>
         </div>
       </header>
 
@@ -32,7 +31,7 @@ export default function AdminEventsPage({ initialType = "flood" }) {
         <button type="button" className={type === "traffic" ? "active" : ""} onClick={() => selectType("traffic")}>Tắc nghẽn</button>
       </div>
 
-      {type === "flood" && <section className="event-group"><AdminFloodPage embedded /></section>}
+      {type === "flood" && <section className="event-group"><AdminFloodPage key={location.state?.resetSelection ? location.key : "flood-events"} embedded /></section>}
       {type === "traffic" && <section className="event-group"><AdminTrafficPage embedded showForm={false} showList /></section>}
     </main>
   );

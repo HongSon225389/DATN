@@ -12,7 +12,6 @@ import {
 import { useLocation, useNavigate } from "react-router";
 import { useAuth } from "../contexts/authContextValue";
 import adminTrafficService from "../services/adminTrafficService";
-import EventSuccessDialog from "../components/EventSuccessDialog";
 import Pagination from "../components/Pagination";
 import PlaceSearch from "../components/PlaceSearch";
 
@@ -99,7 +98,6 @@ export default function AdminTrafficPage({ showForm = true, showList = true, emb
   const [corridorWidth, setCorridorWidth] = useState(25);
   const [form, setForm] = useState(() => emptyForm(sourceArticle));
   const [editing, setEditing] = useState(null);
-  const [success, setSuccess] = useState(null);
   const lengthMeters = useMemo(() => segmentLength(points), [points]);
 
   const load = useCallback(async () => {
@@ -164,11 +162,15 @@ export default function AdminTrafficPage({ showForm = true, showList = true, emb
         reset(); await load();
       } else {
         await adminTrafficService.create({ token, data });
-        setSuccess({
-          title: form.publish ? "Đã đăng đoạn tắc nghẽn" : "Đã lưu bản nháp",
-          message: form.publish
-            ? "Đoạn tắc nghẽn đã được tạo và đang tác động đến tìm đường. Bấm OK để về trang sự kiện."
-            : "Bản nháp tắc nghẽn đã được lưu. Bấm OK để về trang sự kiện.",
+        navigate("/admin/events?type=traffic", {
+          replace: true,
+          state: {
+            eventType: "traffic",
+            resetSelection: true,
+            successMessage: form.publish
+              ? "Đã đăng đoạn tắc nghẽn và áp dụng vào tìm đường."
+              : "Đã lưu bản nháp tắc nghẽn.",
+          },
         });
       }
     } catch (error) { setMessage(error.message); } finally { setBusy(false); }
@@ -235,22 +237,31 @@ export default function AdminTrafficPage({ showForm = true, showList = true, emb
           <div className="admin-form-grid">
             <label>Chiều ảnh hưởng<select name="direction" value={form.direction} onChange={change}><option value="both">Cả hai chiều</option><option value="forward">Điểm đầu → điểm cuối</option><option value="reverse">Điểm cuối → điểm đầu</option></select></label>
             <label>Mức độ<select name="severity" value={form.severity} onChange={change}><option value="slow">Đi chậm</option><option value="congested">Ùn tắc</option><option value="severe">Nghiêm trọng</option></select></label>
-            <label>Hệ số thời gian
-              <input name="timeMultiplier" type="number" list="traffic-multiplier-options" min="1.05" max="1000" step="0.05" value={form.timeMultiplier} onChange={change} required />
-              <datalist id="traffic-multiplier-options">{[1.5, 2, 3, 5, 10, 20, 50, 100].map((value) => <option key={value} value={value}>×{value}</option>)}</datalist>
-              <small>Ví dụ ×20 nghĩa là 5 giây cơ sở sẽ được tính thành 100 giây. Có thể tự nhập đến ×1.000.</small>
-            </label>
-            <div className="multiplier-preview"><span>Thời gian mẫu 5 giây</span><strong>→ {Math.round(5 * Number(form.timeMultiplier || 0)).toLocaleString("vi-VN")} giây</strong></div>
+            <div className="multiplier-row">
+              <div className="multiplier-input-group">
+                <label>Hệ số thời gian
+                  <input name="timeMultiplier" type="number" min="1.05" max="1000" step="0.05" value={form.timeMultiplier} onChange={change} required />
+                  <small>Ví dụ ×20 nghĩa là 5 giây cơ sở sẽ được tính thành 100 giây. Có thể tự nhập đến ×1.000.</small>
+                </label>
+                <div className="preset-row multiplier-presets" aria-label="Chọn nhanh hệ số thời gian">{[1.5, 2, 3, 5, 10, 20, 50, 100].map((value) => <button type="button" className={Number(form.timeMultiplier) === value ? "active" : ""} key={value} onClick={() => setForm((current) => ({ ...current, timeMultiplier: value }))}>×{value}</button>)}</div>
+              </div>
+              <div className="multiplier-preview"><span>Thời gian mẫu 5 giây</span><strong>→ {Math.round(5 * Number(form.timeMultiplier || 0)).toLocaleString("vi-VN")} giây</strong></div>
+            </div>
             <label>Bắt đầu<input type="datetime-local" name="validFrom" value={form.validFrom} onChange={change} required /></label>
             <label>Kết thúc<input type="datetime-local" name="validUntil" value={form.validUntil} onChange={change} required /></label>
           </div>
-          <div className="preset-row" aria-label="Gợi ý hệ số">{[1.5, 2, 3, 5, 10, 20, 50, 100].map((value) => <button type="button" className={Number(form.timeMultiplier) === value ? "active" : ""} key={value} onClick={() => setForm((current) => ({ ...current, timeMultiplier: value }))}>×{value}</button>)}</div>
           <label>Căn cứ xác nhận<textarea name="evidence" value={form.evidence} onChange={change} rows={3} required /></label>
         </fieldset>
 
         {!editing && <label className="route-toggle"><input type="checkbox" name="publish" checked={form.publish} onChange={change} /><span><strong>Đăng và áp dụng ngay</strong><small>Bỏ chọn để chỉ lưu bản nháp.</small></span></label>}
         {message && <p className="form-message" role="status">{message}</p>}
-        <div className="admin-form-actions"><button type="submit" className="publish-button" disabled={busy}>{busy ? "Đang lưu…" : editing ? "Lưu thay đổi" : form.publish ? "Đăng đoạn tắc" : "Lưu bản nháp"}</button>{editing && <button type="button" className="draft-button" onClick={reset}>Hủy sửa</button>}</div>
+        <div className="event-form-footer">
+          <div className="event-form-footer-copy">
+            <strong>{editing ? "Cập nhật sự kiện" : form.publish ? "Đăng và áp dụng ngay" : "Lưu để hoàn thiện sau"}</strong>
+            <small>{editing ? "Các thay đổi sẽ được áp dụng sau khi lưu." : form.publish ? "Đoạn tắc nghẽn sẽ ảnh hưởng đến kết quả tìm đường." : "Sự kiện chưa hiển thị với người dùng khi còn là bản nháp."}</small>
+          </div>
+          <div className="admin-form-actions"><button type="submit" className="publish-button" disabled={busy}>{busy ? "Đang lưu…" : editing ? "Lưu thay đổi" : form.publish ? "Đăng đoạn tắc" : "Lưu bản nháp"}</button>{editing && <button type="button" className="draft-button" onClick={reset}>Hủy sửa</button>}</div>
+        </div>
       </form>
     </section>}
 
@@ -272,6 +283,5 @@ export default function AdminTrafficPage({ showForm = true, showList = true, emb
       {pagination && <Pagination page={pagination.page} totalPages={pagination.pages} disabled={loadingList} onPageChange={(page) => setFilters((current) => ({ ...current, page }))} />}
     </section>}
 
-    {success && <EventSuccessDialog title={success.title} message={success.message} onConfirm={() => navigate("/admin/events?type=traffic", { replace: true, state: { eventType: "traffic", successMessage: success.title } })} />}
   </div>;
 }

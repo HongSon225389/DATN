@@ -2,18 +2,19 @@ const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api"
 ).replace(/\/+$/, "");
 
-const waitForRouter = (signal) => new Promise((resolve, reject) => {
-  const finish = () => {
-    signal?.removeEventListener("abort", abort);
-    resolve();
-  };
-  const abort = () => {
-    window.clearTimeout(timer);
-    reject(signal.reason || new DOMException("Đã hủy yêu cầu", "AbortError"));
-  };
-  const timer = window.setTimeout(finish, 3_000);
-  signal?.addEventListener("abort", abort, { once: true });
-});
+const waitForRouter = (signal) =>
+  new Promise((resolve, reject) => {
+    const finish = () => {
+      signal?.removeEventListener("abort", abort);
+      resolve();
+    };
+    const abort = () => {
+      window.clearTimeout(timer);
+      reject(signal.reason || new DOMException("Đã hủy yêu cầu", "AbortError"));
+    };
+    const timer = window.setTimeout(finish, 3_000);
+    signal?.addEventListener("abort", abort, { once: true });
+  });
 
 const findRoute = async ({
   profile,

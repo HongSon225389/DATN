@@ -29,6 +29,7 @@ def coordinate(value):
 
 
 class Router:
+    #Chuẩn bị dữ liệu đồ thị để tìm đường, bao gồm lập chỉ mục không gian thô cho các điểm cuối và tính toán tỷ lệ heuristic.
     def __init__(self,graph):
         self.g=graph;self.edges=graph['edges'];self.adj=defaultdict(list);self.ends=defaultdict(set)
         # Coarse spatial index for endpoint projection. Without this, every
@@ -84,11 +85,13 @@ class Router:
                     self.prefixes.update(keys[:n] for n in range(1,len(keys)))
             elif r['status'] in {'unresolved','invalid'}:
                 for s in r.get('incoming_guards',[]):self.last[tr.seg_key(s)].add(index)
+    # Giữ lịch sử via-way để giảm bớt các trạng thái Dijkstra. Lịch sử được rút gọn thành các tiền tố đã biết của các mẫu đã đánh giá. Nếu không có tiền tố nào khớp, chỉ giữ lại cạnh cuối cùng để kiểm tra các điều kiện chặn cục bộ.
     def compact_history(self,history):
         keys=tuple(self.edge_keys.get(eid) or tr.seg_key(self.edges[eid]) for eid in history)
         for n in range(min(len(keys),self.limit),1,-1):
             if keys[-n:] in self.prefixes:return tuple(history[-n:])
         return tuple(history[-1:]) # last edge needed for static/local pending guards
+    # Kiểm tra xem lịch sử hiện tại có bị chặn bởi bất kỳ quy tắc đã đánh giá nào không. Nếu không có quy tắc nào liên quan, trả về 'not_blocked_by_evaluated_rules'. Nếu bị chặn, trả về trạng thái chặn cụ thể.
     def check(self,history,out):
         indexes=set()
         if history:indexes.update(self.last.get(self.edge_keys.get(history[-1]) or tr.seg_key(self.edges[history[-1]]),set()))
@@ -97,9 +100,11 @@ class Router:
         raw=[self.edges[eid] for eid in history]
         # Evaluate relevant rules only, but keep GLOBAL history length outside this helper.
         return vw.RestrictionMachine([self.records[i] for i in sorted(indexes)],self.g['profile']).advance(raw,out)['state']
+    # Chuyển việc gắn tọa độ sang edge_attachment.py.
     def route_edges(self,*args,**kwargs):
         from edge_attachment import route_edges
         return route_edges(self,*args,**kwargs)
+    # Tìm node gần tọa độ nhất.
     def snap(self,point,role,weight,max_m):
         point=coordinate(point);best=None
         for gid in sorted(self.ends[weight,role]):
@@ -108,6 +113,7 @@ class Router:
             d=distance(point,[n['lon'],n['lat']])
             if best is None or d<best['offset_m']:best={'graph_node':gid,'osm_node_id':n['osm_node_id'],'position':[n['lon'],n['lat']],'offset_m':d}
         return best if best and best['offset_m']<=max_m else None
+    # Trực tiếp tìm đường trên graph.
     def route(self,start,end,weight='distance',mode='strict',max_snap_m=100,max_states=500000,max_seconds=60):
         if mode not in {'strict','diagnostic'} or weight not in {'distance','time'}:raise ValueError('Chế độ/trọng số không hợp lệ')
         if not 0<max_snap_m<=500 or not 1<=max_states<=500000 or not 0<max_seconds<=60:raise ValueError('Giới hạn tính toán không hợp lệ')

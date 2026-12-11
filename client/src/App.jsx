@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import FloodDetails from "./components/FloodDetails";
+import BackNavigation from "./components/BackNavigation";
 import HanoiMap from "./components/HanoiMap";
 import PlaceSearch from "./components/PlaceSearch";
 import RoutingPanel from "./components/RoutingPanel";
@@ -122,7 +123,7 @@ export default function App() {
               </div>
               {selectedEvent ? (
                 <>
-                  <button type="button" className="back-button" onClick={closeEvent}>← Danh sách địa điểm</button>
+                  <BackNavigation className="back-button" onClick={closeEvent}>Danh sách địa điểm</BackNavigation>
                   <FloodDetails event={selectedEvent} onClose={closeEvent} />
                 </>
               ) : (

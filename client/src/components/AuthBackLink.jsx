@@ -1,12 +1,5 @@
-import { Link } from "react-router";
+import BackNavigation from "./BackNavigation";
 
 export default function AuthBackLink({ to = "/", children }) {
-  return (
-    <Link className="auth-back-link" to={to}>
-      <svg aria-hidden="true" viewBox="0 0 24 24">
-        <path d="M15 18l-6-6 6-6" />
-      </svg>
-      <span>{children}</span>
-    </Link>
-  );
+  return <BackNavigation className="auth-back-link" to={to}>{children}</BackNavigation>;
 }

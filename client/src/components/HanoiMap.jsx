@@ -102,7 +102,7 @@ export default function HanoiMap({ floodEvents = [], floodRegions = [], selected
       const [lng, lat] = coordinates;
       if (lng < -180 || lng > 180 || lat < -90 || lat > 90) return null;
       const receded = event.latestObservation?.status === "receded";
-      return <CircleMarker key={event.id} center={[lat, lng]} radius={selectedEventId === event.id ? 12 : 8} bubblingMouseEvents={false} pathOptions={{ color: "#fff", weight: 3, fillColor: receded ? "#16856b" : "#dc3545", fillOpacity: 1 }} eventHandlers={{ click: () => onEventSelect(event) }}><Tooltip>{event.title} · {receded ? "Đã rút" : "Đang ngập"}</Tooltip></CircleMarker>;
+      return <CircleMarker key={event.id} center={[lat, lng]} radius={selectedEventId === event.id ? 12 : 8} bubblingMouseEvents={false} pathOptions={{ color: "#fff", weight: 3, fillColor: receded ? "#d97706" : "#dc3545", fillOpacity: 1 }} eventHandlers={{ click: () => onEventSelect(event) }}><Tooltip>{event.title} · {receded ? "Đã rút" : "Đang ngập"}</Tooltip></CircleMarker>;
     })}
   </MapContainer>;
 }

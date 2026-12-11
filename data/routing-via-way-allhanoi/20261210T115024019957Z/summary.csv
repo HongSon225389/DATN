@@ -1,0 +1,14 @@
+﻿profile,status,count
+car,exempt,67
+car,inactive_at_time,125
+car,invalid,9
+car,not_applicable,19
+car,ready,992
+car,unresolved,15
+motorcycle,exempt,745
+motorcycle,inactive_at_time,56
+motorcycle,invalid,1
+motorcycle,not_applicable,24
+motorcycle,ready,395
+motorcycle,unresolved,6
+walking,not_applicable,1227

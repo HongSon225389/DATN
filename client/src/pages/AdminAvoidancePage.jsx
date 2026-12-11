@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CircleMarker, MapContainer, Polygon, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import { useNavigate } from "react-router";
 
 import { useAuth } from "../contexts/authContextValue";
 import adminAvoidanceService from "../services/adminAvoidanceService";
@@ -15,6 +16,7 @@ function DrawingController({ coordinates, drawing, onAdd }) {
 
 export default function AdminAvoidancePage({ initialEvent = null, embedded = false }) {
   const { token, logout } = useAuth();
+  const navigate = useNavigate();
   const pending = useRef(false);
   const [keyword, setKeyword] = useState("");
   const [events, setEvents] = useState([]);
@@ -62,9 +64,14 @@ export default function AdminAvoidancePage({ initialEvent = null, embedded = fal
     pending.current = true; setBusy(true); setError(""); setMessage("");
     try {
       await adminAvoidanceService.create({ token, data: { floodEventId: selected.id, eventRevision: selected.revision, vertices, hours, reason: reason.trim(), vehicleTypes: profiles } });
-      const detail = await adminFloodService.getFloodEventById({ id: selected.id, token });
-      setSelected(detail.data); setVertices([]); setConfirmed(false); setReason(""); setReloadKey((value) => value + 1);
-      setMessage("Đã lưu và bật vùng tránh. Các yêu cầu tìm đường mới sẽ sử dụng vùng này.");
+      navigate("/admin/events?type=flood", {
+        replace: true,
+        state: {
+          eventType: "flood",
+          resetSelection: true,
+          successMessage: "Đã lưu và bật vùng tránh. Các yêu cầu tìm đường mới sẽ sử dụng vùng này.",
+        },
+      });
     } catch (requestError) { handleError(requestError); }
     finally { pending.current = false; setBusy(false); }
   };
@@ -112,6 +119,7 @@ export default function AdminAvoidancePage({ initialEvent = null, embedded = fal
         <fieldset><legend>Phương tiện phải tránh</legend>{[["car", "Ô tô"], ["motorcycle", "Xe máy"], ["walking", "Đi bộ"]].map(([value, label]) => <label className="toggle-label" key={value}><input type="checkbox" checked={profiles.includes(value)} onChange={() => toggleProfile(value)} />{label}</label>)}</fieldset>
         <label htmlFor="avoidance-hours">Rà soát lại sau</label><select id="avoidance-hours" value={hours} disabled={busy} onChange={(event) => setHours(Number(event.target.value))}>{[1, 6, 12, 24, 48].map((value) => <option key={value} value={value}>{value} giờ</option>)}</select>
         <label htmlFor="avoidance-reason">Căn cứ xác định phạm vi *</label><textarea id="avoidance-reason" rows={3} required maxLength={1000} disabled={busy} value={reason} onChange={(event) => setReason(event.target.value)} />
+        <small className="field-help">Mô tả nguồn hoặc dấu hiệu dùng để khoanh vùng. Nội dung được lưu cùng vùng tránh để admin rà soát về sau.</small>
         <label className="toggle-label"><input type="checkbox" checked={confirmed} disabled={busy} onChange={(event) => setConfirmed(event.target.checked)} />Tôi đã kiểm tra polygon bao phủ đúng đoạn đường cần tránh.</label>
         <button type="submit" disabled={busy || drawing || vertices.length < 3 || !confirmed || !profiles.length}>{busy ? "Đang xử lý…" : "Lưu và bật vùng tránh"}</button>
       </form>

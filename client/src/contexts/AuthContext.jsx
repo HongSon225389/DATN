@@ -10,6 +10,18 @@ import AuthContext from "./authContextValue";
 
 const TOKEN_KEY = "hanoi-flood-auth-token";
 
+const getStoredToken = () => {
+  const persistentToken = localStorage.getItem(TOKEN_KEY);
+  if (persistentToken) return persistentToken;
+
+  const previousTabToken = sessionStorage.getItem(TOKEN_KEY);
+  if (previousTabToken) {
+    localStorage.setItem(TOKEN_KEY, previousTabToken);
+    sessionStorage.removeItem(TOKEN_KEY);
+  }
+  return previousTabToken;
+};
+
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -22,6 +34,7 @@ export function AuthProvider({ children }) {
     restoreController.current?.abort();
 
     try {
+      localStorage.removeItem(TOKEN_KEY);
       sessionStorage.removeItem(TOKEN_KEY);
     } catch {
       // Vẫn kết thúc phiên trong bộ nhớ nếu trình duyệt chặn lưu trữ.
@@ -47,7 +60,7 @@ export function AuthProvider({ children }) {
       setAuthError("");
 
       try {
-        const token = sessionStorage.getItem(TOKEN_KEY);
+        const token = getStoredToken();
 
         if (!token) {
           setSession(null);
@@ -86,11 +99,32 @@ export function AuthProvider({ children }) {
     return () => controller.abort();
   }, [retryKey, logout]);
 
+  useEffect(() => {
+    const syncSessionBetweenTabs = (event) => {
+      if (event.key !== TOKEN_KEY) return;
+
+      restoreController.current?.abort();
+      if (event.newValue) {
+        setAuthError("");
+        setAuthLoading(true);
+        setRetryKey((value) => value + 1);
+      } else {
+        setSession(null);
+        setAuthError("");
+        setAuthLoading(false);
+      }
+    };
+
+    window.addEventListener("storage", syncSessionBetweenTabs);
+    return () => window.removeEventListener("storage", syncSessionBetweenTabs);
+  }, []);
+
   const login = async (credentials) => {
     const result = await authService.login(credentials);
 
     try {
-      sessionStorage.setItem(TOKEN_KEY, result.token);
+      localStorage.setItem(TOKEN_KEY, result.token);
+      sessionStorage.removeItem(TOKEN_KEY);
     } catch {
       throw new Error(
         "Trình duyệt đang chặn lưu trữ phiên. Hãy cho phép dữ liệu trang rồi thử lại.",

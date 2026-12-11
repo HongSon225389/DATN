@@ -4,7 +4,6 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../contexts/authContextValue";
 import LocationPicker from "../components/LocationPicker";
 import adminFloodService from "../services/adminFloodService";
-import EventSuccessDialog from "../components/EventSuccessDialog";
 
 export default function AdminFloodCreatePage({ embedded = false }) {
   const { token, logout } = useAuth();
@@ -22,7 +21,6 @@ export default function AdminFloodCreatePage({ embedded = false }) {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState(null);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -118,10 +116,9 @@ export default function AdminFloodCreatePage({ embedded = false }) {
 
       if (publishNow && createAvoidanceAfterPublish) {
         const eventId = response.data?.floodEvent?._id;
-        setSuccess({
-          title: "Đã tạo điểm ngập",
-          message: "Điểm ngập đã được đăng. Bấm OK để chuyển sang bước khoanh vùng đường cần tránh.",
-          navigationState: {
+        navigate("/admin/events?type=flood", {
+          replace: true,
+          state: {
             successMessage: "Đã đăng điểm ngập. Hãy khoanh vùng đường cần tránh nếu đã xác định rõ.",
             selectedEvent: eventId ? { id: eventId, mode: "avoidance" } : null,
           },
@@ -129,13 +126,11 @@ export default function AdminFloodCreatePage({ embedded = false }) {
         return;
       }
 
-      setSuccess({
-        title: publishNow ? "Đã đăng điểm ngập" : "Đã lưu bản nháp",
-        message: publishNow
-          ? "Điểm ngập đã được tạo và hiển thị trên hệ thống. Bấm OK để về trang sự kiện."
-          : "Bản nháp điểm ngập đã được lưu. Bấm OK để về trang sự kiện.",
-        navigationState: {
+      navigate("/admin/events?type=flood", {
+        replace: true,
+        state: {
           eventType: "flood",
+          resetSelection: true,
           successMessage: publishNow
             ? "Đã đăng điểm ngập lên bản đồ."
             : "Đã tạo bản nháp. Điểm ngập chưa được công khai.",
@@ -209,6 +204,7 @@ export default function AdminFloodCreatePage({ embedded = false }) {
             placeholder="Mốc nhận diện hoặc phạm vi cần kiểm tra"
             defaultValue={sourceArticle ? `Nguồn crawler: ${sourceArticle.url}` : ""}
           />
+          <small className="field-help">Không hiển thị với người dùng. Dùng để lưu mốc nhận diện hoặc lưu ý giúp admin kiểm tra đúng vị trí.</small>
         </fieldset>
 
         <fieldset disabled={loading}>
@@ -328,6 +324,7 @@ export default function AdminFloodCreatePage({ embedded = false }) {
             placeholder="Căn cứ xác nhận và những thông tin cần lưu lại"
             defaultValue={sourceArticle ? `Bài nguồn đã được duyệt: ${sourceArticle.title} (${sourceArticle.url})` : ""}
           />
+          <small className="field-help">Được lưu cùng lần xác nhận tình trạng để truy vết nguồn và lý do công bố.</small>
         </fieldset>
 
         {error && (
@@ -348,28 +345,22 @@ export default function AdminFloodCreatePage({ embedded = false }) {
           </span>
         </label>
 
-        <div className="admin-form-actions">
-          <button type="submit" name="submitAction" value="draft" className="draft-button" disabled={loading}>
-            {loading ? "Đang xử lý…" : "Lưu bản nháp"}
-          </button>
-
-          <button type="submit" name="submitAction" value="publish" className="publish-button" disabled={loading}>
-            {loading ? "Đang xử lý…" : "Đăng lên"}
-          </button>
-
-          {!loading && <Link className="cancel-link" to="/admin/events?type=flood">Hủy</Link>}
+        <div className="event-form-footer">
+          <div className="event-form-footer-copy">
+            <strong>Hoàn tất tạo điểm ngập</strong>
+            <small>Lưu nháp để kiểm tra lại hoặc đăng ngay để thông tin xuất hiện trên bản đồ.</small>
+          </div>
+          <div className="admin-form-actions">
+            {!loading && <Link className="cancel-link" to="/admin/events?type=flood">Hủy</Link>}
+            <button type="submit" name="submitAction" value="draft" className="draft-button" disabled={loading}>
+              {loading ? "Đang xử lý…" : "Lưu bản nháp"}
+            </button>
+            <button type="submit" name="submitAction" value="publish" className="publish-button" disabled={loading}>
+              {loading ? "Đang xử lý…" : "Đăng điểm ngập"}
+            </button>
+          </div>
         </div>
       </form>
-      {success && (
-        <EventSuccessDialog
-          title={success.title}
-          message={success.message}
-          onConfirm={() => navigate("/admin/events?type=flood", {
-            replace: true,
-            state: success.navigationState,
-          })}
-        />
-      )}
     </div>
   );
 }

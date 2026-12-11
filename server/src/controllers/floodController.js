@@ -93,8 +93,21 @@ const buildPublicPipeline = ({ mode, id, now }) => {
           {
             dataMode: "current",
             "publicObservation.status": "receded",
-            "publicObservation.publishedAt": {
-              $gt: cutoff,
+            $expr: {
+              $and: [
+                {
+                  $gt: [
+                    { $ifNull: ["$lastStatusPublishedAt", "$publicObservation.publishedAt"] },
+                    cutoff,
+                  ],
+                },
+                {
+                  $lte: [
+                    { $ifNull: ["$lastStatusPublishedAt", "$publicObservation.publishedAt"] },
+                    now,
+                  ],
+                },
+              ],
             },
           },
         ],

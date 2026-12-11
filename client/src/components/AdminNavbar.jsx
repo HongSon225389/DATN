@@ -15,7 +15,7 @@ export default function AdminNavbar() {
       </Link>
 
       <div className="admin-nav-links">
-        <NavLink to="/admin/events" end className={linkClass}>
+        <NavLink to="/admin/events" state={{ resetSelection: true }} end className={linkClass}>
           Sự kiện
         </NavLink>
 

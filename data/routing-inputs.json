@@ -1,0 +1,218 @@
+{
+  "schemaVersion": "routing-input-export-1.0.0",
+  "evaluatedAt": "2026-12-11T01:40:18.867Z",
+  "description": "Snapshot dữ liệu MongoDB đang đủ điều kiện đưa vào bộ tìm đường; không chứa thông tin tài khoản.",
+  "flood": {
+    "type": "FeatureCollection",
+    "data_mode": "admin_reviewed_database",
+    "features": [
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                105.86043076395447,
+                20.995523823930156
+              ],
+              [
+                105.8602268401154,
+                20.995849109654245
+              ],
+              [
+                105.86113913097434,
+                20.99613936400968
+              ],
+              [
+                105.86132158914612,
+                20.995799065742837
+              ],
+              [
+                105.86043076395447,
+                20.995523823930156
+              ]
+            ]
+          ]
+        },
+        "properties": {
+          "event_id": "6b1aed53a134358090540b6a",
+          "flood_event_id": "6b1aecfca134358090540b68",
+          "title": "302 Minh Khai",
+          "review_status": "approved",
+          "published": true,
+          "status": "flooded",
+          "action": "block",
+          "profiles": [
+            "car",
+            "motorcycle"
+          ],
+          "observed_at": "2026-12-10T18:18:36.314Z",
+          "valid_from": "2026-12-10T18:20:03.372Z",
+          "valid_until": "2026-12-11T18:20:03.372Z",
+          "depth_cm": 50,
+          "reason": "Xác nhận địa điểm ngập chính xác"
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                105.84196658100862,
+                21.00787319808664
+              ],
+              [
+                105.84194511534137,
+                21.007477882579014
+              ],
+              [
+                105.84067327455566,
+                21.007633006510666
+              ],
+              [
+                105.84072157230702,
+                21.008018313643074
+              ],
+              [
+                105.84196658100862,
+                21.00787319808664
+              ]
+            ]
+          ]
+        },
+        "properties": {
+          "event_id": "6b1af28ca134358090540b6c",
+          "flood_event_id": "6ade2076a480da0d97a93b8f",
+          "title": "Ngã tư Kim Liên",
+          "review_status": "approved",
+          "published": true,
+          "status": "flooded",
+          "action": "block",
+          "profiles": [
+            "car",
+            "motorcycle"
+          ],
+          "observed_at": "2026-10-25T13:45:00.000Z",
+          "valid_from": "2026-12-10T18:42:20.962Z",
+          "valid_until": "2026-12-11T18:42:20.962Z",
+          "depth_cm": 30,
+          "reason": "a"
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                105.85105913165279,
+                20.983506423788416
+              ],
+              [
+                105.85106449806958,
+                20.983606519833305
+              ],
+              [
+                105.85139184949547,
+                20.9835865006297
+              ],
+              [
+                105.85138648307864,
+                20.983486404571387
+              ],
+              [
+                105.85105913165279,
+                20.983506423788416
+              ]
+            ]
+          ]
+        },
+        "properties": {
+          "event_id": "6b1b43005b12af30e4d78672",
+          "flood_event_id": "6b1b428e5b12af30e4d78670",
+          "title": "Ngõ 147 Phố Tân Mai",
+          "review_status": "approved",
+          "published": true,
+          "status": "flooded",
+          "action": "block",
+          "profiles": [
+            "car",
+            "motorcycle"
+          ],
+          "observed_at": "2026-12-11T00:23:42.764Z",
+          "valid_from": "2026-12-11T00:25:36.188Z",
+          "valid_until": "2026-12-12T00:25:36.188Z",
+          "depth_cm": null,
+          "reason": "Xác nhận"
+        }
+      }
+    ]
+  },
+  "traffic": {
+    "type": "FeatureCollection",
+    "data_mode": "admin_reviewed_database",
+    "features": [
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              105.86615763203095,
+              20.997884850773108
+            ],
+            [
+              105.86259656924908,
+              20.996533745246005
+            ]
+          ]
+        },
+        "properties": {
+          "event_id": "6b1aee50a134358090540b6b",
+          "title": "364 Minh Khai",
+          "description": "Tắc nghẽn dài",
+          "corridor_width_m": 25,
+          "direction": "forward",
+          "time_multiplier": 10,
+          "severity": "congested",
+          "profiles": [
+            "car",
+            "motorcycle"
+          ],
+          "valid_from": "2026-12-10T18:21:00.000Z",
+          "valid_until": "2026-12-11T08:00:00.000Z",
+          "evidence": "Xác nhận tắc nghẽn"
+        }
+      }
+    ]
+  },
+  "audit": {
+    "activeAvoidancesExamined": 3,
+    "floodFeaturesIncluded": 3,
+    "trafficFeaturesIncluded": 1,
+    "flood": [
+      {
+        "avoidanceId": "6b1aed53a134358090540b6a",
+        "floodEventId": "6b1aecfca134358090540b68",
+        "observationId": "6b1aecfca134358090540b69",
+        "included": true
+      },
+      {
+        "avoidanceId": "6b1af28ca134358090540b6c",
+        "floodEventId": "6ade2076a480da0d97a93b8f",
+        "observationId": "6ade2076a480da0d97a93b90",
+        "included": true
+      },
+      {
+        "avoidanceId": "6b1b43005b12af30e4d78672",
+        "floodEventId": "6b1b428e5b12af30e4d78670",
+        "observationId": "6b1b428e5b12af30e4d78671",
+        "included": true
+      }
+    ]
+  }
+}

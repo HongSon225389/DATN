@@ -1,0 +1,24 @@
+{
+  "version": "hanoi-via-way-0.1.0",
+  "time_rules_version": "hanoi-turn-time-0.2.0",
+  "base_rules_version": "hanoi-turn-0.1.0",
+  "base_rules_sha256": "ee2ec40b10a6b5749df48e2d750c5b3bf5b6bde3259bdfda46d733de2fe317e2",
+  "dataset_version": "osm-94f40b3ca5e7da36",
+  "osm_raw_sha256": "94f40b3ca5e7da36e893e4bfca000f8fbec9957723d7120fffcb82ab375e0673",
+  "evaluated_at": "2026-12-10T17:15:00+07:00",
+  "scope": "all snapshot relations including buffer/dependencies",
+  "relation_count": 1227,
+  "profile_decision_count": 3681,
+  "graph_created": false,
+  "applied_to_graph": false,
+  "via_order": "source member order; unique endpoint connections only",
+  "search_state_requirement": "node + bounded directed segment history; node-only Dijkstra is incorrect",
+  "not_evaluated": [
+    "access/direction",
+    "barriers",
+    "speed",
+    "flood",
+    "arrival time",
+    "unresolved relation coverage policy"
+  ]
+}
