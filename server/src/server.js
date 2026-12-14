@@ -2,6 +2,7 @@ import dotenv from "dotenv";
 import connectDB from "./config/db.js";
 import User from "./models/User.js";
 import tokenUtils from "./utils/token.js";
+import { startCrawlerScheduler } from "./services/crawlerSchedulerService.js";
 dotenv.config({
   path: new URL("../.env", import.meta.url),
 });
@@ -27,6 +28,7 @@ const startServer = async () => {
 
     const server = app.listen(port, () => {
       console.log(`Backend đang chạy tại http://localhost:${port}`);
+      startCrawlerScheduler();
     });
 
     server.on("error", (error) => {

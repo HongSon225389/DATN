@@ -26,7 +26,7 @@ const main = async () => {
   const evaluatedAt = new Date();
 
   await connectDB();
-
+  // export dữ liệu ngập lụt
   const avoidances = await RoutingAvoidance.find({
     isActive: true,
     endedAt: null,
@@ -58,7 +58,9 @@ const main = async () => {
         avoidanceId: asId(area._id),
         floodEventId: asId(area.floodEventId),
         included: false,
-        reason: !event ? "event_not_published_or_deleted" : "latest_observation_not_flooded_or_not_published",
+        reason: !event
+          ? "event_not_published_or_deleted"
+          : "latest_observation_not_flooded_or_not_published",
       });
       continue;
     }
@@ -97,6 +99,7 @@ const main = async () => {
     });
   }
 
+  // export dữ liệu tắc nghẽn
   const trafficEvents = await TrafficEvent.find({
     isPublished: true,
     isDeleted: { $ne: true },
@@ -147,6 +150,7 @@ const main = async () => {
     },
   };
 
+  // Ghi ra file JSON
   await mkdir(path.dirname(outputPath), { recursive: true });
   await writeFile(outputPath, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
   console.log(

@@ -21,9 +21,10 @@ const call = async (path, { token, method = "GET", body, signal } = {}) => {
   return result;
 };
 
-const list = ({ token, signal, page = 1, status = "", q = "" }) => {
+const list = ({ token, signal, page = 1, status = "", type = "", q = "" }) => {
   const query = new URLSearchParams({ page: String(page), limit: "10" });
   if (status) query.set("status", status);
+  if (type) query.set("type", type);
   if (q) query.set("q", q);
   return call(`/admin/source-articles?${query}`, { token, signal });
 };

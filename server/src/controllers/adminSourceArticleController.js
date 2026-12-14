@@ -28,6 +28,7 @@ const list = async (req, res, next) => {
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
     const limit = Math.min(50, Math.max(1, Number.parseInt(req.query.limit, 10) || 10));
     const status = typeof req.query.status === "string" ? req.query.status : "";
+    const type = typeof req.query.type === "string" ? req.query.type : "";
     const q = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 200) : "";
     const filter = {};
 
@@ -36,6 +37,14 @@ const list = async (req, res, next) => {
         return res.status(400).json({ message: "Trạng thái duyệt không hợp lệ" });
       }
       filter.reviewStatus = status;
+    }
+    if (type) {
+      if (!["flood", "traffic"].includes(type)) {
+        return res.status(400).json({ message: "Loại bài crawler không hợp lệ" });
+      }
+      filter.informationType = type === "traffic"
+        ? { $in: ["traffic_report", "traffic_analysis"] }
+        : { $nin: ["traffic_report", "traffic_analysis"] };
     }
     if (q) {
       const regex = new RegExp(escapeRegex(q), "i");
