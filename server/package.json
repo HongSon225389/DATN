@@ -14,7 +14,9 @@
     "monitor:ihanoi-flood": "node scripts/monitor-ihanoi-flood.js",
     "export:routing": "node scripts/export-routing-inputs.js",
     "extract:traffic": "node scripts/extract-traffic-candidates.js",
-    "test:crawler": "node --test test/*.test.js"
+    "test:crawler": "node --test test/*Crawler*.test.js test/trafficCandidateExtractor.test.js",
+    "test:business": "node --test --test-concurrency=1 test/backendBusiness.test.js",
+    "test": "npm run test:crawler && npm run test:business"
   },
   "keywords": [],
   "author": "",
@@ -36,6 +38,8 @@
     "sharp": "^0.35.5"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "mongodb-memory-server": "^12.0.0",
+    "nodemon": "^3.1.14",
+    "supertest": "^7.3.2"
   }
 }

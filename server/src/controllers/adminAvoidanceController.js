@@ -56,6 +56,45 @@ const createArea = async (req, res, next) => {
   } finally { if (session) await session.endSession(); }
 };
 
+const updateArea = async (req, res, next) => {
+  try {
+    const { revision, vertices, hours, reason, vehicleTypes } = req.body || {};
+    if (!mongoose.isObjectIdOrHexString(req.params.id) || !Number.isInteger(revision) || revision < 0) fail(400, "Mã vùng hoặc phiên bản không hợp lệ");
+    if (!Number.isInteger(hours) || hours < 1 || hours > 48) fail(400, "Thời hạn áp dụng từ 1 đến 48 giờ");
+    if (typeof reason !== "string" || !reason.trim() || reason.trim().length > 1000) fail(400, "Cần nhập căn cứ xác định vùng, tối đa 1000 ký tự");
+    const profiles = Array.isArray(vehicleTypes) ? [...new Set(vehicleTypes)] : [];
+    if (!profiles.length || !profiles.every((value) => ["car", "motorcycle", "walking"].includes(value))) fail(400, "Cần chọn ít nhất một loại phương tiện");
+    if (!Array.isArray(vertices) || vertices.length < 3 || vertices.length > 100 || !vertices.every((p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite) && p[0] >= 105.2 && p[0] <= 106.1 && p[1] >= 20.5 && p[1] <= 21.5)) fail(400, "Vùng cần từ 3 đến 100 đỉnh trong khu vực thí điểm");
+    if (new Set(vertices.map((p) => p.join(","))).size !== vertices.length) fail(400, "Các đỉnh không được trùng nhau");
+    const shape = polygon([[...vertices, [...vertices[0]]]]);
+    if (!booleanValid(shape) || kinks(shape).features.length) fail(400, "Vùng không hợp lệ hoặc có cạnh tự cắt");
+    const squareMeters = area(shape);
+    if (squareMeters < 2 || squareMeters > 100_000) fail(400, "Diện tích vùng phải từ 2 đến 100.000 m²");
+
+    const region = await RoutingAvoidance.findOne({ _id: req.params.id, endedAt: null });
+    if (!region) fail(404, "Không tìm thấy vùng chưa kết thúc");
+    if (region.revision !== revision) fail(409, "Vùng đã thay đổi. Vui lòng tải lại");
+    const event = await FloodEvent.findOne({ _id: region.floodEventId, isPublished: true, isDeleted: { $ne: true } });
+    if (!event) fail(404, "Không tìm thấy điểm ngập hiện tại đã công bố");
+    const observation = await FloodObservation.findOne({ _id: event.latestObservationId, floodEventId: event._id, status: "flooded", publishedAt: { $type: "date", $lte: new Date() } });
+    if (!observation) fail(409, "Chỉ sửa vùng tránh cho điểm hiện đang ngập");
+    const eventPoint = point(event.location.coordinates);
+    if (vertices.some((p) => distance(eventPoint, point(p), { units: "kilometers" }) > 1)) fail(400, "Vùng phải nằm trong phạm vi 1 km quanh điểm ngập");
+
+    region.geometry = shape.geometry;
+    region.vehicleTypes = profiles;
+    region.reason = reason.trim();
+    region.reviewAt = new Date(Date.now() + hours * 3_600_000);
+    region.updatedBy = req.user._id;
+    await region.save();
+    return res.json({ message: "Đã cập nhật vùng tránh", data: { id: region._id, revision: region.revision, reviewAt: region.reviewAt } });
+  } catch (error) {
+    if (error.name === "VersionError") return res.status(409).json({ message: "Vùng đã thay đổi. Vui lòng tải lại" });
+    if ([400, 404, 409].includes(error.status)) return res.status(error.status).json({ message: error.message });
+    return next(error);
+  }
+};
+
 const endArea = async (req, res, next) => {
   try {
     const { revision } = req.body || {};
@@ -69,4 +108,4 @@ const endArea = async (req, res, next) => {
   } catch (error) { if (error.name === "VersionError") return res.status(409).json({ message: "Vùng đã thay đổi. Vui lòng tải lại" }); return next(error); }
 };
 
-export default { getAreas, createArea, endArea };
+export default { getAreas, createArea, updateArea, endArea };

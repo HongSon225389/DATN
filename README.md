@@ -124,9 +124,11 @@ Scheduler có khóa trong tiến trình: nếu lượt trước chưa xong thì 
 ```powershell
 npm run lint
 npm run build
-npm.cmd run test:crawler --prefix server
+npm.cmd test --prefix server
 py -3 -m unittest discover -s tools/routing-rules -p "test_*.py"
 ```
+
+`npm.cmd test --prefix server` chạy cả test crawler và test nghiệp vụ backend trên MongoDB tạm biệt lập. Có thể chạy riêng bằng `npm.cmd run test:crawler --prefix server` hoặc `npm.cmd run test:business --prefix server`. Bộ test nghiệp vụ bao phủ xác thực, đặt lại mật khẩu, điểm ngập/quan sát, báo cáo được duyệt đồng thời, vùng tránh, tắc nghẽn, lọc overlay và dữ liệu API công khai.
 
 ### End-to-end một lệnh
 
