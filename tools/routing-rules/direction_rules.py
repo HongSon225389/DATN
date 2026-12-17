@@ -18,7 +18,7 @@ def load_rules(path=RULES_PATH):
     if not rules.get('version'):raise ValueError('Thiếu phiên bản quy tắc chiều')
     return rules,hashlib.sha256(raw).hexdigest()
 
-
+# Xác định chính sách chiều của một way
 def oneway(tags,profile,rules):
     """Direction restriction only, independent of access (no grant of access)."""
     walking=profile=='walking'
@@ -50,7 +50,7 @@ def oneway(tags,profile,rules):
     return {'mode':'both','source_key':'missing_oneway_default','source_value':'',
             'reason':'Giả định hai chiều khi thiếu quy định áp dụng; không phải xác minh ngoài thực tế'}
 
-
+# Xác định quyền truy cập theo chiều
 def directional_access(tags,profile,direction,access_rules,at=None):
     """Most specific mode wins; direction variant before base within same mode."""
     keys=access_rules['profiles'][profile]['access_keys']
@@ -68,7 +68,7 @@ def directional_access(tags,profile,direction,access_rules,at=None):
     return {**decision,'directional_access_key':chosen or decision['source_key'],
             'directional_access_value':tags.get(chosen,decision['source_value'])}
 
-
+# Kết hợp quyền sử dụng way, quy định chiều, quyển riêng theo từng hướng
 def classify(tags,profile,access_rules,direction_rules,at=None):
     # Validate profile/tags through existing access stage before any lookup.
     access.classify(tags,profile,access_rules,at)

@@ -1,4 +1,6 @@
 import nodemailer from "nodemailer";
+import { appendFile, mkdir } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
 
 let transporter;
 
@@ -29,6 +31,20 @@ const getTransporter = () => {
 };
 
 const sendPasswordResetEmail = async ({ email, resetUrl }) => {
+  if (process.env.E2E_TEST_MODE === "true" && process.env.NODE_ENV !== "production") {
+    const outboxPath = resolve(
+      process.cwd(),
+      process.env.E2E_MAIL_OUTBOX || "../data/e2e-artifacts/mail-outbox.jsonl",
+    );
+    await mkdir(dirname(outboxPath), { recursive: true });
+    await appendFile(
+      outboxPath,
+      `${JSON.stringify({ email, resetUrl, createdAt: new Date().toISOString() })}\n`,
+      "utf8",
+    );
+    return;
+  }
+
   await getTransporter().sendMail({
     from: {
       name: "Hanoi Flood",

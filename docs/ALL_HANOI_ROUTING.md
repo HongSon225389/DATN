@@ -1,6 +1,6 @@
 # Dữ liệu và định tuyến toàn Hà Nội
 
-Nhánh `allhanoi` dùng địa giới hành chính Hà Nội từ OSM relation `1903516`, thay cho khung khảo sát nhỏ ở trung tâm.
+Runtime hiện sử dụng dữ liệu OSM theo địa giới hành chính Hà Nội, relation `1903516`, và compact graph đa phương tiện dùng chung cho ô tô, xe máy và đi bộ.
 
 ## 1. Tải snapshot OSM
 
@@ -14,42 +14,191 @@ py -3 tools/osm-survey/survey.py `
   --output data/osm-survey-allhanoi
 ```
 
-Mỗi lần chạy tạo một thư mục có timestamp. Chọn thư mục hoàn tất mới nhất làm `<snapshot>`.
+Mỗi lần chạy tạo một thư mục timestamp mới. Chỉ dùng snapshot có `metadata.status=completed` và hash hợp lệ.
 
-## 2. Dựng graph
+Snapshot đang tương ứng với runtime:
+
+```text
+data/osm-survey-allhanoi/20261210T030532659546Z
+dataset_version = osm-94f40b3ca5e7da36
+```
+
+## 2. Dựng graph mở rộng
 
 ```powershell
 $env:PYTHONUTF8='1'
 py -3 tools/routing-rules/build_graph.py `
-  --snapshot data/osm-survey-allhanoi/<snapshot> `
-  --at '2026-12-10T09:30:00+07:00' `
+  --snapshot data/osm-survey-allhanoi/20261210T030532659546Z `
+  --at '2026-12-10T17:15:00+07:00' `
   --scope study `
   --output data/routing-graph-allhanoi
 ```
 
-Sau khi dựng lại, cập nhật hai đường dẫn `--graph` và `--snapshot` trong script `dev` của `package.json`.
+Graph nguồn hiện tại:
 
-Graph đang được ứng dụng sử dụng:
+```text
+data/routing-graph-allhanoi/20261210T115104576338Z
+graph_version = graph-ef713407364bb835
+```
 
-- Snapshot: `data/osm-survey-allhanoi/20261210T030532659546Z`
-- Graph: `data/routing-graph-allhanoi/20261210T101313805324Z`
+`build_graph.py` tạo riêng quyết định cho từng profile và kết hợp:
 
-## 3. Chạy ứng dụng
+- quyền đi theo loại phương tiện;
+- chiều lưu thông;
+- giới hạn vật lý và barrier;
+- restriction rẽ, restriction theo thời gian và via-way;
+- chiều dài và thời gian cơ sở của cạnh.
+
+Thời điểm `--at` đóng băng các luật có điều kiện khi xây graph; đây không phải thời gian đến dự kiến tại từng giao lộ.
+
+## 3. Tạo compact graph ba phương tiện
+
+```powershell
+npm run graph:compact
+```
+
+Lệnh hiện tại tương đương:
+
+```powershell
+py -3 tools/routing-rules/compact_graph.py `
+  --source data/routing-graph-allhanoi/20261210T115104576338Z `
+  --output data/routing-compact-allhanoi/20261210T115104576338Z
+```
+
+Compact graph không đơn giản ghép ba file graph vào RAM. Quá trình build dùng SQLite tạm trên đĩa để tạo hợp của node/cạnh, sau đó xuất:
+
+- `nodes.npy`, `edges.npy`: topology và thuộc tính dùng chung;
+- `access_mask`, `from_node`, `to_node`, `time_seconds`: giá trị theo ba profile;
+- `adjacency-<profile>-*.npy`: adjacency riêng từng phương tiện;
+- `components-<profile>-*.npy`: thành phần liên thông theo khoảng cách/thời gian;
+- `turn-records-<profile>.json.gz`: luật chuyển hướng riêng từng profile;
+- `metadata.json`: hash, phiên bản và coverage nguồn.
+
+Các mảng `.npy` được đọc memory-map. Vì vậy hệ điều hành có thể nạp trang dữ liệu khi cần thay vì giải nén đồng thời ba graph JSON lớn. Runtime có thể phục vụ cả ba phương tiện từ một bộ compact graph; `RouterPool` giới hạn router profile được cache và chỉ thay profile view khi cần, không dựng lại graph.
+
+## 4. Metadata hiện tại
+
+Compact graph đang chạy:
+
+```text
+data/routing-compact-allhanoi/20261210T115104576338Z
+schema_version = hanoi-compact-multimodal-0.1.0
+node_count = 1.046.120
+edge_count = 2.255.937
+profiles = car, motorcycle, walking
+```
+
+Thông tin từng profile lấy trực tiếp từ `metadata.json`:
+
+| Profile | Node topology theo khoảng cách | Cạnh khoảng cách | Cạnh có chi phí thời gian | `strict_coverage_complete` |
+|---|---:|---:|---:|---|
+| Ô tô | 867.195 | 1.781.526 | 1.769.568 | `true` |
+| Xe máy | 900.923 | 1.871.871 | 1.859.563 | `true` |
+| Đi bộ | 1.039.015 | 2.240.062 | 2.235.186 | `true` |
+
+Cả ba profile hiện đều có:
+
+```text
+unlocated_pending_turn_relations = 0
+unsupported_shape_barriers = 0
+strict_routing_ready = true
+strict_coverage_complete = true
+```
+
+Các relation chưa giải quyết nhưng đã định vị cục bộ vẫn được chặn theo chính sách thận trọng: ô tô 24, xe máy 7, đi bộ 0. Vì chúng đã có `incoming_guards`, chúng không còn là restriction chưa xác định vị trí toàn cục.
+
+Coverage `true` là mức đầy đủ theo bộ quy tắc và snapshot của mô hình, không phải chứng nhận pháp lý hoặc xác minh hiện trường.
+
+## 5. Chạy ứng dụng
 
 ```powershell
 npm run dev
 ```
 
-Graph toàn Hà Nội lớn nên lần khởi động router đầu tiên lâu hơn đáng kể. Sau khi graph nằm trong RAM, phép tìm tuyến nội đô thử nghiệm mất dưới một giây trên máy phát triển hiện tại.
+Script `dev` khởi động:
 
-Script `dev` dùng `graph_viewer.py --runtime`: dịch vụ mở cổng sau khi xác minh snapshot và chỉ nạp profile ô tô, xe máy hoặc đi bộ khi được yêu cầu lần đầu. Không dùng chế độ inspection mặc định để chạy web toàn Hà Nội vì chế độ đó nạp cả ba graph và tính lại component membership.
+1. `graph_viewer.py --compact ... --port 8777`;
+2. Express API tại cổng 5000;
+3. React/Vite tại cổng 5173.
 
-## Kết quả lần dựng hiện tại
+Không cần dùng `npm run dev:car`, `dev:motorcycle` hoặc `dev:walking`. Cùng một runtime nhận tham số `profile` và sử dụng dữ liệu tương ứng trong compact graph.
 
-- Snapshot: `osm-3bb8ada7a8708114`, 1.287.547 phần tử OSM duy nhất.
-- Ô tô: 866.853 node, 1.768.935 cạnh có chi phí thời gian.
-- Xe máy: 900.639 node, 1.859.031 cạnh có chi phí thời gian.
-- Đi bộ: 1.039.015 node, 2.235.164 cạnh có chi phí thời gian.
-- Tuyến thử nội đô dài 3,28 km: tìm kiếm 0,156 giây sau khi graph đã được nạp.
+`dev:legacy` chỉ dành cho graph mở rộng cũ và không phải cấu hình mặc định.
 
-`strict_coverage_complete` hiện vẫn là `false` vì còn quan hệ hạn chế rẽ và barrier chưa định vị đầy đủ. Đây là cảnh báo chất lượng dữ liệu, không phải lỗi tải thiếu hình học đường.
+## 6. Luồng overlay ngập và tắc nghẽn
+
+```text
+MongoDB admin-reviewed data
+    |-- RoutingAvoidance + FloodEvent + FloodObservation
+    |-- TrafficEvent
+    v
+routingController
+    v
+POST /api/route-with-overlays
+    |-- flood_overlay.py: chặn cạnh giao polygon
+    |-- traffic_overlay.py: nhân thời gian cạnh trong hành lang
+    v
+Router trên compact graph
+```
+
+### Ngập
+
+Một polygon chỉ được gửi vào router khi:
+
+- `RoutingAvoidance.isActive=true`, chưa kết thúc và còn hạn `reviewAt`;
+- áp dụng cho profile đang tìm;
+- `FloodEvent` đã công bố, chưa xóa;
+- `latestObservation` tồn tại, đã công bố và còn `status=flooded`.
+
+`flood_overlay.py` xác định các cạnh giao polygon và loại chúng khỏi lần tìm tuyến tránh. Tuyến cơ sở vẫn được tính để so sánh.
+
+### Tắc nghẽn
+
+Một đoạn chỉ được gửi vào router khi `TrafficEvent`:
+
+- đã công bố và chưa xóa;
+- chưa kết thúc;
+- có `LineString` hợp lệ;
+- áp dụng cho profile đang tìm;
+- thỏa `validFrom <= now < validUntil`.
+
+`traffic_overlay.py` chọn cạnh nằm trong hành lang `corridorWidthMeters`, xét hướng ảnh hưởng và tạo hệ số `timeMultiplier` cho cạnh. Router chỉ dùng hệ số đó trong phép tìm `weight=time`; tìm `weight=distance` vẫn tối ưu theo chiều dài. Overlay tắc nghẽn không cấm cạnh như vùng ngập.
+
+## 7. Vòng đời dữ liệu
+
+```text
+Web nguồn
+   ↓ crawler định kỳ/thủ công
+SourceArticle (pending)
+   ↓ admin đọc và duyệt
+SourceArticle (accepted/rejected)
+   ↓ admin xác định tọa độ, phạm vi, hiệu lực và căn cứ
+FloodEvent/FloodObservation/RoutingAvoidance hoặc TrafficEvent
+   ↓ công bố
+Overlay runtime
+```
+
+Ba lớp cần phân biệt:
+
+1. **Crawler chờ duyệt:** chỉ là bài và gợi ý địa điểm; không tác động định tuyến.
+2. **Dữ liệu quản trị viên xác minh:** sự kiện đã chuẩn hóa, công bố và còn hiệu lực; được dùng làm overlay.
+3. **Dữ liệu thời gian thực:** dữ liệu tự động liên tục từ cảm biến/GPS/camera; hiện chưa tích hợp. Việc scheduler crawler chạy 30 phút một lần không biến bài crawler thành dữ liệu thời gian thực.
+
+## 8. Kiểm thử
+
+```powershell
+npm run lint
+npm run build
+npm.cmd run test:crawler --prefix server
+py -3 -m unittest discover -s tools/routing-rules -p "test_*.py"
+```
+
+Khi thay snapshot, graph hoặc compact graph, cần chạy lại kiểm thử, kiểm tra hash/metadata và cập nhật đường dẫn trong `package.json` trước khi demo.
+
+## 9. Giới hạn cần trình bày đúng
+
+- Graph bao phủ địa giới Hà Nội theo snapshot OSM hiện tại, nhưng không đảm bảo mọi đường hoặc biển báo ngoài thực tế đều đã có trên OSM.
+- `strict_coverage_complete=true` là coverage theo chính sách mô hình, không phải chứng nhận tuyến hợp pháp/an toàn tuyệt đối.
+- Tốc độ graph là tốc độ cơ sở ước tính và giới hạn đọc được từ OSM; chưa phải tốc độ quan sát trực tiếp.
+- Traffic overlay là sự kiện đã được admin xác minh, chưa phải luồng giao thông thời gian thực tự động.
+- Chất lượng overlay phụ thuộc polygon ngập, đoạn tắc nghẽn, hướng, phương tiện, hệ số và khoảng hiệu lực do admin xác lập.

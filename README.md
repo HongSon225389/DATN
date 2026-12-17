@@ -1,32 +1,75 @@
 # Hanoi Flood Routing
 
-Hệ thống bản đồ và tìm đường tại Hà Nội, có khả năng so sánh tuyến cơ sở với tuyến tránh các vùng ngập đã được quản trị viên xác nhận.
+Hệ thống bản đồ và tìm đường đa phương tiện trên phạm vi Hà Nội. Runtime hiện hỗ trợ ô tô, xe máy và đi bộ; so sánh tuyến cơ sở với tuyến tránh vùng ngập đã được quản trị viên xác minh; đồng thời tăng chi phí thời gian trên các đoạn tắc nghẽn đang có hiệu lực.
 
 ## Thành phần
 
 - `client/`: giao diện React/Vite cho người dùng và quản trị viên.
 - `server/`: REST API Express, xác thực và dữ liệu MongoDB.
-- `tools/osm-survey/`: phân tích dữ liệu OpenStreetMap đã tải.
-- `tools/routing-rules/`: dựng graph theo phương tiện và dịch vụ tìm đường Python.
-- `data/`: snapshot OSM, graph và dữ liệu phục vụ demo cục bộ.
+- `tools/osm-survey/`: tải và kiểm tra snapshot OpenStreetMap theo địa giới Hà Nội.
+- `tools/routing-rules/`: xây graph, nén compact graph, áp dụng overlay và tìm đường Python.
+- `data/`: snapshot OSM, graph và dữ liệu kiểm thử cục bộ.
 
-## Luồng tìm đường
+## Kiến trúc runtime
 
-1. Giao diện gọi `GET /api/routing` qua `routingService.findRoute`.
-2. `routingController.getRoute` kiểm tra tham số và chuyển yêu cầu tới dịch vụ Python.
-3. `graph_viewer.py` chọn graph theo phương tiện và gọi `Router.route_edges`.
-4. Khi `avoid_flood=false`, hệ thống tìm đường trực tiếp trên graph gốc.
-5. Khi `avoid_flood=true`, API đọc các vùng tránh đang hoạt động trong MongoDB, gửi GeoJSON sang `/api/route-with-flood`, loại các cạnh giao vùng ngập và chạy lại cùng thuật toán.
+```text
+React/Vite
+    |
+    | GET /api/routing
+    v
+Express routingController
+    |-- đọc vùng tránh ngập đã duyệt từ MongoDB
+    |-- đọc TrafficEvent đã công bố và còn hiệu lực từ MongoDB
+    |
+    | GET /api/route hoặc POST /api/route-with-overlays
+    v
+graph_viewer.py
+    |-- compact graph toàn Hà Nội: car / motorcycle / walking
+    |-- flood_overlay.py: loại cạnh giao vùng ngập
+    |-- traffic_overlay.py: nhân chi phí thời gian của cạnh tắc nghẽn
+    v
+Router.route_edges -> GeoJSON tuyến và thông tin so sánh
+```
 
-Hiện tại hệ thống **chưa tích hợp dữ liệu tắc nghẽn giao thông thời gian thực**. Không nên mô tả tuyến đang phản ánh ùn tắc cho đến khi mô hình và lớp phủ giao thông được triển khai.
+`npm run dev` khởi động router bằng compact graph tại:
 
-## Dữ liệu MongoDB chính
+```text
+data/routing-compact-allhanoi/20261210T115104576338Z
+```
 
-- `sourcearticles`: bài viết thu thập tự động, chờ quản trị viên kiểm duyệt.
-- `floodevents`: điểm/sự kiện ngập đã tạo.
-- `floodobservations`: các lần quan sát hoặc cập nhật tình trạng ngập.
-- `routingavoidances`: vùng tránh được dùng khi tìm đường tránh ngập.
-- `floodreports`: báo cáo do người dùng gửi.
+Compact graph lưu topology dùng chung trong các mảng NumPy memory-mapped, kèm mask, adjacency, component và turn record riêng cho ba profile. Cấu trúc này tránh phải giữ đồng thời ba graph JSON mở rộng trong RAM. `RouterPool` nạp profile được yêu cầu và giới hạn cache để giữ mức sử dụng bộ nhớ ổn định; đổi phương tiện không cần dựng lại graph.
+
+## Luồng tìm đường và overlay
+
+1. `routingService.findRoute` gửi điểm đi, điểm đến, phương tiện, trọng số và lựa chọn `avoid_flood`/`use_traffic` tới `GET /api/routing`.
+2. `routingController.getRoute` chỉ chuyển các tham số cho phép và luôn yêu cầu chế độ `strict`.
+3. Nếu không bật overlay, Express gọi `GET /api/route` trên router Python.
+4. Nếu bật tránh ngập, Express chỉ lấy `RoutingAvoidance` đang hoạt động, đúng phương tiện, còn hạn rà soát; sự kiện gốc phải được công bố và quan sát mới nhất phải có trạng thái `flooded`. Các polygon hợp lệ được gửi tới `flood_overlay.py`, nơi cạnh giao vùng bị loại rồi tuyến được tính lại.
+5. Nếu bật tắc nghẽn, Express chỉ lấy `TrafficEvent` đã công bố, chưa kết thúc/xóa, đúng phương tiện và có `validFrom <= now < validUntil`. `traffic_overlay.py` ghép hành lang LineString với cạnh graph và tạo hệ số nhân cho `base_time_seconds`. Hệ số này làm thay đổi chi phí/tuyến khi chọn `weight=time`; với `weight=distance`, khoảng cách không bị thay đổi.
+6. Khi bật cả hai, `/api/route-with-overlays` áp dụng vùng ngập và hệ số tắc nghẽn trong cùng yêu cầu. Khi tránh ngập, phản hồi có tuyến `baseline` và tuyến đã tránh để giao diện so sánh; nếu đồng thời bật tắc nghẽn thì cả hai phép tìm theo thời gian đều dùng các hệ số đang có hiệu lực.
+
+Traffic overlay đã được tích hợp, nhưng đây **không phải luồng tốc độ giao thông trực tiếp từ cảm biến/camera**. Nó phản ánh các `TrafficEvent` do quản trị viên xác minh và công bố trong khoảng hiệu lực.
+
+## Phân loại nguồn và mức tin cậy dữ liệu
+
+| Lớp dữ liệu | Nơi lưu | Có tác động ngay đến tìm đường? | Ý nghĩa |
+|---|---|---:|---|
+| Dữ liệu crawler | `sourceArticles` | Không | Bài nguồn ngập/tắc nghẽn được thu thập tự động, trích xuất sơ bộ và để `reviewStatus=pending` cho đến khi admin duyệt. |
+| Báo cáo người dùng | `floodReports` | Không | Thông tin cộng đồng gửi lên, phải qua quy trình duyệt và chuyển thành sự kiện/quan sát phù hợp. |
+| Ngập đã xác minh | `floodEvents`, `floodObservations`, `routingAvoidances` | Có, khi bật tránh ngập | Sự kiện đã công bố, quan sát mới nhất còn `flooded`, polygon tránh đang hoạt động và còn hạn rà soát. |
+| Tắc nghẽn đã xác minh | `trafficEvents` | Có, khi bật tính tắc nghẽn | Đoạn LineString do admin tạo/duyệt, đã công bố, chưa kết thúc/xóa và đang trong khoảng hiệu lực. |
+| Dữ liệu thời gian thực đúng nghĩa | Chưa tích hợp | Không | Chưa có luồng tự động từ GPS, cảm biến, camera hoặc nhà cung cấp tốc độ trực tiếp. |
+
+Crawler chạy định kỳ mặc định mỗi 30 phút khi backend hoạt động, nhưng kết quả vẫn chỉ là `SourceArticle` chờ duyệt. Việc crawler tìm thấy một bài không tự tạo vùng ngập, không tự chặn đường và không tự tạo hệ số tắc nghẽn.
+
+## Các collection MongoDB chính
+
+- `sourceArticles`: bài nguồn ngập/tắc nghẽn, trạng thái xử lý và trạng thái kiểm duyệt.
+- `floodEvents`: sự kiện/địa điểm ngập do quản trị quản lý.
+- `floodObservations`: lịch sử quan sát và trạng thái ngập/rút của sự kiện.
+- `routingAvoidances`: polygon tránh ngập được duyệt, theo phương tiện và thời hạn rà soát.
+- `trafficEvents`: đoạn tắc nghẽn, hướng ảnh hưởng, hệ số thời gian, phương tiện và khoảng hiệu lực.
+- `floodReports`: báo cáo ngập do người dùng gửi.
 - `users`: tài khoản và vai trò.
 
 ## Cài đặt
@@ -51,42 +94,65 @@ npm run dev
 
 - Web: `http://localhost:5173`
 - API health: `http://localhost:5000/api/health`
-- Router Python: cổng `8777` theo script gốc
+- Router Python: `http://127.0.0.1:8777`
 
-Lệnh `npm run dev` đang dùng các snapshot cụ thể trong `package.json`. Khi dựng graph mới, cần cập nhật đường dẫn graph và snapshot tại đó.
+Đường dẫn snapshot/graph runtime được cố định trong `package.json`. Khi tạo compact graph mới, cần cập nhật script `dev` và tài liệu tương ứng.
 
-## Thu thập bài viết ngập
+## Crawler ngập và tắc nghẽn
 
-Chạy thử mà không ghi MongoDB:
+Chạy thử mà không lưu MongoDB:
 
 ```powershell
 npm run crawl:flood --prefix server -- --source all --days 365 --limit 20 --max-pages 10
-```
-
-Thêm `--save` khi đã kiểm tra kết quả và muốn lưu các bài phù hợp. Bài crawler chỉ là dữ liệu nguồn chờ duyệt; nó không tự trở thành vùng tránh tìm đường.
-
-## Thu thập bài viết ùn tắc
-
-Xuất dữ liệu thô để đọc mẫu, chưa ghi MongoDB:
-
-```powershell
 npm run crawl:traffic --prefix server -- --source vov --days 365 --limit 20 --output ../data/traffic-articles.json
 ```
 
-Crawler hợp nhất sitemap, trang chuyên mục và danh mục URL nguồn chính thức đã xác minh. Terminal mặc định chỉ in thông tin tóm tắt; thêm `--verbose` nếu cần in cả nội dung. Có thể truyền một hoặc nhiều `--url` để kiểm tra bài cụ thể. Chỉ thêm `--save` sau khi đọc tệp xuất và xác nhận chất lượng. Các bản ghi này vẫn là `SourceArticle` chờ duyệt, chưa phải `TrafficEvent` và chưa ảnh hưởng tới kết quả tìm đường.
+Thêm `--save` khi muốn upsert các bài phù hợp vào `sourceArticles`. URL là khóa chống nhập trùng; bài đã tồn tại không được tạo bản ghi thứ hai. Dù được lưu, bài vẫn phải được quản trị viên chấp nhận và dùng làm căn cứ tạo dữ liệu sự kiện chuẩn hóa.
+
+Scheduler backend mặc định chạy hai crawler mỗi 30 phút. Các biến cấu hình chính:
+
+- `CRAWLER_SCHEDULER_ENABLED`
+- `CRAWLER_INTERVAL_MINUTES`
+- `CRAWLER_RUN_ON_START`
+- `CRAWLER_DAYS`, `CRAWLER_LIMIT`, `CRAWLER_MAX_PAGES`
+- `CRAWLER_FLOOD_SOURCES`, `CRAWLER_TRAFFIC_SOURCE`
+
+Scheduler có khóa trong tiến trình: nếu lượt trước chưa xong thì lượt mới bị bỏ qua, tránh hai lượt crawler chồng lên nhau trong cùng backend.
 
 ## Kiểm tra
 
 ```powershell
 npm run lint
 npm run build
-npm test --prefix server -- --runInBand
+npm.cmd run test:crawler --prefix server
 py -3 -m unittest discover -s tools/routing-rules -p "test_*.py"
 ```
 
+### End-to-end một lệnh
+
+```powershell
+npm run test:e2e
+```
+
+Mặc định runner dùng tài khoản `ADMIN_EMAIL`/`ADMIN_PASSWORD` trong `server/.env`. Bộ E2E xuất JSON, HTML, ảnh desktop/mobile, trace/video lỗi và thời gian chạy. Xem yêu cầu database thử nghiệm và cách đọc bằng chứng tại [docs/E2E_TESTING.md](docs/E2E_TESTING.md).
+
+## Trạng thái graph toàn Hà Nội
+
+Runtime dùng compact graph tạo từ snapshot theo địa giới hành chính Hà Nội, OSM relation `1903516`:
+
+- Dataset: `osm-94f40b3ca5e7da36`.
+- Graph: `graph-ef713407364bb835`.
+- Compact schema: `hanoi-compact-multimodal-0.1.0`.
+- 1.046.120 node dùng chung và 2.255.937 cạnh duy nhất trong compact graph.
+- Ba profile: `car`, `motorcycle`, `walking`.
+- `strict_coverage_complete=true` cho cả ba profile trong metadata hiện tại.
+
+`strict_coverage_complete=true` chỉ có nghĩa các trường hợp restriction/barrier chưa giải quyết đã được định vị hoặc xử lý theo chính sách thận trọng của mô hình. Nó không chứng minh dữ liệu OSM, biển báo hoặc điều kiện hiện trường hoàn toàn chính xác.
+
 ## Giới hạn hiện tại
 
-- Phạm vi demo phụ thuộc snapshot OSM và graph đang cấu hình, chưa phải toàn bộ Hà Nội.
-- Dữ liệu crawler phụ thuộc cấu trúc và khả năng truy cập của từng trang nguồn.
-- Bài viết cần được kiểm duyệt, xác định vị trí và tạo vùng tránh trước khi ảnh hưởng đến kết quả tìm đường.
-- Chưa có lớp dữ liệu ùn tắc, tốc độ quan sát hay camera giao thông tự động.
+- Phạm vi graph là địa giới Hà Nội theo snapshot OSM hiện hành; chất lượng tuyến vẫn phụ thuộc độ đầy đủ và độ mới của OSM.
+- Tốc độ cơ sở là tham số nghiên cứu theo loại đường, không phải tốc độ đo trực tiếp.
+- Traffic overlay dùng sự kiện do admin xác minh, chưa có dữ liệu GPS/cảm biến/camera thời gian thực.
+- Crawler phụ thuộc cấu trúc và khả năng truy cập từng trang nguồn; kết quả trích xuất có thể thiếu hoặc sai vị trí và luôn cần duyệt.
+- Polygon ngập, hành lang tắc nghẽn và thời hạn hiệu lực phụ thuộc thao tác xác minh của quản trị viên.

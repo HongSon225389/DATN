@@ -14,14 +14,14 @@ import via_way_rules as vw
 
 VERSION='hanoi-dijkstra-experiment-0.2.0'
 
-
+# Tính khoảng cách địa lý giữa hai điểm (lon,lat) theo công thức Haversine. Đơn vị: mét.
 def distance(a,b):
     lon1,lat1=a;lon2,lat2=b
     x1,x2=math.radians(lat1),math.radians(lat2)
     h=math.sin((x2-x1)/2)**2+math.cos(x1)*math.cos(x2)*math.sin(math.radians(lon2-lon1)/2)**2
     return 2*6371008.8*math.asin(math.sqrt(min(1,max(0,h))))
 
-
+# Xác thực tọa độ đầu vào, đảm bảo là một danh sách hoặc tuple gồm hai số thực hữu hạn trong phạm vi hợp lệ. Trả về danh sách [longitude, latitude] nếu hợp lệ, ngược lại ném ValueError.
 def coordinate(value):
     if not isinstance(value,(list,tuple)) or len(value)!=2 or not all(isinstance(n,(float,int)) and not isinstance(n,bool) and math.isfinite(n) for n in value):raise ValueError('Tọa độ cần [longitude, latitude] hữu hạn')
     if not (-180<=value[0]<=180 and -90<=value[1]<=90):raise ValueError('Tọa độ ngoài phạm vi')
@@ -85,6 +85,7 @@ class Router:
                     self.prefixes.update(keys[:n] for n in range(1,len(keys)))
             elif r['status'] in {'unresolved','invalid'}:
                 for s in r.get('incoming_guards',[]):self.last[tr.seg_key(s)].add(index)
+                
     # Giữ lịch sử via-way để giảm bớt các trạng thái Dijkstra. Lịch sử được rút gọn thành các tiền tố đã biết của các mẫu đã đánh giá. Nếu không có tiền tố nào khớp, chỉ giữ lại cạnh cuối cùng để kiểm tra các điều kiện chặn cục bộ.
     def compact_history(self,history):
         keys=tuple(self.edge_keys.get(eid) or tr.seg_key(self.edges[eid]) for eid in history)

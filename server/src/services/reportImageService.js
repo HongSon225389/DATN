@@ -71,6 +71,17 @@ const prepareImage = async (file) => {
 };
 
 const uploadImage = async ({ prepared, storageKey }) => {
+  if (process.env.E2E_TEST_MODE === "true" && process.env.NODE_ENV !== "production") {
+    return {
+      url: `e2e://report-image/${encodeURIComponent(storageKey)}`,
+      storageKey,
+      sizeBytes: prepared.sizeBytes,
+      mimeType: prepared.mimeType,
+      width: prepared.width,
+      height: prepared.height,
+    };
+  }
+
   const cloudinary = getCloudinary();
 
   const result = await new Promise((resolve, reject) => {
@@ -113,6 +124,10 @@ const createStorageKey = (userId) => {
 
 const removeImages = async (storageKeys) => {
   if (storageKeys.length === 0) return;
+
+  if (process.env.E2E_TEST_MODE === "true" && process.env.NODE_ENV !== "production") {
+    return;
+  }
 
   const cloudinary = getCloudinary();
 

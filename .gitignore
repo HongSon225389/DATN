@@ -10,6 +10,7 @@ node_modules/
 dist/
 build/
 coverage/
+/data/e2e-artifacts/
 
 # Logs
 *.log

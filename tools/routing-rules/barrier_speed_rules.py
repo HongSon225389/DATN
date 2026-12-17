@@ -16,7 +16,7 @@ CONFIG=Path(__file__).with_name('barrier-speed-rules.v1.json')
 PROFILES=['car','motorcycle','walking']
 ACCESS={'car':['motorcar','motor_vehicle','vehicle','access'],'motorcycle':['motorcycle','motor_vehicle','vehicle','access'],'walking':['foot','access']}
 
-
+# Đọc file JSON, kiểm tra tính hợp lệ và tính hash
 def load_config(path=CONFIG):
     raw=Path(path).read_bytes();c=json.loads(raw)
     if set(c['vehicles'])!=set(PROFILES):raise ValueError('Thiếu ba phương tiện')
@@ -27,7 +27,7 @@ def load_config(path=CONFIG):
         if len(values)!=3 or any(v is not None and (isinstance(v,bool) or not isinstance(v,(float,int)) or not math.isfinite(v) or v<=0) for v in values):raise ValueError('Bảng tốc độ không hợp lệ')
     return c,hashlib.sha256(raw).hexdigest()
 
-
+# Chuyển đổi giá trị số với đơn vị; trả về (số,đơn vị) hoặc ValueError nếu không hợp lệ
 def number(value,unit):
     match=re.fullmatch(r'\s*(\d+(?:\.\d+)?)\s*('+unit+r')?\s*',value)
     if not match:raise ValueError('Đơn vị/giá trị chưa hỗ trợ')
@@ -35,13 +35,13 @@ def number(value,unit):
     if not math.isfinite(n) or n<=0:raise ValueError('Giá trị phải hữu hạn và dương')
     return n,match[2]
 
-
+# Chuyển đổi khối lượng sang tấn (tonnes) theo OSM; các đơn vị rõ ràng được chuẩn hóa sang tấn.
 def mass_tonnes(value):
     """OSM default metric tonnes; explicit units normalized to tonnes."""
     n,unit=number(value,r't|kg|lbs|lb|st')
     return n*{'kg':0.001,'lbs':0.00045359237,'lb':0.00045359237,'st':0.90718474}.get(unit,1)
 
-
+# Kiểm tra giới hạn kích thước và tải trọng của phương tiện so với các tag trên way; trả về trạng thái, danh sách các tag bị chặn, danh sách các tag chưa rõ, danh sách kiểm tra chi tiết và cấu hình phương tiện.
 def dimensions(tags,profile,config):
     vehicle=config['vehicles'][profile];checks=[];unknown=[];blocked=[]
     for key,dim in [('maxwidth','width_m'),('maxwidth:physical','width_m'),('maxheight','height_m'),('maxheight:physical','height_m')]:
@@ -75,7 +75,7 @@ def dimensions(tags,profile,config):
         if profile!='walking' and (key.startswith('maxweight') or key.startswith('maxaxleload') or key.startswith('maxlength')) and key not in {'maxweight','maxaxleload','maxweightrating'}:unknown.append(key)
     return {'state':'forbidden' if blocked else 'unresolved' if unknown else 'not_blocked_by_known_dimensions', 'blocked_by':blocked,'pending':unknown,'checks':checks,'vehicle_assumed':vehicle}
 
-
+# Kiểm tra rào chắn theo tag, giả định quyền đi qua theo access=*, chưa xét điều kiện mở/khóa
 def barrier(tags,profile,config):
     if profile not in PROFILES:raise ValueError('Phương tiện không hợp lệ')
     kind=tags.get('barrier','');keys=ACCESS[profile];dim=dimensions(tags,profile,config)
@@ -107,7 +107,7 @@ def barrier(tags,profile,config):
         else:reason='Chưa có quyền qua rõ ràng'
     return {'profile':profile,'barrier':kind,'state':state,'reason':reason,'access_key':key or '', 'access_value':value,'dimensions':dim,'tags':tags,'warning':'Chỉ quy tắc mô hình; không xác minh hiện trường, không mở quyền way; thiếu giới hạn không chứng minh đủ khoảng hở'}
 
-
+# Kiểm tra tốc độ theo tag, giả định tốc độ cơ sở theo loại đường, giới hạn bởi tag đọc được; chưa xét ngập/ùn tắc
 def speed(tags,profile,direction,config,at=None):
     if profile not in PROFILES or direction not in {'forward','backward'}:raise ValueError('Phương tiện/chiều không hợp lệ')
     stems={'car':['maxspeed:motorcar','maxspeed:motor_vehicle','maxspeed:vehicle','maxspeed'],'motorcycle':['maxspeed:motorcycle','maxspeed:motor_vehicle','maxspeed:vehicle','maxspeed'],'walking':['maxspeed:foot']}[profile]

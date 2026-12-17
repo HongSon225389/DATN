@@ -14,12 +14,15 @@
     "dev:client": "npm run dev --prefix client -- --port 5173 --strictPort",
     "build": "npm run build --prefix client",
     "lint": "npm run lint --prefix client",
+    "test:e2e": "node scripts/run-e2e.js",
+    "test:e2e:install": "playwright install chromium",
     "start": "npm start --prefix server"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "concurrently": "^10.0.6"
   }
 }

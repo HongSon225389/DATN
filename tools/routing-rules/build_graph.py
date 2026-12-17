@@ -41,7 +41,7 @@ def read_json(path):
         with gzip.open(path,'rt',encoding='utf-8') as f:return json.load(f)
     return json.loads(Path(path).read_bytes())
 
-
+# Thống kê tính liên thông của graph: số lượng thành phần liên thông yếu và mạnh, kích thước lớn nhất, số nút và cạnh. Tính toán dựa trên topology của các đoạn đường (không xét trạng thái lịch sử rẽ).
 def components(nodes,edges,time_only=False):
     """Topology ONLY: no turn-state restrictions. Iterative, no recursion depth limit."""
     adj=defaultdict(set);rev=defaultdict(set);weak=defaultdict(set);active=set()
@@ -82,7 +82,7 @@ def components(nodes,edges,time_only=False):
                 weak_components=len(wcc),largest_weak_nodes=max(wcc,default=0),strong_components=len(scc),largest_strong_nodes=max(scc,default=0),
                 component_scope='segment topology after access/direction/dimensions/node barriers, BEFORE turn/via-way history constraints')
 
-
+# Chọn các đường OSM được đưa vào graph
 def select_ways(features,elements,scope):
     selected={}
     for feature in features:
@@ -108,7 +108,7 @@ B1_GATE_NODE = 6657842569
 B1_GATE_WAY = 37731470
 B1_GATE_TAGS = {'barrier': 'lift_gate', 'lift_gate:type': 'single'}
 
-
+# Xử lý giới hạn nằm trên node
 def node_decisions(ways,elements,profile,config,*,assume_b1_car_access=False):
     ids={n for w in ways.values() for n in w['nodes']};decisions={};shape_issues=[]
     for n in sorted(ids):
@@ -149,7 +149,7 @@ def node_decisions(ways,elements,profile,config,*,assume_b1_car_access=False):
             decisions[n]={'blocked':True,'state':'unresolved','reason':'Node chung với barrier dạng way/relation chưa diễn giải','shape_barrier_id':e['id']}
     return decisions,shape_issues
 
-
+# Xây graph cho một phương tiện 
 def build_profile(ways,elements,profile,config,access_rules,direction_rules,turn_records,at,*,assume_b1_car_access=False):
     controls,shape_issues=node_decisions(ways,elements,profile,config,assume_b1_car_access=assume_b1_car_access)
     nodes={};edges={};decisions=[];counts=Counter();assumptions=Counter()

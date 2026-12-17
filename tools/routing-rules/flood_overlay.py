@@ -92,6 +92,7 @@ class Overlay:
             decisions.append({'event_id':p['event_id'],'decision':reason,'matched_directed_edges':len(matched)})
         result={'overlay_version':VERSION,'overlay_hash':self.digest,'data_mode':self.document['data_mode'],'evaluated_at':at.isoformat(),'profile':graph['profile'],'graph_version':graph.get('graph_version'),'blocked_edges':blocked,'decisions':decisions,'active_regions':{'type':'FeatureCollection','features':active},'warnings':['2D polygon intersection blocks every intersecting directed edge including elevated roads; review footprint and levels','Unobserved/expired/receded areas are not certified dry or passable','No flood depth threshold grants vehicle passage; active approved closures block specified profiles','Road rules remain frozen at graph build time; flood overlay is evaluated at the request time']}
         self.cache[key]=result;return result
+    # Tìm 2 tuyến baseline và avoided
     def compare(self,router,start,end,weight='distance',mode='strict',max_snap_m=100,**kwargs):
         overlay=self.for_graph(router.g)
         baseline=router.route_edges(start,end,weight,mode,max_snap_m,**kwargs)

@@ -60,7 +60,7 @@ def _edge_direction(value):
         return -1
     raise ValueError(f"Unknown edge direction: {value!r}")
 
-
+# Xây compact graph bằng SQLite tạm thời
 class CompactGraphBuilder:
     """Disk-backed union builder; only one expanded source graph is required."""
 

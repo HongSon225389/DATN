@@ -9,7 +9,9 @@
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "crawl:flood": "node scripts/crawl-flood-sources.js",
+    "crawl:tuoitre": "node scripts/crawl-tuoitre-article.js",
     "crawl:traffic": "node scripts/crawl-traffic-sources.js",
+    "monitor:ihanoi-flood": "node scripts/monitor-ihanoi-flood.js",
     "export:routing": "node scripts/export-routing-inputs.js",
     "extract:traffic": "node scripts/extract-traffic-candidates.js",
     "test:crawler": "node --test test/*.test.js"
