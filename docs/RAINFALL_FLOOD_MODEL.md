@@ -1,5 +1,7 @@
 # Mô hình dự đoán ngập từ 42 trạm mưa iHanoi
 
+> **Phạm vi kết luận:** đầu ra là vùng nguy cơ ngập dự đoán từ lượng mưa, không phải số đo độ sâu ngập trực tiếp. Tham số hiện tại phục vụ prototype và phải được hiệu chỉnh/đánh giá bằng dữ liệu ngập hiện trường trước khi dùng cho cảnh báo vận hành thực tế.
+
 ## Mục tiêu và phạm vi
 
 Mô hình `ihanoi-rainfall-water-balance-v1` đọc chuỗi snapshot do `monitor-ihanoi-flood.js` thu thập và tính lượng nước tồn đọng tại từng trạm. Khi độ sâu dự đoán tại trạm vượt ngưỡng, mô hình dùng tọa độ trạm làm tâm và tạo một polygon hình tròn bao quanh trạm.
@@ -158,3 +160,11 @@ Polygon luôn chứa `station_id`, tên trạm, tọa độ tâm, bán kính, l�
                ↓ có
      tự ghi trạng thái receded
 ```
+
+Trên API/giao diện, bản ghi tự động mang nguồn `rainfall_model` và cần hiển thị là “Mô hình mưa iHanoi (dự đoán tự động)” để không bị hiểu nhầm thành báo cáo người dùng hoặc dữ liệu đã được admin xác minh.
+
+Service đồng bộ hiện tự tạo/cập nhật `FloodEvent` và `FloodObservation`, nhưng không tự tạo `RoutingAvoidance`. Do đó vùng dự đoán được công bố trên bản đồ; nó chỉ chặn cạnh khi hệ thống có thêm một `RoutingAvoidance` hợp lệ liên kết với sự kiện đó.
+
+## Kiểm định cần bổ sung
+
+Để đánh giá độ chính xác khoa học, cần thu thập các cặp dữ liệu cùng thời điểm gồm lượng mưa tại trạm, vị trí ngập thực tế, độ sâu và thời gian nước rút. Từ đó tách tập hiệu chỉnh/tập kiểm định, đo tỷ lệ phát hiện đúng, cảnh báo sai, bỏ sót và sai số độ sâu; sau đó mới chốt `drainageRateMmH`, `pondingAreaRatio`, các ngưỡng và bán kính theo khu vực.

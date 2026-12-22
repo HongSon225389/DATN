@@ -128,8 +128,9 @@ Không cần dùng `npm run dev:car`, `dev:motorcycle` hoặc `dev:walking`. Cù
 ## 6. Luồng overlay ngập và tắc nghẽn
 
 ```text
-MongoDB admin-reviewed data
-    |-- RoutingAvoidance + FloodEvent + FloodObservation
+MongoDB runtime data
+    |-- admin tạo/duyệt: RoutingAvoidance + FloodEvent + FloodObservation
+    |-- rainfall_model: tự tạo FloodEvent + FloodObservation (không tự tạo RoutingAvoidance)
     |-- TrafficEvent
     v
 routingController
@@ -178,19 +179,25 @@ FloodEvent/FloodObservation/RoutingAvoidance hoặc TrafficEvent
 Overlay runtime
 ```
 
-Ba lớp cần phân biệt:
+Các lớp cần phân biệt:
 
 1. **Crawler chờ duyệt:** chỉ là bài và gợi ý địa điểm; không tác động định tuyến.
-2. **Dữ liệu quản trị viên xác minh:** sự kiện đã chuẩn hóa, công bố và còn hiệu lực; được dùng làm overlay.
-3. **Dữ liệu thời gian thực:** dữ liệu tự động liên tục từ cảm biến/GPS/camera; hiện chưa tích hợp. Việc scheduler crawler chạy 30 phút một lần không biến bài crawler thành dữ liệu thời gian thực.
+2. **Báo cáo người dùng:** chỉ trở thành sự kiện ngập sau khi admin duyệt.
+3. **Dữ liệu quản trị viên xác minh:** sự kiện đã chuẩn hóa, công bố và còn hiệu lực; được dùng làm overlay.
+4. **Dự đoán mưa iHanoi:** snapshot lượng mưa từng kỳ của 42 trạm được mô hình hóa thành vùng nguy cơ, tự tạo/cập nhật và tự chuyển nước đã rút. Đây không phải phép đo độ sâu ngập trực tiếp.
+5. **Dữ liệu thời gian thực trực tiếp:** cảm biến độ sâu, GPS hoặc camera; hiện chưa tích hợp. Scheduler crawler bài báo và snapshot mưa gần thời gian thực không đồng nghĩa với quan trắc ngập trực tiếp.
+
+Điểm `rainfall_model` tự xuất hiện trên API/bản đồ nhưng chỉ tác động đến tìm đường khi có `RoutingAvoidance` đang hoạt động liên kết với `FloodEvent`; service mô hình mưa hiện không tự tạo bản ghi vùng tránh này.
 
 ## 8. Kiểm thử
 
 ```powershell
 npm run lint
 npm run build
-npm.cmd run test:crawler --prefix server
+npm.cmd test --prefix client
+npm.cmd test --prefix server
 py -3 -m unittest discover -s tools/routing-rules -p "test_*.py"
+npm run test:e2e
 ```
 
 Khi thay snapshot, graph hoặc compact graph, cần chạy lại kiểm thử, kiểm tra hash/metadata và cập nhật đường dẫn trong `package.json` trước khi demo.
@@ -202,3 +209,4 @@ Khi thay snapshot, graph hoặc compact graph, cần chạy lại kiểm thử, 
 - Tốc độ graph là tốc độ cơ sở ước tính và giới hạn đọc được từ OSM; chưa phải tốc độ quan sát trực tiếp.
 - Traffic overlay là sự kiện đã được admin xác minh, chưa phải luồng giao thông thời gian thực tự động.
 - Chất lượng overlay phụ thuộc polygon ngập, đoạn tắc nghẽn, hướng, phương tiện, hệ số và khoảng hiệu lực do admin xác lập.
+- Vùng `rainfall_model` là dự đoán thực nghiệm quanh trạm; chưa dùng DEM, lưu vực và công suất thoát nước thực địa nên phải trình bày là vùng nguy cơ, không phải kết luận chắc chắn đang ngập.

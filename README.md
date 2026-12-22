@@ -1,6 +1,6 @@
 # Hanoi Flood Routing
 
-Hệ thống bản đồ và tìm đường đa phương tiện trên phạm vi Hà Nội. Runtime hiện hỗ trợ ô tô, xe máy và đi bộ; so sánh tuyến cơ sở với tuyến tránh vùng ngập đã được quản trị viên xác minh; đồng thời tăng chi phí thời gian trên các đoạn tắc nghẽn đang có hiệu lực.
+Hệ thống bản đồ và tìm đường đa phương tiện trên phạm vi Hà Nội. Runtime hiện hỗ trợ ô tô, xe máy và đi bộ; hiển thị điểm ngập do quản trị viên xác minh và vùng nguy cơ do mô hình mưa iHanoi dự đoán; so sánh tuyến cơ sở với tuyến tránh các `RoutingAvoidance` đang hoạt động; đồng thời tăng chi phí thời gian trên các đoạn tắc nghẽn đang có hiệu lực.
 
 ## Thành phần
 
@@ -31,6 +31,18 @@ graph_viewer.py
 Router.route_edges -> GeoJSON tuyến và thông tin so sánh
 ```
 
+Luồng dữ liệu ngập tự động chạy độc lập với crawler bài báo:
+
+```text
+iHanoi (42 trạm, lượng mưa từng kỳ)
+    -> monitor-ihanoi-flood.js ghi snapshot NDJSON
+    -> rainfallFloodModel tính nước tồn, độ sâu dự đoán và bán kính
+    -> rainfallFloodEventService tự tạo/cập nhật FloodEvent + FloodObservation
+    -> tự công bố lên API; tự chuyển receded khi xuống ngưỡng
+```
+
+Vùng do luồng này tạo là **vùng nguy cơ ngập dự đoán**, không phải quan trắc độ sâu ngập trực tiếp và không thay thế xác minh hiện trường.
+
 `npm run dev` khởi động router bằng compact graph tại:
 
 ```text
@@ -54,13 +66,16 @@ Traffic overlay đã được tích hợp, nhưng đây **không phải luồng 
 
 | Lớp dữ liệu | Nơi lưu | Có tác động ngay đến tìm đường? | Ý nghĩa |
 |---|---|---:|---|
-| Dữ liệu crawler | `sourceArticles` | Không | Bài nguồn ngập/tắc nghẽn được thu thập tự động, trích xuất sơ bộ và để `reviewStatus=pending` cho đến khi admin duyệt. |
+| Crawler bài báo | `sourceArticles` | Không | Bài báo ngập được thu thập tự động, trích xuất sơ bộ và để `reviewStatus=pending` cho đến khi admin duyệt. |
 | Báo cáo người dùng | `floodReports` | Không | Thông tin cộng đồng gửi lên, phải qua quy trình duyệt và chuyển thành sự kiện/quan sát phù hợp. |
-| Ngập đã xác minh | `floodEvents`, `floodObservations`, `routingAvoidances` | Có, khi bật tránh ngập | Sự kiện đã công bố, quan sát mới nhất còn `flooded`, polygon tránh đang hoạt động và còn hạn rà soát. |
+| Điểm ngập do admin quản lý | `floodEvents`, `floodObservations`, `routingAvoidances` | Có, khi bật tránh ngập | Admin tạo trực tiếp hoặc duyệt báo cáo người dùng; sự kiện phải được công bố, quan sát mới nhất còn `flooded`, polygon tránh đang hoạt động và còn hạn rà soát. |
+| Dự đoán mưa iHanoi | `floodEvents`, `floodObservations` với nguồn `rainfall_model` | Không trực tiếp; chỉ tác động khi có `RoutingAvoidance` hợp lệ liên kết sự kiện | Mô hình dùng lượng mưa từng kỳ của 42 trạm để ước tính nước tồn, độ sâu và vùng tròn quanh trạm; tự tạo/cập nhật và tự chuyển `receded`, không chờ admin duyệt. Đây là dự đoán, chưa phải đo ngập trực tiếp. |
 | Tắc nghẽn đã xác minh | `trafficEvents` | Có, khi bật tính tắc nghẽn | Đoạn LineString do admin tạo/duyệt, đã công bố, chưa kết thúc/xóa và đang trong khoảng hiệu lực. |
-| Dữ liệu thời gian thực đúng nghĩa | Chưa tích hợp | Không | Chưa có luồng tự động từ GPS, cảm biến, camera hoặc nhà cung cấp tốc độ trực tiếp. |
+| Dữ liệu thời gian thực trực tiếp | Chưa tích hợp | Không | Chưa có cảm biến độ sâu ngập, GPS, camera hoặc nhà cung cấp tốc độ trực tiếp. Snapshot mưa iHanoi là dữ liệu gần thời gian thực dùng làm đầu vào dự đoán, không phải phép đo ngập trực tiếp. |
 
-Crawler chạy định kỳ mặc định mỗi 30 phút khi backend hoạt động, nhưng kết quả vẫn chỉ là `SourceArticle` chờ duyệt. Việc crawler tìm thấy một bài không tự tạo vùng ngập, không tự chặn đường và không tự tạo hệ số tắc nghẽn.
+Crawler bài báo chạy định kỳ mặc định mỗi 30 phút khi backend hoạt động, nhưng kết quả vẫn chỉ là `SourceArticle` chờ duyệt. Việc crawler tìm thấy một bài không tự tạo vùng ngập hoặc tự chặn đường. Luồng mưa iHanoi là luồng riêng và có thể tự tạo/cập nhật điểm dự đoán khi chạy monitor với `--auto-sync`.
+
+Đồng bộ mô hình mưa hiện tự công bố điểm/vùng dự đoán trên API bản đồ nhưng không tự tạo `RoutingAvoidance`. Vì vậy dữ liệu này chưa chặn cạnh định tuyến cho đến khi có vùng tránh đang hoạt động liên kết với sự kiện.
 
 ## Các collection MongoDB chính
 
@@ -71,6 +86,7 @@ Crawler chạy định kỳ mặc định mỗi 30 phút khi backend hoạt đ�
 - `trafficEvents`: đoạn tắc nghẽn, hướng ảnh hưởng, hệ số thời gian, phương tiện và khoảng hiệu lực.
 - `floodReports`: báo cáo ngập do người dùng gửi.
 - `users`: tài khoản và vai trò.
+- `adminauditlogs`: nhật ký các request ghi dưới `/api/admin`, không lưu request body, JWT hay mật khẩu.
 
 ## Cài đặt
 
@@ -123,6 +139,7 @@ Scheduler có khóa trong tiến trình: nếu lượt trước chưa xong thì 
 ```powershell
 npm run lint
 npm run build
+npm.cmd test --prefix client
 npm.cmd test --prefix server
 py -3 -m unittest discover -s tools/routing-rules -p "test_*.py"
 ```
@@ -136,6 +153,8 @@ npm run test:e2e
 ```
 
 Mặc định runner dùng tài khoản `ADMIN_EMAIL`/`ADMIN_PASSWORD` trong `server/.env`. Bộ E2E xuất JSON, HTML, ảnh desktop/mobile, trace/video lỗi và thời gian chạy. Xem yêu cầu database thử nghiệm và cách đọc bằng chứng tại [docs/E2E_TESTING.md](docs/E2E_TESTING.md).
+
+Lần xác minh gần nhất ngày **22/12/2026** đạt **8/8 ca**, không có ca lỗi, bỏ qua hoặc flaky; thời gian chạy khoảng 122 giây. Bằng chứng cục bộ nằm trong `data/e2e-artifacts/2026-12-22T16-53-01-989Z/` (thư mục này không commit Git vì có dữ liệu sinh theo từng lần chạy).
 
 ## Trạng thái graph toàn Hà Nội
 
@@ -156,4 +175,4 @@ Runtime dùng compact graph tạo từ snapshot theo địa giới hành chính 
 - Tốc độ cơ sở là tham số nghiên cứu theo loại đường, không phải tốc độ đo trực tiếp.
 - Traffic overlay dùng sự kiện do admin xác minh, chưa có dữ liệu GPS/cảm biến/camera thời gian thực.
 - Crawler phụ thuộc cấu trúc và khả năng truy cập từng trang nguồn; kết quả trích xuất có thể thiếu hoặc sai vị trí và luôn cần duyệt.
-- Polygon ngập, hành lang tắc nghẽn và thời hạn hiệu lực phụ thuộc thao tác xác minh của quản trị viên.
+- Polygon do admin tạo và hành lang tắc nghẽn phụ thuộc thao tác xác minh của quản trị viên. Polygon từ `rainfall_model` là hình tròn thực nghiệm quanh trạm, chưa xét DEM, lưu vực thoát nước hoặc công suất cống thực tế và cần được hiệu chỉnh bằng dữ liệu ngập quan sát.

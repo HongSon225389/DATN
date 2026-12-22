@@ -47,6 +47,16 @@ Mỗi lần chạy sinh `data/e2e-artifacts/<thời-gian>/` gồm:
 
 Đặt `E2E_KEEP_DATA=true` nếu cần giữ dữ liệu MongoDB để trình diễn. Mặc định dữ liệu được dọn sau khi chạy.
 
+### Lần xác minh gần nhất
+
+Ngày 22/12/2026, bộ E2E chạy trên compact graph thật và đạt 8/8 ca, không có ca lỗi, bỏ qua hoặc flaky (`exitCode=0`, khoảng 122 giây). Bằng chứng cục bộ:
+
+```text
+data/e2e-artifacts/2026-12-22T16-53-01-989Z/
+```
+
+Thư mục `data/e2e-artifacts/` được Git bỏ qua vì chứa dữ liệu sinh theo từng lần chạy. Khi chuẩn bị bảo vệ, cần sao chép riêng `run-summary.json`, `results.json`, báo cáo HTML và thư mục `evidence/` sang nơi lưu minh chứng được quản lý.
+
 ## `snap_not_found`
 
 Ca cũ tại `data/e2e-allhanoi/20261210T152908114833Z/result.json` có ứng viên điểm đi nhưng `end_candidates` rỗng. Điểm đến không gắn được vào cạnh hợp lệ trong bán kính `max_snap`; thuật toán chưa bước vào tìm đường. Đây là lỗi bám graph của đầu vào, không phải kết luận “không tồn tại tuyến”. Bộ E2E lưu bằng chứng phân loại này và dùng tọa độ đã bám graph cho ma trận tuyến.
