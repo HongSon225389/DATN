@@ -1,0 +1,20 @@
+{
+  "runoffCoefficient": 0.85,
+  "drainageRateMmH": 35,
+  "infiltrationRateMmH": 3,
+  "pondingAreaRatio": 0.1,
+  "minimumFloodDepthCm": 30,
+  "recededFloodDepthCm": 10,
+  "minimumObservationDepthChangeCm": 2,
+  "minimumRadiusMeters": 150,
+  "radiusMetersPerDepthCm": 20,
+  "maximumRadiusMeters": 1500,
+  "circleSteps": 32,
+  "maximumIntervalHours": 6,
+  "stationOverrides": {
+    "43": {
+      "drainageRateMmH": 30,
+      "pondingAreaRatio": 0.08
+    }
+  }
+}

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CircleMarker, MapContainer, Polygon, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import { CircleMarker, MapContainer, Polygon, Polyline, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import { useNavigate } from "react-router";
 
 import { useAuth } from "../contexts/authContextValue";
 import adminAvoidanceService from "../services/adminAvoidanceService";
 import adminFloodService from "../services/adminFloodService";
+import { MapLifecycleController, ResilientTileLayer } from "../components/MapResilience";
 
 function DrawingController({ coordinates, drawing, onAdd }) {
   const map = useMap();
@@ -107,7 +108,8 @@ export default function AdminAvoidancePage({ initialEvent = null, embedded = fal
       </div>
       <p>{vertices.length} đỉnh · {drawing ? "Đang vẽ" : "Đã dừng vẽ"}</p>
       <div className="avoidance-editor-map"><MapContainer center={[21.0285, 105.835]} zoom={16} className="hanoi-map" doubleClickZoom={false}>
-        <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' />
+        <ResilientTileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' />
+        <MapLifecycleController />
         <DrawingController coordinates={selected.location.coordinates} drawing={drawing && !busy} onAdd={(position) => { setVertices((current) => current.length < 100 ? [...current, position] : current); setConfirmed(false); }} />
         <CircleMarker center={[selected.location.coordinates[1], selected.location.coordinates[0]]} radius={8} interactive={false} pathOptions={{ color: "#dc3545" }} />
         {areas.map((area) => <Polygon key={area.id} positions={area.geometry.coordinates[0].map(([lng, lat]) => [lat, lng])} interactive={false} pathOptions={{ color: "#dc3545", fillOpacity: .18 }} />)}

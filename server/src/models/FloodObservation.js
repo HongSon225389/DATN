@@ -69,7 +69,7 @@ const floodObservationSchema = new mongoose.Schema(
 
     sourceType: {
       type: String,
-      enum: ["admin", "user_report", "web_article"],
+      enum: ["admin", "user_report", "web_article", "rainfall_model"],
       required: true,
     },
 
@@ -96,7 +96,9 @@ const floodObservationSchema = new mongoose.Schema(
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      required: true,
+      required: function () {
+        return this.sourceType !== "rainfall_model";
+      },
     },
 
     // Giờ Admin công bố quan sát, khác giờ quan sát thực tế.
@@ -219,6 +221,15 @@ floodObservationSchema.pre("validate", function () {
       this.invalidate(
         "sourceArticleId",
         "Nguồn web cần sourceArticleId và không có reportId",
+      );
+    }
+  }
+
+  if (this.sourceType === "rainfall_model") {
+    if (this.reportId || this.sourceArticleId || this.createdBy) {
+      this.invalidate(
+        "sourceType",
+        "Nguồn mô hình mưa không gắn admin, reportId hoặc sourceArticleId",
       );
     }
   }

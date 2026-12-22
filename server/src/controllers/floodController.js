@@ -60,6 +60,7 @@ const buildPublicPipeline = ({ mode, id, now }) => {
               trend: 1,
               depthMinCm: 1,
               depthMaxCm: 1,
+              sourceType: 1,
               publishedAt: 1,
             },
           },
@@ -157,6 +158,7 @@ const formatFloodEvent = (event) => {
       trend: observation.trend ?? "unknown",
       depthMinCm: observation.depthMinCm ?? null,
       depthMaxCm: observation.depthMaxCm ?? null,
+      sourceType: observation.sourceType,
       publishedAt: observation.publishedAt,
     },
   };

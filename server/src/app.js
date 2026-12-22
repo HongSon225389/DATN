@@ -16,6 +16,10 @@ import routingRoutes from "./routes/routingRoutes.js";
 import adminAvoidanceRoutes from "./routes/adminAvoidanceRoutes.js";
 import adminSourceArticleRoutes from "./routes/adminSourceArticleRoutes.js";
 import adminTrafficRoutes from "./routes/adminTrafficRoutes.js";
+import {
+  adminMutationLimiter,
+  auditAdminMutation,
+} from "./middlewares/adminSecurityMiddleware.js";
 
 const app = express();
 
@@ -39,6 +43,8 @@ app.use(morgan("dev"));
 app.use("/api/health", healthRoutes);
 app.use("/api/flood-events", floodRoutes);
 app.use("/api/auth", authRoutes);
+// Giới hạn và ghi nhật ký mọi thao tác thay đổi dữ liệu dưới /api/admin.
+app.use("/api/admin", adminMutationLimiter, auditAdminMutation);
 app.use("/api/admin/flood-events", adminFloodRoutes);
 
 app.use("/api/places", placeRoutes);

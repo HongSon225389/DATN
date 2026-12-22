@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import {
   MapContainer,
-  TileLayer,
   CircleMarker,
   ScaleControl,
   Tooltip,
@@ -9,6 +8,7 @@ import {
   useMapEvents,
 } from "react-leaflet";
 import PlaceSearch from "./PlaceSearch";
+import { MapLifecycleController, ResilientTileLayer } from "./MapResilience";
 
 function PickerController({ value, onChange, disabled }) {
   const map = useMap();
@@ -31,16 +31,6 @@ function PickerController({ value, onChange, disabled }) {
     },
   });
 
-  useEffect(() => {
-    const observer = new ResizeObserver(() => {
-      map.invalidateSize({ pan: false });
-    });
-
-    observer.observe(map.getContainer());
-
-    return () => observer.disconnect();
-  }, [map]);
-
   return null;
 }
 
@@ -61,11 +51,12 @@ export default function LocationPicker({ value, onChange, disabled = false }) {
           zoom={value ? 16 : 13}
           className="hanoi-map"
         >
-          <TileLayer
+          <ResilientTileLayer
             url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
             referrerPolicy="strict-origin-when-cross-origin"
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           />
+          <MapLifecycleController />
           <ScaleControl position="bottomleft" metric imperial={false} />
 
           <PickerController

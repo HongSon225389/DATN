@@ -1,50 +1,19 @@
 import { useEffect } from "react";
-import { CircleMarker, MapContainer, Polygon, Polyline, Rectangle, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import { CircleMarker, MapContainer, Polygon, Polyline, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import LocateControl from "./LocateControl";
+import { MapLifecycleController, ResilientTileLayer } from "./MapResilience";
 import { ROUTING_AREA_BOUNDS } from "../routingArea";
+
+const HANOI_CENTER = [21.0285, 105.835];
+const ROUTING_CENTER_ZOOM = 12;
 
 function MapController({ focus }) {
   const map = useMap();
   const lat = focus?.[0];
   const lng = focus?.[1];
   useEffect(() => { if (Number.isFinite(lat) && Number.isFinite(lng)) map.flyTo([lat, lng], 16, { duration: 0.7 }); }, [lat, lng, map]);
-  useEffect(() => {
-    let frame;
-    const refresh = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => map.invalidateSize({ pan: false, debounceMoveend: true }));
-    };
-    const observer = new ResizeObserver(refresh);
-    observer.observe(map.getContainer());
-    const onVisibility = () => { if (!document.hidden) refresh(); };
-    window.addEventListener("resize", refresh);
-    window.addEventListener("load", refresh);
-    document.addEventListener("visibilitychange", onVisibility);
-    const delayedRefresh = window.setTimeout(refresh, 250);
-    refresh();
-    return () => {
-      observer.disconnect();
-      cancelAnimationFrame(frame);
-      clearTimeout(delayedRefresh);
-      window.removeEventListener("resize", refresh);
-      window.removeEventListener("load", refresh);
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
-  }, [map]);
   return null;
 }
-
-const retryMissingTile = ({ tile }) => {
-  if (!tile || tile.dataset.retryAttempted === "true") return;
-  tile.dataset.retryAttempted = "true";
-  window.setTimeout(() => {
-    if (tile?.isConnected) {
-      const source = tile.src;
-      tile.removeAttribute("src");
-      tile.src = source;
-    }
-  }, 800);
-};
 
 function MapClickController({ enabled, onClick }) {
   useMapEvents({ click(event) { if (enabled) onClick([event.latlng.lat, event.latlng.lng]); } });
@@ -55,8 +24,8 @@ function RoutingAreaController({ enabled }) {
   const map = useMap();
   useEffect(() => {
     if (enabled) {
-      map.fitBounds(ROUTING_AREA_BOUNDS, { padding: [24, 24] });
       map.setMaxBounds(ROUTING_AREA_BOUNDS);
+      map.flyTo(HANOI_CENTER, ROUTING_CENTER_ZOOM, { duration: 0.7 });
     } else {
       map.setMaxBounds(null);
     }
@@ -77,17 +46,13 @@ export default function HanoiMap({ floodEvents = [], floodRegions = [], selected
   const snappedEnd = route?.properties?.snappedEnd;
   const displayedStart = snappedStart || routeStart;
   const displayedEnd = snappedEnd || routeEnd;
-  return <MapContainer center={[21.0285, 105.835]} zoom={13} className="hanoi-map">
-    <TileLayer
+  return <MapContainer center={HANOI_CENTER} zoom={13} className="hanoi-map">
+    <ResilientTileLayer
       url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
       referrerPolicy="strict-origin-when-cross-origin"
       attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-      keepBuffer={5}
-      updateWhenIdle={false}
-      eventHandlers={{ tileerror: retryMissingTile }}
     />
-    <MapController focus={focus} /><RoutingAreaController enabled={routingAreaActive} /><MapClickController enabled={pickingRoutePoint} onClick={onMapClick} /><LocateControl />
-    {routingAreaActive && <Rectangle bounds={ROUTING_AREA_BOUNDS} pathOptions={{ color: "#1769d2", weight: 3, fillColor: "#1769d2", fillOpacity: 0.06, dashArray: "8 7" }}><Tooltip sticky>Phạm vi hỗ trợ tại Hà Nội</Tooltip></Rectangle>}
+    <MapLifecycleController /><MapController focus={focus} /><RoutingAreaController enabled={routingAreaActive} /><MapClickController enabled={pickingRoutePoint} onClick={onMapClick} /><LocateControl />
     {baselineLine.length > 1 && <Polyline positions={baselineLine} pathOptions={{ color: "#64748b", weight: 5, opacity: 0.7, dashArray: "8 10" }} />}
     {routeLine.length > 1 && <Polyline positions={routeLine} pathOptions={{ color: "#1769d2", weight: 6, opacity: 0.9 }} />}
     {snappedStart && routeStart && <Polyline positions={[[routeStart[1], routeStart[0]],[snappedStart[1], snappedStart[0]]]} pathOptions={{ color: "#16856b", weight: 3, opacity: 0.8, dashArray: "5 7" }}><Tooltip>Đoạn nối từ địa điểm tới đường</Tooltip></Polyline>}

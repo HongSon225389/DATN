@@ -29,6 +29,13 @@ const trendLabels = {
   stable: "Mực nước ổn định",
 };
 
+const sourceLabels = {
+  rainfall_model: "Mô hình mưa iHanoi (dự đoán tự động)",
+  admin: "Admin tạo và xác minh",
+  user_report: "Người dùng báo cáo – Admin đã duyệt",
+  web_article: "Bài báo từ crawler – Admin đã duyệt",
+};
+
 export default function FloodDetails({ event, onClose }) {
   const observation = event.latestObservation;
   const receded = observation?.status === "receded";
@@ -64,6 +71,11 @@ export default function FloodDetails({ event, onClose }) {
         <div>
           <dt>Độ sâu</dt>
           <dd>{formatDepth(observation)}</dd>
+        </div>
+
+        <div>
+          <dt>Nguồn dữ liệu</dt>
+          <dd>{sourceLabels[observation?.sourceType] || "Chưa rõ nguồn"}</dd>
         </div>
 
         {!receded && trendText && (

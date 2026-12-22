@@ -10,6 +10,7 @@ import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 import { MongoMemoryReplSet } from "mongodb-memory-server";
 import supertest from "supertest";
+import { syncRainfallFloodEvents } from "../src/services/rainfallFloodEventService.js";
 
 const jwtSecret = "backend-business-test-secret-".repeat(4);
 const serverRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -25,6 +26,7 @@ let FloodObservation;
 let FloodReport;
 let RoutingAvoidance;
 let TrafficEvent;
+let AdminAuditLog;
 let adminToken;
 let userToken;
 let userId;
@@ -92,6 +94,7 @@ before(async () => {
   ({ default: FloodReport } = await import("../src/models/FloodReport.js"));
   ({ default: RoutingAvoidance } = await import("../src/models/RoutingAvoidance.js"));
   ({ default: TrafficEvent } = await import("../src/models/TrafficEvent.js"));
+  ({ default: AdminAuditLog } = await import("../src/models/AdminAuditLog.js"));
   const { default: app } = await import("../src/app.js");
   request = supertest(app);
   await Promise.all(Object.values(mongoose.models).map((model) => model.init()));
@@ -146,6 +149,27 @@ test("đăng ký, JWT, khóa tài khoản và phân quyền admin", async () => 
   const login = await request.post("/api/auth/login").send({ email: "backend-user@example.test", password: password1 });
   assert.equal(login.status, 200);
   userToken = login.body.token;
+});
+
+test("thao tác thay đổi dữ liệu admin được ghi audit nhưng không ghi nội dung nhạy cảm", async () => {
+  const deadline = Date.now() + 2_000;
+  let audit;
+  while (!audit && Date.now() < deadline) {
+    audit = await AdminAuditLog.findOne({
+      method: "PATCH",
+      path: `/api/admin/users/${userId}/status`,
+      statusCode: 200,
+    }).lean();
+    if (!audit) await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+  assert.ok(audit, "phải ghi audit cho thao tác admin");
+  assert.equal(String(audit.actorId).length, 24);
+  assert.equal(audit.actorEmail, "backend-admin@example.test");
+  assert.equal(audit.outcome, "success");
+  const serialized = JSON.stringify(audit);
+  for (const forbidden of ["authorization", "password", "token", password1]) {
+    assert.equal(serialized.toLowerCase().includes(forbidden.toLowerCase()), false);
+  }
 });
 
 test("quên mật khẩu không lộ email; token hết hạn, dùng một lần và thu hồi JWT cũ", async () => {
@@ -370,7 +394,9 @@ test("routing chỉ gửi vùng tránh đã duyệt và tắc nghẽn đã công
 
   const originalFetch = globalThis.fetch;
   let routerPayload;
+  let routerFetchCount = 0;
   globalThis.fetch = async (_url, options) => {
+    routerFetchCount += 1;
     routerPayload = JSON.parse(options.body);
     return new Response(JSON.stringify({ state: "found", route: { type: "Feature" } }), { status: 200, headers: { "Content-Type": "application/json" } });
   };
@@ -379,6 +405,13 @@ test("routing chỉ gửi vùng tránh đã duyệt và tắc nghẽn đã công
       profile: "car", start: "105.82,21.02", end: "105.83,21.02", weight: "time", avoid_flood: "true", use_traffic: "true",
     });
     assert.equal(response.status, 200);
+    assert.equal(response.headers["x-route-cache"], "MISS");
+    const cachedResponse = await request.get("/api/routing").query({
+      profile: "car", start: "105.82,21.02", end: "105.83,21.02", weight: "time", avoid_flood: "true", use_traffic: "true",
+    });
+    assert.equal(cachedResponse.status, 200);
+    assert.equal(cachedResponse.headers["x-route-cache"], "HIT");
+    assert.equal(routerFetchCount, 1);
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -394,4 +427,58 @@ test("API công khai không trả trường nội bộ", async () => {
     assert.equal(serialized.includes(`\"${forbidden}\"`), false, `Lộ trường ${forbidden}`);
   }
   assert.equal(serialized.includes("Admin xác minh qua backend test"), false);
+});
+
+test("mô hình mưa tự tạo, công bố và kết thúc điểm ngập không cần admin", async () => {
+  const observedAt = new Date().toISOString();
+  const wetStation = {
+    stationId: "AUTO-TEST-43", name: "Trạm mưa tự động", address: "Hà Nội",
+    lat: 21.086397, lng: 105.67513, observedAt,
+    intervalRainMm: 25, storageMm: 26, depthCm: 32.5,
+  };
+  const config = { minimumFloodDepthCm: 5, recededFloodDepthCm: 2, minimumObservationDepthChangeCm: 2 };
+
+  const first = await syncRainfallFloodEvents([wetStation], config);
+  assert.equal(first.createdEvents, 1);
+  assert.equal(first.floodedObservations, 1);
+  const event = await FloodEvent.findOne({ code: "HN-RAIN-STATION-AUTO-TEST-43" });
+  assert.equal(event.isPublished, true);
+  let observation = await FloodObservation.findById(event.latestObservationId);
+  assert.equal(observation.status, "flooded");
+  assert.equal(observation.sourceType, "rainfall_model");
+  assert.equal(observation.createdBy, null);
+  assert.equal(observation.depthMaxCm, 32.5);
+
+  const publicResponse = await request.get(`/api/flood-events/${event._id}`);
+  assert.equal(publicResponse.status, 200, JSON.stringify(publicResponse.body));
+  assert.equal(publicResponse.body.data.latestObservation.sourceType, "rainfall_model");
+
+  await syncRainfallFloodEvents([wetStation], config);
+  assert.equal(await FloodObservation.countDocuments({ floodEventId: event._id }), 1, "chạy lại không được tạo trùng");
+
+  const dryStation = { ...wetStation, observedAt: new Date(Date.now() + 60_000).toISOString(), intervalRainMm: 0, storageMm: 0, depthCm: 0 };
+  const dry = await syncRainfallFloodEvents([dryStation], config);
+  assert.equal(dry.recededObservations, 1);
+  const updatedEvent = await FloodEvent.findById(event._id);
+  observation = await FloodObservation.findById(updatedEvent.latestObservationId);
+  assert.equal(observation.status, "receded");
+  assert.equal(observation.depthMaxCm, 0);
+});
+
+test("đăng nhập sai liên tiếp bị rate limit", async () => {
+  let limitedResponse = null;
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    const response = await request.post("/api/auth/login").send({
+      email: "backend-user@example.test",
+      password: `wrong-password-${attempt}`,
+    });
+    if (response.status === 429) {
+      limitedResponse = response;
+      break;
+    }
+    assert.equal(response.status, 401);
+  }
+  assert.ok(limitedResponse, "phải chặn sau nhiều lần đăng nhập sai");
+  assert.match(limitedResponse.body.message, /quá nhiều lần/i);
+  assert.ok(limitedResponse.headers["ratelimit-policy"]);
 });

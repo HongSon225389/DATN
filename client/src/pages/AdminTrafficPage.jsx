@@ -5,7 +5,6 @@ import {
   Marker,
   Polyline,
   ScaleControl,
-  TileLayer,
   useMap,
   useMapEvents,
 } from "react-leaflet";
@@ -14,6 +13,7 @@ import { useAuth } from "../contexts/authContextValue";
 import adminTrafficService from "../services/adminTrafficService";
 import Pagination from "../components/Pagination";
 import PlaceSearch from "../components/PlaceSearch";
+import { MapLifecycleController, ResilientTileLayer } from "../components/MapResilience";
 
 const localInput = (date) => {
   const value = new Date(date);
@@ -213,7 +213,8 @@ export default function AdminTrafficPage({ showForm = true, showList = true, emb
           <div className="map-instruction"><strong>Cách chọn:</strong> bấm điểm đầu rồi điểm cuối. Dải màu cam là hành lang thực tế theo số mét đã nhập.</div>
           <div className="avoidance-editor-map traffic-corridor-map">
             <MapContainer center={[21.0285, 105.835]} zoom={14} className="hanoi-map">
-              <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap contributors" />
+              <ResilientTileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap contributors" />
+              <MapLifecycleController />
               <ScaleControl position="bottomleft" metric imperial={false} />
               <MapFocus points={points} />
               <Picker points={points} corridorWidth={corridorWidth} onChange={setPoints} />

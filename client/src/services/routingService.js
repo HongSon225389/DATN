@@ -1,6 +1,7 @@
 const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api"
 ).replace(/\/+$/, "");
+const MAX_ATTEMPTS = 3;
 
 const waitForRouter = (signal) =>
   new Promise((resolve, reject) => {
@@ -12,7 +13,7 @@ const waitForRouter = (signal) =>
       window.clearTimeout(timer);
       reject(signal.reason || new DOMException("Đã hủy yêu cầu", "AbortError"));
     };
-    const timer = window.setTimeout(finish, 3_000);
+    const timer = window.setTimeout(finish, 1_000);
     signal?.addEventListener("abort", abort, { once: true });
   });
 
@@ -45,13 +46,13 @@ const findRoute = async ({
 
   let response;
   let payload;
-  for (let attempt = 0; attempt < 60; attempt += 1) {
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
     response = await fetch(`${API_BASE_URL}/routing?${query}`, {
       signal,
       cache: "no-store",
     });
     payload = await response.json().catch(() => ({}));
-    if (response.status !== 503 || attempt === 59) break;
+    if (response.status !== 503 || attempt === MAX_ATTEMPTS - 1) break;
     await waitForRouter(signal);
   }
 

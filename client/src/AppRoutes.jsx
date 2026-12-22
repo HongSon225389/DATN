@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Link, Navigate, Route, Routes } from "react-router";
 
 import App from "./App";
@@ -18,13 +19,24 @@ import ReportCreatePage from "./pages/ReportCreatePage";
 import ReportDetailPage from "./pages/ReportDetailPage";
 import ReportEditPage from "./pages/ReportEditPage";
 
-// Quản trị.
-import AdminUsersPage from "./pages/AdminUsersPage";
-import AdminAvoidancePage from "./pages/AdminAvoidancePage";
-import AdminSourceArticlesPage from "./pages/AdminSourceArticlesPage";
-import AdminEventsPage from "./pages/AdminEventsPage";
-import AdminEventCreatePage from "./pages/AdminEventCreatePage";
 import ScrollToTop from "./components/ScrollToTop";
+
+// Chỉ tải mã quản trị sau khi người dùng thực sự mở một route /admin.
+const AdminUsersPage = lazy(() => import("./pages/AdminUsersPage"));
+const AdminAvoidancePage = lazy(() => import("./pages/AdminAvoidancePage"));
+const AdminSourceArticlesPage = lazy(() => import("./pages/AdminSourceArticlesPage"));
+const AdminEventsPage = lazy(() => import("./pages/AdminEventsPage"));
+const AdminEventCreatePage = lazy(() => import("./pages/AdminEventCreatePage"));
+
+const AdminPageFallback = () => (
+  <main className="admin-page" aria-busy="true" aria-live="polite">
+    <p>Đang tải trang quản trị…</p>
+  </main>
+);
+
+const lazyAdminPage = (page) => (
+  <Suspense fallback={<AdminPageFallback />}>{page}</Suspense>
+);
 
 export default function AppRoutes() {
   return (
@@ -64,8 +76,8 @@ export default function AppRoutes() {
 
       {/* Quản trị: kiểm tra quyền và hiển thị navbar admin. */}
       <Route element={<AdminRoute />}>
-        <Route path="/admin/events" element={<AdminEventsPage />} />
-        <Route path="/admin/events/new" element={<AdminEventCreatePage />} />
+        <Route path="/admin/events" element={lazyAdminPage(<AdminEventsPage />)} />
+        <Route path="/admin/events/new" element={lazyAdminPage(<AdminEventCreatePage />)} />
         <Route path="/admin/flood-events" element={<Navigate to="/admin/events?type=flood" replace />} />
 
         <Route
@@ -83,9 +95,9 @@ export default function AppRoutes() {
           element={<ReportDetailPage admin />}
         />
 
-        <Route path="/admin/users" element={<AdminUsersPage />} />
-        <Route path="/admin/routing-avoidances" element={<AdminAvoidancePage />} />
-        <Route path="/admin/source-articles" element={<AdminSourceArticlesPage />} />
+        <Route path="/admin/users" element={lazyAdminPage(<AdminUsersPage />)} />
+        <Route path="/admin/routing-avoidances" element={lazyAdminPage(<AdminAvoidancePage />)} />
+        <Route path="/admin/source-articles" element={lazyAdminPage(<AdminSourceArticlesPage />)} />
         <Route path="/admin/traffic-events" element={<Navigate to="/admin/events?type=traffic" replace />} />
       </Route>
 

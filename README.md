@@ -98,24 +98,23 @@ npm run dev
 
 Đường dẫn snapshot/graph runtime được cố định trong `package.json`. Khi tạo compact graph mới, cần cập nhật script `dev` và tài liệu tương ứng.
 
-## Crawler ngập và tắc nghẽn
+## Crawler tin ngập
 
 Chạy thử mà không lưu MongoDB:
 
 ```powershell
 npm run crawl:flood --prefix server -- --source all --days 365 --limit 20 --max-pages 10
-npm run crawl:traffic --prefix server -- --source vov --days 365 --limit 20 --output ../data/traffic-articles.json
 ```
 
 Thêm `--save` khi muốn upsert các bài phù hợp vào `sourceArticles`. URL là khóa chống nhập trùng; bài đã tồn tại không được tạo bản ghi thứ hai. Dù được lưu, bài vẫn phải được quản trị viên chấp nhận và dùng làm căn cứ tạo dữ liệu sự kiện chuẩn hóa.
 
-Scheduler backend mặc định chạy hai crawler mỗi 30 phút. Các biến cấu hình chính:
+Scheduler backend mặc định chạy crawler tin ngập mỗi 30 phút. Các biến cấu hình chính:
 
 - `CRAWLER_SCHEDULER_ENABLED`
 - `CRAWLER_INTERVAL_MINUTES`
 - `CRAWLER_RUN_ON_START`
 - `CRAWLER_DAYS`, `CRAWLER_LIMIT`, `CRAWLER_MAX_PAGES`
-- `CRAWLER_FLOOD_SOURCES`, `CRAWLER_TRAFFIC_SOURCE`
+- `CRAWLER_FLOOD_SOURCES`
 
 Scheduler có khóa trong tiến trình: nếu lượt trước chưa xong thì lượt mới bị bỏ qua, tránh hai lượt crawler chồng lên nhau trong cùng backend.
 

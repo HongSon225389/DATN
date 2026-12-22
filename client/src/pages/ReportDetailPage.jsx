@@ -1,12 +1,14 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
-import { MapContainer, TileLayer, CircleMarker } from "react-leaflet";
+import { MapContainer, CircleMarker } from "react-leaflet";
 
 import { useAuth } from "../contexts/authContextValue";
 import ReportImage from "../components/ReportImage";
-import AdminReportReview from "../components/AdminReportReview";
 import BackNavigation from "../components/BackNavigation";
+import { MapLifecycleController, ResilientTileLayer } from "../components/MapResilience";
 import floodReportService from "../services/floodReportService";
+
+const AdminReportReview = lazy(() => import("../components/AdminReportReview"));
 
 const statusLabels = {
   pending: "Chờ xác minh",
@@ -191,11 +193,12 @@ export default function ReportDetailPage({ admin = false }) {
                 zoom={16}
                 className="hanoi-map"
               >
-                <TileLayer
+                <ResilientTileLayer
                   url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
                   referrerPolicy="strict-origin-when-cross-origin"
                   attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                 />
+                <MapLifecycleController />
 
                 <CircleMarker
                   center={[coordinates[1], coordinates[0]]}
@@ -227,13 +230,15 @@ export default function ReportDetailPage({ admin = false }) {
           </div>
 
           {admin && (
-            <AdminReportReview
-              key={`${report.id}-${report.revision}`}
-              report={report}
-              token={token}
-              onReviewed={() => setReloadKey((value) => value + 1)}
-              onUnauthorized={logout}
-            />
+            <Suspense fallback={<p role="status">Đang tải công cụ duyệt…</p>}>
+              <AdminReportReview
+                key={`${report.id}-${report.revision}`}
+                report={report}
+                token={token}
+                onReviewed={() => setReloadKey((value) => value + 1)}
+                onUnauthorized={logout}
+              />
+            </Suspense>
           )}
         </section>
       )}

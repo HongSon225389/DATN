@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { appendFile, mkdir, rename, stat } from "node:fs/promises";
+import { appendFile, mkdir, readFile, rename, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -18,6 +18,11 @@ const endpoint = valueOf("--endpoint", process.env.IHANOI_FLOOD_ENDPOINT || DEFA
 const intervalMinutes = Number(valueOf("--interval-minutes", String(DEFAULT_INTERVAL_MINUTES)));
 const output = path.resolve(valueOf("--output", defaultOutput));
 const runOnce = process.argv.includes("--once");
+const autoSync = process.argv.includes("--auto-sync");
+const modelConfigPath = path.resolve(valueOf(
+  "--config",
+  path.resolve(scriptDirectory, "../config/rainfall-flood-model.example.json"),
+));
 
 if (!Number.isFinite(intervalMinutes) || intervalMinutes <= 0) {
   throw new Error("--interval-minutes phải là số lớn hơn 0");
@@ -61,6 +66,26 @@ const appendRecord = async (record) => {
   await appendFile(output, `${JSON.stringify(record)}\n`, "utf8");
 };
 
+let databaseConnected = false;
+const syncAutomaticFloodEvents = async () => {
+  const [{ default: dotenv }, { default: connectDB }, model, eventService] = await Promise.all([
+    import("dotenv"),
+    import("../src/config/db.js"),
+    import("../src/services/rainfallFloodModel.js"),
+    import("../src/services/rainfallFloodEventService.js"),
+  ]);
+  dotenv.config({ path: new URL("../.env", import.meta.url), quiet: true });
+  if (!databaseConnected) {
+    await connectDB();
+    databaseConnected = true;
+  }
+  const config = model.validateRainfallFloodConfig(JSON.parse(await readFile(modelConfigPath, "utf8")));
+  const records = model.parseRainfallMonitorNdjson(await readFile(output, "utf8"));
+  const result = model.runRainfallFloodModel(records, config);
+  const summary = await eventService.syncRainfallFloodEvents(result.stations, config);
+  console.log(`[${new Date().toISOString()}] Đồng bộ điểm ngập tự động: ${JSON.stringify(summary)}`);
+};
+
 let lastFingerprint = null;
 let stopped = false;
 
@@ -84,7 +109,9 @@ const poll = async () => {
       throw new Error(`HTTP ${response.status}: ${body.slice(0, 300)}`);
     }
 
-    if (currentFingerprint !== lastFingerprint) {
+    // Chế độ tự động cần một snapshot ở mọi chu kỳ để mô hình trừ lượng
+    // nước đã thoát ngay cả khi giá trị mưa từ iHanoi không thay đổi.
+    if (currentFingerprint !== lastFingerprint || autoSync) {
       let data;
       try {
         data = deserializeResponse(body);
@@ -107,6 +134,7 @@ const poll = async () => {
         nonRainfallLocations,
         locations,
       });
+      if (autoSync) await syncAutomaticFloodEvents();
       lastFingerprint = currentFingerprint;
       console.log(
         `[${checkedAt}] Có ${locations.length} địa điểm, ${nonRainfallLocations.length} địa điểm không phải trạm mưa; đã ghi vào ${output}`,
@@ -139,4 +167,9 @@ await poll();
 while (!runOnce && !stopped) {
   await new Promise((resolve) => setTimeout(resolve, intervalMinutes * 60_000));
   if (!stopped) await poll();
+}
+
+if (databaseConnected) {
+  const { default: mongoose } = await import("mongoose");
+  await mongoose.disconnect();
 }

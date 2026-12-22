@@ -7,6 +7,17 @@ import authMiddleware from "../middlewares/authMiddleware.js";
 
 const router = express.Router();
 
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  skipSuccessfulRequests: true,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: {
+    message: "Bạn đã đăng nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút",
+  },
+});
+
 const forgotPasswordLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 5,
@@ -28,7 +39,7 @@ const resetPasswordLimiter = rateLimit({
 });
 
 router.post("/register", authController.registerUser);
-router.post("/login", authController.loginUser);
+router.post("/login", loginLimiter, authController.loginUser);
 
 router.post(
   "/forgot-password",

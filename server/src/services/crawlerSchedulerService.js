@@ -3,7 +3,6 @@ import {
   crawlFloodSources,
   parseSourceSelection,
 } from "./floodCrawlerService.js";
-import { crawlTrafficSource } from "./trafficCrawlerService.js";
 
 const DEFAULT_INTERVAL_MINUTES = 30;
 const DEFAULT_DAYS = 365;
@@ -75,7 +74,7 @@ const runScheduledCrawlers = async () => {
   running = true;
   const startedAt = Date.now();
   const options = readOptions();
-  const summary = { flood: null, traffic: null };
+  const summary = { flood: null };
   console.log(`[CRAWLER] Bắt đầu lượt tự động lúc ${new Date().toISOString()}.`);
 
   try {
@@ -108,22 +107,6 @@ const runScheduledCrawlers = async () => {
     } catch (error) {
       summary.flood = { error: error.message };
       console.error("[CRAWLER] Crawler ngập thất bại:", error.message);
-    }
-
-    try {
-      const result = await crawlTrafficSource({
-        source: process.env.CRAWLER_TRAFFIC_SOURCE?.trim() || "vov",
-        days: options.days,
-        limit: options.limit,
-      });
-      summary.traffic = {
-        ...(await saveArticles(result.articles)),
-        errors: result.errors.length,
-      };
-      console.log("[CRAWLER] Kết quả tắc nghẽn:", summary.traffic);
-    } catch (error) {
-      summary.traffic = { error: error.message };
-      console.error("[CRAWLER] Crawler tắc nghẽn thất bại:", error.message);
     }
 
     console.log(
