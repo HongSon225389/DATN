@@ -1,5 +1,7 @@
 # Phân tích cụm và xem graph
 
+> **Tài liệu mốc lịch sử.** Đường dẫn graph và số test dưới đây thuộc lần phân tích đã ghi; runtime hiện tải compact graph toàn Hà Nội qua `ROUTER_COMPACT_PATH`.
+
 Gói bổ sung sau Hanoi_Routing_Graph.zip. Giải nén vào gốc dự án. Python chuẩn, không pip/npm. Thư viện Leaflet đi kèm và giấy phép MIT; bản đồ nền OSM cần mạng, lớp graph đọc từ máy.
 
 ## 1. Kiểm thử

@@ -1,5 +1,7 @@
 # Demo nhiệm vụ tuần — bản Python hiện tại
 
+> **Tài liệu mốc lịch sử.** Nội dung dưới đây ghi lại demo tại thời điểm phát triển tương ứng; không mô tả runtime hiện tại. Cách chạy mới nhất xem `README.md` ở gốc dự án và `tools/routing-rules/README.md`.
+
 Áp dụng trên feature/custom-routing. Giải nén ZIP tại E:\hanoi-flood-routing và ghi đè đúng các file viewer trong gói. Giữ nguyên MERN, bộ snapshot, graph và các quy tắc cũ. Không dùng gói Node Stage1. Graph không cần dựng lại để thử lịch trình.
 
 ## 1. OSM -> graph

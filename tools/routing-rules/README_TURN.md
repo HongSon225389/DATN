@@ -1,5 +1,7 @@
 # Phần bổ sung quy tắc chuyển hướng
 
+> **Tài liệu mốc lịch sử.** Nội dung “chưa chạy định tuyến” chỉ đúng tại giai đoạn chuẩn hóa quan hệ rẽ; runtime hiện tại xem README gốc.
+
 Giải nén vào `E:\hanoi-flood-routing`. File mới ở `tools/routing-rules`.
 Giữ nguyên access_rules.py và hai bộ access/direction đã có. Không thay viewer hoặc phiếu khảo sát.
 

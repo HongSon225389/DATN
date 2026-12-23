@@ -1,5 +1,7 @@
 # Demo baseline và có tắc nghẽn
 
+> **Kịch bản thí nghiệm.** Demo file tĩnh này được giữ để kiểm tra thuật toán; ứng dụng hiện lấy `TrafficEvent` đã công bố từ MongoDB qua Express.
+
 Demo giữ nguyên điểm đi, điểm đến, graph, phương tiện và trọng số thời gian.
 Một sự kiện tắc nghẽn giả lập được đặt trên cạnh thuộc tuyến baseline và làm tăng
 chi phí thời gian, không xóa hoặc cấm cạnh.

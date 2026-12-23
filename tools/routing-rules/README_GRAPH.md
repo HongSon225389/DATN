@@ -1,5 +1,7 @@
 # Graph đường có hướng v0.1
 
+> **Tài liệu mốc lịch sử.** Đây là hướng dẫn của giai đoạn dựng graph v0.1; hệ thống hiện đã dùng compact graph đa phương tiện và Python HTTP router.
+
 Giải nén vào thư mục gốc dự án đã có tất cả gói quy tắc trước. Không cài pip/npm. Python chuẩn 3.10+; đọc gzip bằng thư viện chuẩn. Gói thêm build_graph.py và test_build_graph.py, không sửa quy tắc nguồn cũ.
 
 ## Chạy

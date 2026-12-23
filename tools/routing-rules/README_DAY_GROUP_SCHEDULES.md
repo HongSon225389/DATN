@@ -1,5 +1,7 @@
 # Lịch chia theo nhóm ngày — hanoi-turn-time-0.2.0
 
+> **Tài liệu mốc lịch sử.** Graph, số test và quy trình so sánh bên dưới được giữ để tái lập giai đoạn lịch; cách chạy runtime hiện tại xem README gốc.
+
 Giải nén vào gốc dự án sau các gói trước. Cho phép cập nhật time_turn_rules.py. Gói bổ sung test_day_group_schedules.py, compare_graph_versions.py và test_compare_graph_versions.py. Không sửa raw OSM, bảng access hoặc graph cũ.
 
 ## Chạy theo thứ tự

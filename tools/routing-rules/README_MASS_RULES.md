@@ -1,5 +1,7 @@
 # Bổ sung tải trọng — 29/10/2026
 
+> **Tài liệu mốc lịch sử.** Hướng dẫn “giải nén ZIP” được giữ để truy vết gói cũ; mã hiện đã nằm trong repository và runtime mới nhất được mô tả tại README gốc.
+
 Giải nén ZIP vào gốc E:\hanoi-flood-routing, chấp nhận ghi đè các tệp trong tools/routing-rules. Không sửa OSM gốc. Phải dựng graph mới; graph cũ không tự đổi.
 
 maxweight là tổng khối lượng thực tế xe khi lưu thông, mặc định tấn. Hỗ trợ số dương không đơn vị, t, kg, lbs/lb, st (short ton). Chỉ vượt giới hạn mới bị chặn; bằng giới hạn không bị chặn bởi tải trọng. Không dùng phép so sánh khoảng hở của chiều cao/rộng cho khối lượng.

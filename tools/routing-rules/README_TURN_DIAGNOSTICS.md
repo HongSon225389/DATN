@@ -1,5 +1,7 @@
 # Phân nhóm unresolved/invalid — chuyển hướng 0.1
 
+> **Tài liệu mốc lịch sử.** Câu “chưa tạo graph” và số test bên dưới chỉ mô tả công cụ ở mốc này; hệ thống hiện đã có compact graph và Python router.
+
 Giải nén vào gốc `E:\hanoi-flood-routing`, đã có tools/routing-rules từ ba bước trước.
 Gói chỉ thêm chương trình chẩn đoán và báo cáo, không sửa OSM, phiếu, các quy tắc hoặc trạng thái đã chuẩn hóa.
 Chưa tạo graph, chưa chạy Dijkstra và chưa tự đưa quy tắc pending vào định tuyến.

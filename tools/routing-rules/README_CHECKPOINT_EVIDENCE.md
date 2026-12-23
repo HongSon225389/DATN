@@ -1,5 +1,7 @@
 # Lưu mốc kiểm thử ngay và tiếp nhận dữ liệu thật
 
+> **Tài liệu checkpoint lịch sử.** Công cụ vẫn có thể dùng để tái lập mốc, nhưng không thay thế bộ test backend/frontend/E2E và benchmark hiện tại.
+
 Giải nén ZIP vào gốc E:\hanoi-flood-routing. Cần đã cài các gói routing trước, đặc biệt Flood Routing Prototype. Không cần dựng lại graph.
 
 ## Vì sao lưu ngay?

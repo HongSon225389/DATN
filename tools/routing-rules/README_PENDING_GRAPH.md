@@ -1,5 +1,7 @@
 # Chẩn đoán quan hệ chưa định vị trên graph
 
+> **Tài liệu mốc lịch sử.** Số lượng pending, test và graph dưới đây gắn với snapshot đã nêu, không phải metadata runtime hiện tại.
+
 Gói bổ sung sau Graph Inspection. Giải nén vào gốc dự án; không thay dữ liệu, graph, policy hoặc viewer. Dùng Python chuẩn 3.10+, không pip/npm.
 
 ## Chạy

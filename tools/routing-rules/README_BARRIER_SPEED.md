@@ -1,5 +1,7 @@
 # Rào chắn, kích thước và tốc độ cơ sở
 
+> **Tài liệu mốc lịch sử.** Số test và snapshot dưới đây thuộc giai đoạn barrier/speed; runtime hiện dùng kết quả đã tích hợp trong compact graph.
+
 Phiên bản hanoi-barrier-speed-0.1.0. Giải nén vào gốc dự án đã có các gói quy tắc trước. Không sửa dữ liệu OSM hoặc kết quả trước. Chỉ Python chuẩn 3.10+, không cài thêm thư viện.
 
 ## Chạy

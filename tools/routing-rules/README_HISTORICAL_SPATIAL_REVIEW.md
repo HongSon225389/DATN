@@ -1,5 +1,7 @@
 # Rà soát vị trí ngập lịch sử trên graph — 29/10/2026
 
+> **Công cụ rà soát lịch sử.** Nội dung này không phải luồng dữ liệu ngập production. Ứng dụng hiện dùng `FloodEvent`, `FloodObservation` và `RoutingAvoidance` trong MongoDB.
+
 Giải nén ZIP vào E:\hanoi-flood-routing, ghi đè các tệp tools/routing-rules. Cần các bản sửa graph/tải trọng/nối điểm và Flood Routing Prototype đã cài. Không dựng lại graph. Bộ nguồn 5 hồ sơ được kèm để không phụ thuộc việc đã giải nén gói checkpoint hay chưa.
 
 ## Chức năng

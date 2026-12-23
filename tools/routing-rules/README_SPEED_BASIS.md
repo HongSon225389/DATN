@@ -1,5 +1,7 @@
 # Khảo sát và ghi nguồn tốc độ
 
+> **Tài liệu mốc lịch sử.** Tổng số test và snapshot dưới đây thuộc giai đoạn khảo sát tốc độ; runtime hiện dùng compact graph được cấu hình trong `server/.env`.
+
 Phiên bản hanoi-speed-basis-0.1.0. Giải nén vào gốc dự án đã có gói barrier/speed và các gói trước. Không chỉnh OSM, bảng tốc độ hoặc router. Công cụ chạy ngoại tuyến; URL là thông tin nguồn được ghi lại, không tự tải hay xác thực nội dung URL.
 
 ## Chạy

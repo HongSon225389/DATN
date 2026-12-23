@@ -1,5 +1,7 @@
 # Via-way: chuỗi chuyển hướng
 
+> **Tài liệu mốc lịch sử.** Phiên bản, dataset, số test và lệnh dưới đây thuộc giai đoạn via-way; trạng thái runtime hiện tại xem README gốc và `tools/routing-rules/README.md`.
+
 Phiên bản hanoi-via-way-0.1.0. Giải nén vào gốc dự án sau các gói quy tắc trước. Gói chứa via_way_rules.py, test_via_way_rules.py và time_turn_rules.py được bổ sung tham số normalizer để kết hợp via-way với lịch. Các lời gọi cũ giữ hành vi cũ. Không ghi đè turn_rules.py, cấu hình hoặc dữ liệu OSM.
 
 ## Chạy trên Windows

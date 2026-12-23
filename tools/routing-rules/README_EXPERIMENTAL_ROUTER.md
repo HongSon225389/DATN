@@ -1,5 +1,7 @@
 # Dijkstra thử nghiệm — hanoi-dijkstra-experiment-0.1.0
 
+> **Tài liệu mốc lịch sử.** Router thử nghiệm này đã phát triển thành runtime compact graph hiện tại; số test và graph bên dưới chỉ phục vụ tái lập mốc cũ.
+
 Gói cần graph mới và các gói trước, bao gồm Day Group Schedules + Graph Inspection. Giải nén vào gốc dự án; cho cập nhật graph_viewer.py và graph-viewer/index.html/app.js. Không sửa graph hoặc ứng dụng React/ORS. Chỉ Python chuẩn, không pip/npm.
 
 ## 1. Kiểm thử

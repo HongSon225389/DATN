@@ -10,6 +10,13 @@ Hệ thống bản đồ và tìm đường đa phương tiện trên phạm vi 
 - `tools/routing-rules/`: xây graph, nén compact graph, áp dụng overlay và tìm đường Python.
 - `data/`: snapshot OSM, graph và dữ liệu kiểm thử cục bộ.
 
+## Tài liệu hiện hành và tài liệu lịch sử
+
+- `README.md`, `docs/ALL_HANOI_ROUTING.md`, `docs/RAINFALL_FLOOD_MODEL.md`, `docs/E2E_TESTING.md` và `docs/SECURITY.md` mô tả hệ thống hiện tại.
+- `client/README.md`, `tools/osm-survey/README.md` và `tools/routing-rules/README.md` hướng dẫn từng thành phần đang dùng.
+- Các tệp `tools/routing-rules/README_*.md` ghi lại từng mốc nghiên cứu trước khi có runtime compact graph. Số test, dataset, đường dẫn và câu “chưa triển khai” trong các tệp đó chỉ đúng tại mốc được ghi, không phải trạng thái hiện tại.
+- Khi nội dung mâu thuẫn, ưu tiên README gốc và metadata của dataset runtime được cấu hình bằng `ROUTER_COMPACT_PATH`.
+
 ## Kiến trúc runtime
 
 ```text
@@ -43,7 +50,7 @@ iHanoi (42 trạm, lượng mưa từng kỳ)
 
 Vùng do luồng này tạo là **vùng nguy cơ ngập dự đoán**, không phải quan trắc độ sâu ngập trực tiếp và không thay thế xác minh hiện trường.
 
-`npm run dev` và `npm start` đọc đường dẫn compact graph từ `ROUTER_COMPACT_PATH` trong `server/.env` (nếu không khai báo thì dùng giá trị mẫu):
+`npm.cmd run dev` và `npm.cmd start` đọc đường dẫn compact graph từ `ROUTER_COMPACT_PATH` trong `server/.env` (nếu không khai báo thì dùng giá trị mẫu):
 
 ```text
 data/routing-compact-allhanoi/20261210T115104576338Z
@@ -93,9 +100,9 @@ Crawler bài báo chạy định kỳ mặc định mỗi 30 phút khi backend h
 Yêu cầu Node.js, npm, Python 3 và MongoDB.
 
 ```powershell
-npm install
-npm install --prefix client
-npm install --prefix server
+npm.cmd install
+npm.cmd install --prefix client
+npm.cmd install --prefix server
 Copy-Item client/.env.example client/.env
 Copy-Item server/.env.example server/.env
 ```
@@ -105,7 +112,7 @@ Cấu hình `MONGODB_URI` và các biến cần thiết trong `server/.env`. Kh�
 ## Chạy phát triển
 
 ```powershell
-npm run dev
+npm.cmd run dev
 ```
 
 - Web: `http://localhost:5173`
@@ -115,7 +122,7 @@ npm run dev
 ## Chạy production/demo ổn định
 
 ```powershell
-npm start
+npm.cmd start
 ```
 
 `prestart:all` build frontend, sau đó supervisor Node khởi động đúng thứ tự router → API → web. Router phải trả `/api/info` trước khi API được mở; API phải trả `/api/health/ready` trước khi web được mở. Nếu router chết, supervisor tự khởi động lại theo `ROUTER_RESTART_LIMIT`; nếu API hoặc web chết, toàn bộ nhóm tiến trình dừng để process manager/Docker/PM2 khởi động lại sạch.
@@ -133,7 +140,7 @@ MongoDB Atlas phải cho phép IP của máy triển khai trong Network Access; 
 Chạy thử mà không lưu MongoDB:
 
 ```powershell
-npm run crawl:flood --prefix server -- --source all --days 365 --limit 20 --max-pages 10
+npm.cmd run crawl:flood --prefix server -- --source all --days 365 --limit 20 --max-pages 10
 ```
 
 Thêm `--save` khi muốn upsert các bài phù hợp vào `sourceArticles`. URL là khóa chống nhập trùng; bài đã tồn tại không được tạo bản ghi thứ hai. Dù được lưu, bài vẫn phải được quản trị viên chấp nhận và dùng làm căn cứ tạo dữ liệu sự kiện chuẩn hóa.
@@ -151,8 +158,8 @@ Scheduler có khóa trong tiến trình: nếu lượt trước chưa xong thì 
 ## Kiểm tra
 
 ```powershell
-npm run lint
-npm run build
+npm.cmd run lint
+npm.cmd run build
 npm.cmd test --prefix client
 npm.cmd test --prefix server
 py -3 -m unittest discover -s tools/routing-rules -p "test_*.py"
@@ -163,7 +170,7 @@ py -3 -m unittest discover -s tools/routing-rules -p "test_*.py"
 ### End-to-end một lệnh
 
 ```powershell
-npm run test:e2e
+npm.cmd run test:e2e
 ```
 
 Mặc định runner dùng tài khoản `ADMIN_EMAIL`/`ADMIN_PASSWORD` trong `server/.env`. Bộ E2E xuất JSON, HTML, ảnh desktop/mobile, trace/video lỗi và thời gian chạy. Xem yêu cầu database thử nghiệm và cách đọc bằng chứng tại [docs/E2E_TESTING.md](docs/E2E_TESTING.md).

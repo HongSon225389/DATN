@@ -1,5 +1,7 @@
 # Bộ ca cố định và lớp tránh ngập thử nghiệm — 29/10/2026
 
+> **Tài liệu prototype lịch sử.** Câu “chưa nối với React/Express/MongoDB” không còn là trạng thái hiện tại. Runtime đã tích hợp overlay qua Express; dữ liệu synthetic bên dưới vẫn chỉ dùng kiểm thử.
+
 Giải nén ZIP vào E:\hanoi-flood-routing, ghi đè. Yêu cầu đã cài Mass Restrictions Fix và Edge Attachment Fix. Không cần dựng lại graph. Các thay đổi thuộc tools/routing-rules; chưa nối với ứng dụng React/Express hay dữ liệu MongoDB.
 
 ## Đã triển khai

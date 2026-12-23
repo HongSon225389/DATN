@@ -1,5 +1,7 @@
 # Nối điểm vào cạnh đường — 29/10/2026
 
+> **Tài liệu mốc lịch sử.** Thuật toán nối điểm hiện là một phần của router runtime; đường dẫn và tổng số test dưới đây thuộc mốc triển khai ban đầu.
+
 Giải nén vào gốc E:\hanoi-flood-routing và ghi đè. Yêu cầu bộ Experimental Dijkstra và bản sửa tải trọng đã cài trước đó. Không cần dựng lại graph: bản này chỉ thay router/API/viewer, tạo các cạnh tạm trong bộ nhớ cho từng yêu cầu, không sửa graph/OSM lưu trên đĩa.
 
 Thay đổi:

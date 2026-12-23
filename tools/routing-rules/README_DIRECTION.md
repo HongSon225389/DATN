@@ -1,5 +1,7 @@
 # Phần bổ sung quy tắc chiều lưu thông
 
+> **Tài liệu mốc lịch sử.** Nội dung và số test dưới đây mô tả giai đoạn bổ sung chiều lưu thông, không phải trạng thái toàn hệ thống hiện tại.
+
 Yêu cầu đã có `tools/routing-rules/access_rules.py` và `access-rules.v1.json` từ bước trước.
 Giải nén gói mới vào `E:\hanoi-flood-routing`. Chỉ thêm file, không ghi đè bảng access 0.1,
 viewer, phiếu hoặc dữ liệu OSM.

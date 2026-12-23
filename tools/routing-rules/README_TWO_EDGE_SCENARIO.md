@@ -1,5 +1,7 @@
 # Chặn đúng hai cạnh từ phiếu HIST-03
 
+> **Kịch bản thí nghiệm lịch sử.** Đây không phải dữ liệu ngập hiện hành hoặc luồng production. Runtime hiện dùng dữ liệu MongoDB và compact graph như mô tả trong README gốc.
+
 Giải nén ZIP vào gốc E:\hanoi-flood-routing, ghi đè. Yêu cầu các gói trước, đặc biệt Historical Spatial Review, Edge Attachment Fix và Flood Routing Prototype. Không dựng lại graph. Phiếu docs/routing/spatial-reviews/review-HIST-03-car.json giữ nguyên, không tự approved hoặc sửa applied_to_routing.
 
 ## Kịch bản tách biệt

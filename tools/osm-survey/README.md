@@ -1,11 +1,10 @@
 # Khảo sát dữ liệu đường OSM — Hanoi Flood Routing
 
-Phiên bản 1.0.0. Công cụ độc lập, Python **3.10 trở lên**, không cần pip hoặc API key.
-Không kết nối MongoDB, không sửa server/client, không chạy Dijkstra và chưa tạo đồ thị định tuyến.
+Phiên bản 1.0.0. Đây là công cụ nguồn của pipeline hiện tại, chạy độc lập bằng Python **3.10 trở lên**, không cần pip hoặc API key. Công cụ chỉ thu thập/khảo sát OSM; graph runtime được xây ở bước sau bởi `tools/routing-rules`.
 
-## Cài vào dự án Windows
+## Vị trí trong dự án
 
-Giải nén, chép cả thư mục này thành:
+Các tệp đã nằm tại:
 
 ```
 E:\hanoi-flood-routing\tools\osm-survey\
@@ -13,7 +12,6 @@ E:\hanoi-flood-routing\tools\osm-survey\
     test_survey.py
     README.md
     .gitignore
-    examples\synthetic-fixture.json
 ```
 
 Mở PowerShell tại `E:\hanoi-flood-routing`:

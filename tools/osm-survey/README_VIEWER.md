@@ -1,14 +1,6 @@
 # Công cụ xem và kiểm tra dữ liệu khảo sát
 
-Đây là phần bổ sung cho `tools/osm-survey` đã có. Không thay web React, API Express,
-MongoDB hoặc ORS. Không tạo graph và không diễn giải thuộc tính thành quyền lưu thông.
-
-## Chép file
-
-Giải nén **Hanoi_OSM_Viewer.zip vào thư mục gốc** `E:\hanoi-flood-routing`.
-File mới nằm trong `tools/osm-survey`: viewer.py, test_viewer.py, README_VIEWER.md và thư mục viewer/.
-Giữ nguyên survey.py và thư mục data/osm-survey đã tải ở bước trước.
-Gói bổ sung không chứa dữ liệu OSM tải mới và không ghi đè manual-review.csv.
+Đây là viewer kiểm tra snapshot do `survey.py` tạo. Nó độc lập với web React, Express và MongoDB; không tạo graph và không diễn giải thuộc tính thành quyền lưu thông.
 
 ## Mở công cụ
 
@@ -96,7 +88,7 @@ CSV không tự ghi đè file data/.../manual-review.csv; bạn tự chép file 
 py -3 -m unittest discover -s tools/osm-survey -p "test_*.py" -v
 ```
 
-Mong đợi **26 kiểm thử đạt** (13 khảo sát + 13 viewer). Không gọi mạng.
+Hiện có **27 kiểm thử** trong thư mục này; hãy lấy kết quả lệnh làm nguồn chính xác khi test được bổ sung. Kiểm thử không gọi mạng.
 Kiểm thử này không đánh giá giao diện đồ họa hoặc tính đúng thực địa.
 Đã thử API với snapshot thật và mở chi tiết 26 mẫu gợi ý. Luồng nhập/lưu/khôi phục phiếu
 đã thử bằng DOM giả lập với Leaflet được mô phỏng. Chưa kiểm tra kết xuất bản đồ trong trình duyệt đồ họa đầy đủ ở môi trường đóng gói.

@@ -1,5 +1,7 @@
 # Chuyển hướng theo giờ/ngày — hanoi-turn-time-0.1.0
 
+> **Tài liệu mốc lịch sử.** Các con số và đường dẫn bên dưới được giữ để tái lập giai đoạn này; không thay thế hướng dẫn runtime hiện tại trong README gốc.
+
 Giải nén gói vào thư mục gốc dự án. Cần các gói access/chiều/chuyển hướng trước đó. Không sửa turn_rules.py hoặc ghi đè kết quả cũ. Chỉ dùng Python chuẩn 3.10+, không cần pip/tzdata.
 
 ## Chạy

@@ -1,34 +1,52 @@
-# Quyền đi đa phương tiện — bước trước khi tạo graph
+# Bộ xây dựng graph và Python router
 
-Giải nén vào gốc dự án `E:\hanoi-flood-routing`. Thư mục mới:
-`tools/routing-rules`. Không ghi đè công cụ khảo sát, dữ liệu OSM hoặc phiếu đã lưu.
+Thư mục này chứa pipeline diễn giải OpenStreetMap, xây/nén graph đa phương tiện và dịch vụ tìm đường đang được Express sử dụng. Runtime hiện hỗ trợ `car`, `motorcycle`, `walking`, hai trọng số `distance`/`time`, polygon tránh ngập và hành lang tắc nghẽn.
 
-Đọc **BANG_QUYEN_DI.md trước**: đây là quy tắc nghiên cứu 0.1, chưa phải kết luận pháp lý.
-Chỉ xử lý way-access; chưa tạo graph, xét chiều, cấm rẽ, barrier, kích thước, tốc độ hoặc ngập.
+## Runtime hiện tại
 
-## Chạy kiểm thử
+Từ thư mục gốc dự án, cách khuyến nghị là:
 
 ```powershell
-py -3 -m unittest discover -s tools/routing-rules -p "test_*.py" -v
+npm.cmd run dev
 ```
 
-## Phân loại dữ liệu đã tải
+Supervisor đọc `ROUTER_COMPACT_PATH` trong `server/.env`, rồi chạy tương đương:
 
 ```powershell
-py -3 tools/routing-rules/access_rules.py --snapshot data/osm-survey/20261028T094314131389Z --output data/routing-access
+py -3 tools/routing-rules/graph_viewer.py `
+  --compact data/routing-compact-allhanoi/20261210T115104576338Z `
+  --port 8777
 ```
 
-Thay tên snapshot nếu dùng bộ khác. Python 3.10+, không cần thư viện bổ sung, không gọi mạng.
-Kết quả tạo thư mục thời gian UTC mới; không ghi đè kết quả cũ.
+Endpoint kiểm tra router: `GET http://127.0.0.1:8777/api/info`.
 
-Mỗi way có ba quyết định, tương ứng car/motorcycle/walking. Mặc định chỉ lấy way tuyến
-giao vùng phục vụ, không area=yes, nên snapshot gốc có mẫu số 15.534 way và 46.602 quyết định.
-`allowed` chỉ có nghĩa qua bước quyền way, không phải được phép đi theo mọi hướng hoặc có thể đi qua cổng.
-`restricted` được giữ riêng, không tự biến destination/private thành cấm tuyệt đối.
+## Pipeline chính
 
-## Git
+1. `access_rules.py`, `direction_rules.py`, `turn_rules.py`, `via_way_rules.py`, `barrier_speed_rules.py`: chuẩn hóa quyền, chiều, hạn chế rẽ, barrier và chi phí.
+2. `build_graph.py`: tạo directed multigraph từ snapshot OSM.
+3. `compact_graph.py`: nén ba profile vào dataset runtime dùng chung.
+4. `compact_router.py` và `experimental_router.py`: snap điểm và tìm tuyến có lịch sử rẽ.
+5. `flood_overlay.py`: loại cạnh giao polygon vùng tránh hợp lệ.
+6. `traffic_overlay.py`: nhân chi phí thời gian trên cạnh giao hành lang tắc nghẽn.
+7. `graph_viewer.py`: HTTP runtime được backend gọi.
 
-Commit tools/routing-rules và bảng quy tắc. Thêm `/data/routing-access/` vào .gitignore.
-Giữ báo cáo đã tải kèm như một snapshot thí nghiệm, không đọc kết quả của nó thành xác nhận thực địa.
+Đường dẫn graph không được ghi cố định trong `package.json`; thay dataset bằng `ROUTER_COMPACT_PATH`.
 
-Mã có giấy phép MIT (xem LICENSE). Tài liệu OSM và dữ liệu tải giữ giấy phép riêng của nguồn.
+## Kiểm thử
+
+```powershell
+py -3 -m unittest discover -s tools/routing-rules -p "test_*.py"
+```
+
+Bộ test kiểm tra quy tắc OSM, graph, snap cạnh, Dijkstra, compact graph, HTTP API, ngập, tắc nghẽn và cô lập trạng thái giữa các request. Lần xác minh ngày **24/12/2026** đạt **353/353 test**. Con số này có thể tăng; kết quả của lệnh hiện tại là nguồn chính xác thay cho số cố định trong tài liệu mốc cũ.
+
+## Tài liệu mốc lịch sử
+
+Các tệp `README_*.md` trong thư mục này mô tả từng giai đoạn phát triển. Chúng được giữ để truy vết quyết định và bằng chứng, không phải hướng dẫn vận hành runtime hiện tại. Các câu như “chưa tạo graph”, đường dẫn snapshot cũ và tổng số test cũ chỉ đúng tại thời điểm tài liệu đó được lập.
+
+## Giới hạn
+
+- Quy tắc và tốc độ là mô hình nghiên cứu, không phải chứng nhận pháp lý hoặc an toàn thực địa.
+- `strict_coverage_complete=true` là mức bao phủ theo policy của graph, không chứng minh OSM hoàn toàn chính xác.
+- Overlay không sửa graph trên đĩa và phải được tạo riêng cho từng request.
+- Mã có giấy phép MIT; dữ liệu OpenStreetMap tuân theo giấy phép của nguồn.
