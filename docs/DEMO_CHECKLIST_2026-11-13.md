@@ -8,7 +8,7 @@ Tài liệu này ban đầu được lập ngày 13/11/2026 và đã được c�
 - Compact graph dùng chung cho `car`, `motorcycle`, `walking`; metadata hiện có `strict_coverage_complete=true` cho cả ba profile.
 - Overlay ngập chặn cạnh giao polygon; overlay tắc nghẽn tăng chi phí thời gian của sự kiện đã công bố và còn hiệu lực.
 - Điểm ngập có thể đến từ admin, báo cáo người dùng đã duyệt hoặc mô hình mưa iHanoi tự động. Dữ liệu `rainfall_model` phải được giới thiệu là dự đoán.
-- Bộ kiểm thử hiện có 32 test backend, 12 test frontend và 353 test Python: tổng cộng 397 test đạt.
+- Bộ kiểm thử hiện có 33 test backend, 12 test frontend và 353 test Python: tổng cộng 398 test đạt.
 - E2E ngày 22/12/2026 đạt 8/8 ca, không lỗi/flaky/skipped, thời gian khoảng 122 giây.
 
 ## Chuẩn bị máy demo

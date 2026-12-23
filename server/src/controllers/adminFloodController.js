@@ -1243,7 +1243,7 @@ const deleteFloodEvent = async (req, res, next) => {
         },
       },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       },
     )

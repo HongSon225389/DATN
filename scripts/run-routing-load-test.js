@@ -157,8 +157,10 @@ async function runLevel(concurrency, allRows) {
   await Promise.all(Array.from({ length: concurrency }, worker));
   const rows = allRows.filter(r => r.concurrency === concurrency);
   const durations = rows.map(r => r.duration_ms);
+  const successfulDurations = rows.filter(r => r.http_status === 200).map(r => r.duration_ms);
   return { concurrency, requests: rows.length, wall_time_ms: Math.round(performance.now() - started),
-    p50_ms: percentile(durations, 50), p95_ms: percentile(durations, 95), p99_ms: percentile(durations, 99),
+    p50_ms: percentile(successfulDurations, 50), p95_ms: percentile(successfulDurations, 95), p99_ms: percentile(successfulDurations, 99),
+    all_request_p50_ms: percentile(durations, 50), connection_error: rows.filter(r => r.http_status == null && !r.timeout).length,
     api_success: rows.filter(r => r.http_status === 200).length, found: rows.filter(r => r.state === 'found').length,
     search_limit: rows.filter(r => r.state === 'search_limit').length, timeout: rows.filter(r => r.timeout).length,
     api_success_rate_pct: Math.round(rows.filter(r => r.http_status === 200).length / rows.length * 10000) / 100,
@@ -175,7 +177,7 @@ function mb(bytes) { return bytes == null ? 'N/A' : (bytes / 1048576).toFixed(1)
 function markdown(result) {
   const lines = [`# Báo cáo kiểm thử tải compact graph Hà Nội`, '', `- Thời gian: ${result.finished_at}`, `- Graph: \`${result.graph.path}\``, `- Graph version: \`${result.graph.version}\``, `- Kích thước dataset: ${(result.graph.size_bytes / 1048576).toFixed(1)} MB`, `- Máy chạy: ${result.environment.platform}, ${result.environment.cpus} logical CPUs, Node ${process.version}, Python ${result.environment.python}`, `- Mỗi mức chạy ít nhất ${result.config.requests_per_level} request và không ít hơn mức đồng thời; timeout: ${result.config.timeout_ms} ms/request.`, '', '## Kết quả tải', '', '| Đồng thời | Request | p50 (ms) | p95 (ms) | p99 (ms) | API 200 | Tìm thấy tuyến | search_limit | Timeout | Tổng thời gian (ms) |', '|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|'];
   for (const x of result.levels) lines.push(`| ${x.concurrency} | ${x.requests} | ${x.p50_ms} | ${x.p95_ms} | ${x.p99_ms} | ${x.api_success_rate_pct}% | ${x.route_found_rate_pct}% | ${x.search_limit} | ${x.timeout} | ${x.wall_time_ms} |`);
-  lines.push('', 'API 200 đo độ ổn định dịch vụ; “Tìm thấy tuyến” chỉ tính trạng thái `found`. `search_limit` được báo riêng, không bị che trong tỷ lệ thành công.', '', '## Bộ nhớ', '', '| Mốc đo | Router RSS (MB) | RAM hệ thống đã dùng (MB) | RAM hệ thống trống (MB) |', '|---|---:|---:|---:|');
+  lines.push('', 'p50/p95/p99 chỉ tính request nhận được HTTP 200; lỗi kết nối và timeout được báo riêng để không làm percentile thấp giả tạo. “Tìm thấy tuyến” chỉ tính trạng thái `found`. `search_limit` được báo riêng, không bị che trong tỷ lệ thành công.', '', '## Bộ nhớ', '', '| Mốc đo | Router RSS (MB) | RAM hệ thống đã dùng (MB) | RAM hệ thống trống (MB) |', '|---|---:|---:|---:|');
   for (const x of result.memory) lines.push(`| ${x.label} | ${mb(x.router_rss_bytes)} | ${mb(x.system_used_bytes)} | ${mb(x.system_free_bytes)} |`);
   const i = result.isolation;
   lines.push('', '## Cô lập trạng thái giữa request', '', `Kết luận: **${i.passed ? 'ĐẠT' : 'KHÔNG ĐẠT'}**`, '', `- Flood overlay khớp ${i.blocked_edges_matched} directed edges; không rò sang request thường: ${i.blocked_edges_isolated ? 'Đạt' : 'Không đạt'}.`, `- Traffic overlay khớp ${i.traffic_multiplier_edges_matched} directed edges; hệ số không rò sang request thường: ${i.traffic_multiplier_isolated ? 'Đạt' : 'Không đạt'}.`, `- Node ảo/partial edge không rò giữa hai endpoint chạy đồng thời: ${i.virtual_nodes_isolated ? 'Đạt' : 'Không đạt'}.`, '', '## Phạm vi kịch bản', '', 'Bộ tải luân phiên ô tô, xe máy, đi bộ; tuyến ngắn và dài; tối ưu khoảng cách và thời gian; không overlay, flood overlay, traffic overlay và cả hai overlay.', '', 'Chi tiết từng request nằm trong `requests.csv`; dữ liệu máy đọc và trạng thái đầy đủ nằm trong `results.json`.');

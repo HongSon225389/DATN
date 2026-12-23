@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { createHash } from "node:crypto";
 import { readFile, rm } from "node:fs/promises";
+import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -31,6 +32,7 @@ let adminToken;
 let userToken;
 let userId;
 let reportFloodEventId;
+let routerHealthServer;
 
 const bearer = (token) => ({ Authorization: `Bearer ${token}` });
 const vietnamDate = (date) => {
@@ -80,6 +82,21 @@ before(async () => {
   process.env.CRAWLER_SCHEDULER_ENABLED = "false";
   await rm(outboxPath, { force: true });
 
+  routerHealthServer = http.createServer((req, res) => {
+    if (req.url === "/api/info") {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ status: "ready", graph: "test" }));
+      return;
+    }
+    res.writeHead(404).end();
+  });
+  await new Promise((resolve, reject) => {
+    routerHealthServer.once("error", reject);
+    routerHealthServer.listen(0, "127.0.0.1", resolve);
+  });
+  const routerAddress = routerHealthServer.address();
+  process.env.ROUTER_BASE_URL = `http://127.0.0.1:${routerAddress.port}`;
+
   const mongoUri = await configuredTestUri();
   if (mongoUri) {
     await mongoose.connect(mongoUri);
@@ -105,7 +122,20 @@ after(async () => {
   if (mongoose.connection.readyState === 1) await mongoose.connection.dropDatabase();
   await mongoose.disconnect();
   await replSet?.stop();
+  await new Promise((resolve) => routerHealthServer?.close(resolve));
   await rm(outboxPath, { force: true });
+});
+
+test("health phân biệt liveness và readiness của MongoDB/router", async () => {
+  const live = await request.get("/api/health/live");
+  assert.equal(live.status, 200);
+  assert.equal(live.body.status, "alive");
+
+  const ready = await request.get("/api/health/ready");
+  assert.equal(ready.status, 200);
+  assert.equal(ready.body.status, "ready");
+  assert.equal(ready.body.dependencies.database, "connected");
+  assert.equal(ready.body.dependencies.router, "ready");
 });
 
 test("đăng ký, JWT, khóa tài khoản và phân quyền admin", async () => {

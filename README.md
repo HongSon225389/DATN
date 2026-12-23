@@ -43,7 +43,7 @@ iHanoi (42 trạm, lượng mưa từng kỳ)
 
 Vùng do luồng này tạo là **vùng nguy cơ ngập dự đoán**, không phải quan trắc độ sâu ngập trực tiếp và không thay thế xác minh hiện trường.
 
-`npm run dev` khởi động router bằng compact graph tại:
+`npm run dev` và `npm start` đọc đường dẫn compact graph từ `ROUTER_COMPACT_PATH` trong `server/.env` (nếu không khai báo thì dùng giá trị mẫu):
 
 ```text
 data/routing-compact-allhanoi/20261210T115104576338Z
@@ -112,7 +112,21 @@ npm run dev
 - API health: `http://localhost:5000/api/health`
 - Router Python: `http://127.0.0.1:8777`
 
-Đường dẫn snapshot/graph runtime được cố định trong `package.json`. Khi tạo compact graph mới, cần cập nhật script `dev` và tài liệu tương ứng.
+## Chạy production/demo ổn định
+
+```powershell
+npm start
+```
+
+`prestart:all` build frontend, sau đó supervisor Node khởi động đúng thứ tự router → API → web. Router phải trả `/api/info` trước khi API được mở; API phải trả `/api/health/ready` trước khi web được mở. Nếu router chết, supervisor tự khởi động lại theo `ROUTER_RESTART_LIMIT`; nếu API hoặc web chết, toàn bộ nhóm tiến trình dừng để process manager/Docker/PM2 khởi động lại sạch.
+
+- Liveness API: `GET /api/health/live` — tiến trình Express còn sống.
+- Readiness API: `GET /api/health/ready` — MongoDB đã kết nối và Python router/compact graph trả lời.
+- Web production preview mặc định: `http://localhost:5173`.
+
+Các biến `ROUTER_COMPACT_PATH`, `ROUTER_PORT`, `WEB_PORT`, `PYTHON_COMMAND` và giới hạn restart nằm trong `server/.env.example`. Khi tạo compact graph mới chỉ cần đổi biến môi trường, không sửa `package.json`.
+
+MongoDB Atlas phải cho phép IP của máy triển khai trong Network Access; nếu Atlas từ chối kết nối, API không đạt readiness và supervisor chủ động không mở web.
 
 ## Crawler tin ngập
 

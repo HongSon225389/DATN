@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            client/package-lock.json
+            server/package-lock.json
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/routing-rules/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm ci --prefix client
+          npm ci --prefix server
+          python -m pip install -r tools/routing-rules/requirements.txt
+
+      - name: Dependency audit
+        run: |
+          npm audit --audit-level=high
+          npm audit --prefix client --audit-level=high
+          npm audit --prefix server --audit-level=high
+
+      - name: Frontend checks
+        run: |
+          npm run lint
+          npm run build
+          npm test --prefix client
+
+      - name: Backend checks
+        run: npm test --prefix server
+
+      - name: Python routing checks
+        env:
+          PYTHONUTF8: "1"
+        run: python -m unittest discover -s tools/routing-rules -p "test_*.py"
+
+      - name: Reject tracked secrets
+        shell: bash
+        run: |
+          if git ls-files | grep -E '(^|/)(\.env$|.*secret.*|.*credential.*|.*\.pem$|.*\.key$)' | grep -vE '\.env\.example$'; then
+            echo "Potential secret file is tracked"
+            exit 1
+          fi
+
+      - name: Check whitespace
+        run: git diff --check

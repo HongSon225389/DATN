@@ -125,6 +125,8 @@ Không cần dùng `npm run dev:car`, `dev:motorcycle` hoặc `dev:walking`. Cù
 
 `dev:legacy` chỉ dành cho graph mở rộng cũ và không phải cấu hình mặc định.
 
+Khi chạy demo/production, dùng `npm start`. Supervisor đọc `ROUTER_COMPACT_PATH` từ `server/.env`, build frontend, chờ router sẵn sàng, chờ API readiness rồi mới mở web. `GET /api/health/live` kiểm tra tiến trình Express; `GET /api/health/ready` chỉ trả 200 khi MongoDB và router đều sẵn sàng. Router được tự khởi động lại có giới hạn nếu tiến trình lỗi.
+
 ## 6. Luồng overlay ngập và tắc nghẽn
 
 ```text

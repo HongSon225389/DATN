@@ -86,7 +86,7 @@ const forgotPassword = async (req, res, next) => {
         },
       },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       },
     ).select("email");
@@ -187,7 +187,7 @@ const resetPassword = async (req, res, next) => {
         },
       },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       },
     ).select("_id");
