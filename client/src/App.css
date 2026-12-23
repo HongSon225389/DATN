@@ -1071,6 +1071,48 @@
 .avoidance-form select,
 .avoidance-form textarea { width: 100%; padding: 10px; border: 1px solid #cfdbe9; border-radius: 8px; font: inherit; }
 .avoidance-form fieldset { display: flex; flex-wrap: wrap; gap: 14px; border: 1px solid #dce5f1; border-radius: 10px; }
+.avoidance-confirm-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 4px;
+  padding: 14px 16px;
+  border: 1px solid #dce5f1;
+  border-radius: 12px;
+  background: #f8fbff;
+}
+.avoidance-confirmation {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  line-height: 1.45;
+}
+.avoidance-save-button {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 210px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 1px solid #1665d8;
+  border-radius: 9px;
+  background: #1665d8;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.avoidance-save-button:hover:not(:disabled) { background: #0f55bb; }
+.avoidance-save-button:disabled {
+  border-color: #cbd5e1;
+  background: #e2e8f0;
+  color: #64748b;
+  cursor: not-allowed;
+}
+@media (max-width: 720px) {
+  .avoidance-confirm-actions { align-items: stretch; flex-direction: column; gap: 12px; }
+  .avoidance-save-button { width: 100%; min-width: 0; }
+}
 
 .account-actions {
   display: flex;
