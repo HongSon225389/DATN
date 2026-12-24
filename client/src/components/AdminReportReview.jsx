@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import adminFloodService from "../services/adminFloodService";
 import floodReportService from "../services/floodReportService";
@@ -42,15 +42,10 @@ export default function AdminReportReview({
     setError(error.message);
   };
 
-  const searchEvents = async () => {
+  const searchEvents = useCallback(async (query = keyword) => {
     if (searching) return;
 
-    const q = keyword.trim();
-
-    if (q.length < 2) {
-      setSearchError("Nhập ít nhất 2 ký tự để tìm điểm ngập");
-      return;
-    }
+    const q = query.trim();
 
     setSearching(true);
     setSearchError("");
@@ -82,7 +77,14 @@ export default function AdminReportReview({
     } finally {
       setSearching(false);
     }
-  };
+  }, [keyword, onUnauthorized, searching, token]);
+
+  useEffect(() => {
+    if (mode !== "approve" || action !== "update") return;
+    searchEvents("");
+    // Danh sách tải ngay khi chọn cập nhật; ô tìm kiếm chỉ dùng để lọc lại.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, action]);
 
   const submit = async (event) => {
     event.preventDefault();
@@ -176,8 +178,8 @@ export default function AdminReportReview({
       <h3>Xử lý báo cáo</h3>
 
       {!mode ? (
-        <div className="admin-form-actions">
-          <button type="button" onClick={() => setMode("approve")}>
+        <div className="report-review-actions">
+          <button className="primary-action-button" type="button" onClick={() => setMode("approve")}>
             Chấp nhận và công bố
           </button>
 
@@ -271,7 +273,7 @@ export default function AdminReportReview({
                         type="button"
                         className="refresh-button"
                         disabled={searching}
-                        onClick={searchEvents}
+                        onClick={() => searchEvents()}
                       >
                         {searching ? "Đang tìm…" : "Tìm"}
                       </button>
@@ -405,11 +407,11 @@ export default function AdminReportReview({
             </p>
           )}
 
-          <div className="admin-form-actions">
+          <div className="report-review-actions">
             <button
               type="submit"
               disabled={loading || searching}
-              className={mode === "reject" ? "danger-button" : ""}
+              className={mode === "reject" ? "danger-button" : "primary-action-button"}
             >
               {loading
                 ? "Đang xử lý…"

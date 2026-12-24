@@ -4,7 +4,6 @@ import adminFloodService from "../services/adminFloodService";
 import AdminFloodEditor from "./AdminFloodEditor";
 import AdminFloodDelete from "./AdminFloodDelete";
 import AdminAvoidancePage from "../pages/AdminAvoidancePage";
-import Pagination from "./Pagination";
 const formatTime = (value) => {
   if (!value) return "Chưa có";
 
@@ -55,7 +54,6 @@ export default function AdminFloodDetails({
 }) {
   const [event, setEvent] = useState(null);
   const [history, setHistory] = useState(null);
-  const [historyPage, setHistoryPage] = useState(1);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -89,7 +87,6 @@ export default function AdminFloodDetails({
           adminFloodService.getObservations({
             id,
             token,
-            page: historyPage,
             signal: controller.signal,
           }),
         ]);
@@ -117,7 +114,7 @@ export default function AdminFloodDetails({
     load();
 
     return () => controller.abort();
-  }, [id, token, historyPage, reloadKey, onUnauthorized]);
+  }, [id, token, reloadKey, onUnauthorized]);
 
   const observation = event?.latestObservation;
 
@@ -160,7 +157,7 @@ export default function AdminFloodDetails({
   return (
     <section className="admin-panel">
       <div className="section-heading">
-        <h2>Chi tiết điểm ngập</h2>
+        <h2>{showAvoidance ? "Quản lý vùng tránh" : editing ? "Cập nhật tình trạng điểm ngập" : deleting ? "Xóa điểm ngập" : "Chi tiết điểm ngập"}</h2>
 
         <button type="button" className="refresh-button" onClick={onClose}>
           Đóng
@@ -245,7 +242,6 @@ export default function AdminFloodDetails({
               onSaved={(message) => {
                 setEditing(false);
                 setSaveMessage(message);
-                setHistoryPage(1);
                 setReloadKey((value) => value + 1);
               }}
             />
@@ -311,6 +307,7 @@ export default function AdminFloodDetails({
             <AdminAvoidancePage key={`${event.id}-${event.revision}`} initialEvent={event} embedded />
           )}
 
+          {!editing && !deleting && !showAvoidance && <>
           <dl className="event-details">
             <div>
               <dt>Địa chỉ</dt>
@@ -413,14 +410,7 @@ export default function AdminFloodDetails({
             {history?.data.length === 0 && <p>Chưa có lịch sử.</p>}
           </div>
 
-          {history && (
-            <Pagination
-              page={historyPage}
-              totalPages={history.pagination.totalPages}
-              disabled={editing || publishing}
-              onPageChange={setHistoryPage}
-            />
-          )}
+          </>}
         </>
       )}
     </section>

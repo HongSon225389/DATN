@@ -10,5 +10,6 @@ const request = async (path, { token, signal, method = "GET", data }) => {
 export default {
   list: ({ eventId, token, signal }) => request(`?eventId=${encodeURIComponent(eventId)}`, { token, signal }),
   create: ({ token, data }) => request("", { token, method: "POST", data }),
+  update: ({ id, token, data }) => request(`/${encodeURIComponent(id)}`, { token, method: "PATCH", data }),
   end: ({ id, revision, token }) => request(`/${encodeURIComponent(id)}/end`, { token, method: "POST", data: { revision } }),
 };

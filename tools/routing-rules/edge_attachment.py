@@ -68,12 +68,10 @@ def route_edges(router,start,end,weight='distance',mode='strict',max_snap_m=100,
             raise ValueError('Đoạn đường đã chọn không hợp lệ trong bán kính nối')
         return cs[0] if cs else None
     a,b=choose(ca,start_edge),choose(cb,end_edge)
-    # For automatically selected endpoints, choose the nearest geometrically
-    # ranked pair that can actually share a route component.  This prevents a
-    # lake/campus centroid from attaching to an isolated internal service way.
-    pairs=compatible_pairs(router,ca,cb,weight)
-    if not start_edge and not end_edge and pairs:
-        _,_,a,b=pairs[0]
+    # Keep automatic attachment faithful to the point selected by the user:
+    # always use the nearest eligible perpendicular projection. If that road
+    # cannot reach the other endpoint, report no_route instead of silently
+    # moving either endpoint to a farther road.
     if a is None or b is None:
         return {'state':'snap_not_found','route':None,'mode':mode,'coverage_complete':router.g['strict_coverage_complete'],'attachment_method':'edge_projection','start_candidates':ca[:8],'end_candidates':cb[:8]}
     blocked=set(blocked_edge_ids or [])
@@ -142,16 +140,4 @@ def route_edges(router,start,end,weight='distance',mode='strict',max_snap_m=100,
     r['traffic_adjusted']=bool(applied) and weight=='time'
     r['warnings']=[w for w in r.get('warnings',[]) if not w.startswith(('Node snapping','Not shortest over'))]+['Endpoint projected perpendicularly to a nearby eligible road segment','Off-road access connector is visual only and excluded from route cost']
     if r['state']=='same_snapped_node':r['state']='same_attachment'
-    if r['state']=='no_route' and not start_edge and not end_edge:
-        pairs=compatible_pairs(router,ca,cb,weight)
-        attempts=[{'start_edge':a['edge_id'],'end_edge':b['edge_id'],'state':r['state']}]
-        for _,_,start_candidate,end_candidate in pairs:
-            if start_candidate['edge_id']==a['edge_id'] and end_candidate['edge_id']==b['edge_id']:continue
-            alternative=route_edges(router,start,end,weight,mode,max_snap_m,max_states,max_seconds,start_candidate['edge_id'],end_candidate['edge_id'],blocked_edge_ids,edge_time_multipliers,(ca,cb))
-            attempts.append({'start_edge':start_candidate['edge_id'],'end_edge':end_candidate['edge_id'],'state':alternative['state']})
-            if alternative['state']=='found':
-                alternative['attachment_attempts']=attempts
-                return alternative
-            if len(attempts)>=8:break
-        r['attachment_attempts']=attempts
     return r

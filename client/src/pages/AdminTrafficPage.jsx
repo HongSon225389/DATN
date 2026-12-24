@@ -8,7 +8,7 @@ import {
   useMap,
   useMapEvents,
 } from "react-leaflet";
-import { useLocation, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import { useAuth } from "../contexts/authContextValue";
 import adminTrafficService from "../services/adminTrafficService";
 import Pagination from "../components/Pagination";
@@ -21,14 +21,13 @@ const localInput = (date) => {
   return value.toISOString().slice(0, 16);
 };
 
-const emptyForm = (source) => ({
-  title: source?.title || "",
-  description: source?.summary || "",
+const emptyForm = () => ({
+  title: "",
+  description: "",
   timeMultiplier: 5,
   severity: "congested",
   direction: "both",
-  evidence: source ? `Nguồn: ${source.url}` : "",
-  sourceArticleId: source?.id || null,
+  evidence: "",
   validFrom: localInput(new Date()),
   validUntil: localInput(Date.now() + 6 * 3600000),
   publish: true,
@@ -85,9 +84,7 @@ function MapFocus({ points }) {
 
 export default function AdminTrafficPage({ showForm = true, showList = true, embedded = false }) {
   const { token } = useAuth();
-  const location = useLocation();
   const navigate = useNavigate();
-  const sourceArticle = location.state?.sourceArticle || null;
   const [result, setResult] = useState(null);
   const [keyword, setKeyword] = useState("");
   const [filters, setFilters] = useState({ q: "", published: "", severity: "", page: 1, limit: 10 });
@@ -96,7 +93,7 @@ export default function AdminTrafficPage({ showForm = true, showList = true, emb
   const [loadingList, setLoadingList] = useState(showList);
   const [points, setPoints] = useState([]);
   const [corridorWidth, setCorridorWidth] = useState(25);
-  const [form, setForm] = useState(() => emptyForm(sourceArticle));
+  const [form, setForm] = useState(() => emptyForm());
   const [editing, setEditing] = useState(null);
   const lengthMeters = useMemo(() => segmentLength(points), [points]);
 
@@ -130,17 +127,21 @@ export default function AdminTrafficPage({ showForm = true, showList = true, emb
   };
 
   const reset = () => {
-    setForm(emptyForm(sourceArticle)); setPoints([]); setCorridorWidth(25); setEditing(null);
+    setForm(emptyForm()); setPoints([]); setCorridorWidth(25); setEditing(null);
   };
 
   const startEdit = (item) => {
+    if (item.endedAt) {
+      setMessage("Sự kiện đã kết thúc nên không thể sửa. Hãy tạo sự kiện mới nếu tắc nghẽn xuất hiện lại.");
+      return;
+    }
     setEditing(item);
     setPoints(item.location.coordinates);
     setCorridorWidth(item.corridorWidthMeters);
     setForm({
       title: item.title, description: item.description || "", timeMultiplier: item.timeMultiplier,
       severity: item.severity, direction: item.direction, evidence: item.evidence,
-      sourceArticleId: item.sourceArticleId || null, validFrom: localInput(item.validFrom),
+      validFrom: localInput(item.validFrom),
       validUntil: localInput(item.validUntil), publish: item.isPublished,
     });
     window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
@@ -280,7 +281,7 @@ export default function AdminTrafficPage({ showForm = true, showList = true, emb
       </div>
       {message && <p className="form-message" role="status">{message}</p>}
       <p className="result-count">Tổng cộng: <strong>{pagination?.total || 0}</strong> đoạn tắc nghẽn</p>
-      {loadingList ? <div className="list-loading">Đang tải dữ liệu…</div> : <div className="admin-table-wrapper"><table className="admin-table"><thead><tr><th>Đoạn tắc</th><th>Mức độ</th><th>Hệ số</th><th>Hiệu lực</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>{items.map((item) => <tr key={item.id}><td><strong>{item.title}</strong><small>{item.description}</small></td><td>{item.severity === "severe" ? "Nghiêm trọng" : item.severity === "slow" ? "Đi chậm" : "Ùn tắc"}</td><td><span className="multiplier-badge">×{item.timeMultiplier}</span></td><td>{new Date(item.validUntil).toLocaleString("vi-VN")}</td><td><span className={`status-badge ${item.endedAt ? "ended" : item.isPublished ? "published" : "draft"}`}>{item.endedAt ? "Đã kết thúc" : item.isPublished ? "Đã đăng" : "Nháp"}</span></td><td><div className="admin-actions"><button type="button" onClick={() => startEdit(item)}>Sửa</button>{!item.isPublished && !item.endedAt && <button type="button" onClick={() => act("publish", item)}>Đăng</button>}{item.isPublished && !item.endedAt && <button type="button" onClick={() => act("end", item)}>Kết thúc</button>}<button type="button" className="delete-button" onClick={() => act("delete", item)}>Xóa</button></div></td></tr>)}</tbody></table>{!items.length && <div className="empty-state">Không tìm thấy đoạn tắc nghẽn phù hợp.</div>}</div>}
+      {loadingList ? <div className="list-loading">Đang tải dữ liệu…</div> : <div className="admin-table-wrapper"><table className="admin-table"><thead><tr><th>Đoạn tắc</th><th>Mức độ</th><th>Hệ số</th><th>Hiệu lực</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>{items.map((item) => <tr key={item.id}><td><strong>{item.title}</strong><small>{item.description}</small></td><td>{item.severity === "severe" ? "Nghiêm trọng" : item.severity === "slow" ? "Đi chậm" : "Ùn tắc"}</td><td><span className="multiplier-badge">×{item.timeMultiplier}</span></td><td>{new Date(item.validUntil).toLocaleString("vi-VN")}</td><td><span className={`status-badge ${item.endedAt ? "ended" : item.isPublished ? "published" : "draft"}`}>{item.endedAt ? "Đã kết thúc" : item.isPublished ? "Đã đăng" : "Nháp"}</span></td><td><div className="admin-actions">{!item.endedAt && <button type="button" onClick={() => startEdit(item)}>Sửa</button>}{!item.isPublished && !item.endedAt && <button type="button" onClick={() => act("publish", item)}>Đăng</button>}{item.isPublished && !item.endedAt && <button type="button" onClick={() => act("end", item)}>Kết thúc</button>}<button type="button" className="delete-button" onClick={() => act("delete", item)}>Xóa</button></div></td></tr>)}</tbody></table>{!items.length && <div className="empty-state">Không tìm thấy đoạn tắc nghẽn phù hợp.</div>}</div>}
       {pagination && <Pagination page={pagination.page} totalPages={pagination.pages} disabled={loadingList} onPageChange={(page) => setFilters((current) => ({ ...current, page }))} />}
     </section>}
 

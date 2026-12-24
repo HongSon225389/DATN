@@ -391,6 +391,12 @@ test("tạo, sửa, công bố, kết thúc và xóa mềm TrafficEvent", async 
   event = await TrafficEvent.findById(id);
   assert.equal((await request.post(`/api/admin/traffic-events/${id}/end`).set(bearer(adminToken)).send({ revision: event.revision })).status, 200);
   event = await TrafficEvent.findById(id);
+  const editEnded = await request.patch(`/api/admin/traffic-events/${id}`).set(bearer(adminToken)).send({
+    ...base, revision: event.revision, title: "Không được sửa sự kiện đã kết thúc",
+  });
+  assert.equal(editEnded.status, 409);
+  const republishEnded = await request.post(`/api/admin/traffic-events/${id}/publish`).set(bearer(adminToken)).send({ revision: event.revision });
+  assert.equal(republishEnded.status, 409);
   assert.equal((await request.delete(`/api/admin/traffic-events/${id}`).set(bearer(adminToken)).send({ revision: event.revision, reason: "Dọn test" })).status, 200);
   event = await TrafficEvent.findById(id);
   assert.equal(event.isDeleted, true);

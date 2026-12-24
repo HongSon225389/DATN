@@ -93,8 +93,6 @@ const sourceArticleSchema = new mongoose.Schema(
         "risk_warning",
         "recession_report",
         "mixed",
-        "traffic_report",
-        "traffic_analysis",
         "unknown",
       ],
       default: "unknown",

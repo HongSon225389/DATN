@@ -86,7 +86,7 @@ Crawler bài báo chạy định kỳ mặc định mỗi 30 phút khi backend h
 
 ## Các collection MongoDB chính
 
-- `sourceArticles`: bài nguồn ngập/tắc nghẽn, trạng thái xử lý và trạng thái kiểm duyệt.
+- `sourceArticles`: bài nguồn ngập/cảnh báo ngập, trạng thái xử lý và trạng thái kiểm duyệt. Tắc nghẽn không lấy từ crawler mà do admin tự tạo và xác minh.
 - `floodEvents`: sự kiện/địa điểm ngập do quản trị quản lý.
 - `floodObservations`: lịch sử quan sát và trạng thái ngập/rút của sự kiện.
 - `routingAvoidances`: polygon tránh ngập được duyệt, theo phương tiện và thời hạn rà soát.

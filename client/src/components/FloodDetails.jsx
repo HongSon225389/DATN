@@ -1,3 +1,32 @@
+import { useEffect, useState } from "react";
+
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api").replace(/\/+$/, "");
+
+function FloodEvidenceImage({ eventId, index }) {
+  const [url, setUrl] = useState("");
+  useEffect(() => {
+    const controller = new AbortController();
+    let objectUrl;
+    fetch(`${API_BASE_URL}/flood-events/${encodeURIComponent(eventId)}/images/${index}`, { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error("image");
+        return response.blob();
+      })
+      .then((blob) => {
+        if (!controller.signal.aborted) {
+          objectUrl = URL.createObjectURL(blob);
+          setUrl(objectUrl);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      controller.abort();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [eventId, index]);
+  return url ? <img className="flood-evidence-image" src={url} alt={`Ảnh hiện trường đã duyệt ${index + 1}`} /> : null;
+}
+
 const formatDateTime = (value) => {
   if (!value) return "Chưa rõ";
 
@@ -99,6 +128,17 @@ export default function FloodDetails({ event, onClose }) {
           </dd>
         </div>
       </dl>
+
+      {event.evidenceImages?.length > 0 && (
+        <div className="flood-evidence">
+          <h4>Ảnh hiện trường đã được duyệt</h4>
+          <div className="flood-evidence-grid">
+            {event.evidenceImages.map((image) => (
+              <FloodEvidenceImage key={image.index} eventId={event.id} index={image.index} />
+            ))}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

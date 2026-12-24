@@ -19,7 +19,6 @@ export default function AdminSourceArticlesPage() {
   const [filters, setFilters] = useState({
     q: "",
     status: "pending",
-    type: "",
     page: 1,
   });
   const [result, setResult] = useState(null);
@@ -48,13 +47,8 @@ export default function AdminSourceArticlesPage() {
   }, [filters, token, reloadKey, unauthorized]);
 
   const review = async (article, status, note = "") => {
-    const trafficArticle = String(article.informationType || "").startsWith(
-      "traffic_",
-    );
     const reviewNote = status === "accepted"
-      ? trafficArticle
-        ? "Đã kiểm tra nguồn; tiếp tục xác định đoạn đường trước khi tạo tắc nghẽn"
-        : "Đã kiểm tra nguồn; tiếp tục xác định tọa độ trước khi tạo điểm ngập"
+      ? "Đã kiểm tra nguồn; tiếp tục xác định tọa độ trước khi tạo điểm ngập"
       : note.trim();
     if (status === "rejected" && !reviewNote) return;
     setError("");
@@ -68,11 +62,8 @@ export default function AdminSourceArticlesPage() {
         note: reviewNote,
       });
       if (status === "accepted") {
-        navigate(`/admin/events/new?type=${trafficArticle ? "traffic" : "flood"}`, {
-          state: {
-            sourceArticle: response.data,
-            eventType: trafficArticle ? "traffic" : "flood",
-          },
+        navigate("/admin/events/new?type=flood", {
+          state: { sourceArticle: response.data, eventType: "flood" },
         });
         return;
       }
@@ -90,15 +81,8 @@ export default function AdminSourceArticlesPage() {
   };
 
   const openRejectForm = (article) => {
-    const trafficArticle = String(article.informationType || "").startsWith(
-      "traffic_",
-    );
     setRejectTarget(article);
-    setRejectNote(
-      trafficArticle
-        ? "Không đủ căn cứ xác định đoạn tắc nghẽn tại Hà Nội"
-        : "Không đủ căn cứ xác định điểm ngập tại Hà Nội",
-    );
+    setRejectNote("Không đủ căn cứ xác định điểm ngập tại Hà Nội");
   };
 
   const pagination = result?.pagination;
@@ -106,9 +90,9 @@ export default function AdminSourceArticlesPage() {
     <main className="admin-page">
       <header className="admin-heading">
         <div>
-          <h1>Bài crawler giao thông Hà Nội</h1>
+          <h1>Bài crawler ngập lụt Hà Nội</h1>
           <p>
-            Duyệt nguồn trước khi tạo điểm ngập hoặc đoạn tắc nghẽn. Bài crawler
+            Duyệt nguồn trước khi tạo điểm ngập. Bài crawler
             không tự công khai và chưa ảnh hưởng đến kết quả tìm đường.
           </p>
         </div>
@@ -150,25 +134,6 @@ export default function AdminSourceArticlesPage() {
         </form>
 
         <div className="admin-filters">
-          <label>
-            Phân loại
-            <select
-              value={filters.type}
-              onChange={(event) => {
-                setLoading(true);
-                setError("");
-                setFilters((previous) => ({
-                  ...previous,
-                  type: event.target.value,
-                  page: 1,
-                }));
-              }}
-            >
-              <option value="">Tất cả</option>
-              <option value="flood">Ngập lụt</option>
-              <option value="traffic">Tắc nghẽn</option>
-            </select>
-          </label>
           <label>
             Trạng thái
             <select
@@ -223,7 +188,6 @@ export default function AdminSourceArticlesPage() {
                   <thead>
                     <tr>
                       <th>Bài nguồn</th>
-                      <th>Phân loại</th>
                       <th>Gợi ý địa điểm</th>
                       <th>Trạng thái</th>
                       <th>Thao tác</th>
@@ -236,9 +200,6 @@ export default function AdminSourceArticlesPage() {
                       )
                         ? article.suggestedLocations
                         : [];
-                      const trafficArticle = String(
-                        article.informationType || "",
-                      ).startsWith("traffic_");
                       return (
                         <tr key={article.id}>
                           <td>
@@ -258,9 +219,6 @@ export default function AdminSourceArticlesPage() {
                             >
                               Mở bài gốc
                             </a>
-                          </td>
-                          <td>
-                            {trafficArticle ? "Tắc nghẽn" : "Ngập lụt"}
                           </td>
                           <td>
                             {suggestedLocations.length ? (
@@ -297,17 +255,13 @@ export default function AdminSourceArticlesPage() {
                               {article.reviewStatus === "accepted" && (
                                 <Link
                                   className="refresh-button"
-                                  to={`/admin/events/new?type=${trafficArticle ? "traffic" : "flood"}`}
+                                  to="/admin/events/new?type=flood"
                                   state={{
                                     sourceArticle: article,
-                                    eventType: trafficArticle
-                                      ? "traffic"
-                                      : "flood",
+                                    eventType: "flood",
                                   }}
                                 >
-                                  {trafficArticle
-                                    ? "Tạo đoạn tắc nghẽn"
-                                    : "Tạo điểm ngập nháp"}
+                                  Tạo điểm ngập nháp
                                 </Link>
                               )}
                             </div>

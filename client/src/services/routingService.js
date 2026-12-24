@@ -34,7 +34,7 @@ const findRoute = async ({
     end: end.join(","),
     weight,
     mode: "strict",
-    max_snap: "300",
+    max_snap: "100",
     avoid_flood: avoidFlood ? "true" : "false",
     use_traffic: useTraffic ? "true" : "false",
   });

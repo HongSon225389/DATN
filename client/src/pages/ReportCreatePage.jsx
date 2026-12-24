@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 import { useAuth } from "../contexts/authContextValue";
 import LocationPicker from "../components/LocationPicker";
@@ -24,6 +24,7 @@ const toLocalDateTime = (value) => {
 export default function ReportCreatePage({ initialReport = null }) {
   const editing = Boolean(initialReport);
   const { token, logout } = useAuth();
+  const navigate = useNavigate();
 
   const submitting = useRef(false);
   const fileInputRef = useRef(null);
@@ -251,25 +252,20 @@ export default function ReportCreatePage({ initialReport = null }) {
 
   if (created) {
     return (
-      <main className="auth-page">
-        <section className="auth-card">
-          <h1>{editing ? "Đã gửi lại báo cáo" : "Đã gửi báo cáo"}</h1>
+      <main className="report-success-page">
+        <section className="report-success-card" role="dialog" aria-modal="true" aria-labelledby="report-success-title">
+          <button className="report-success-close" type="button" aria-label="Đóng thông báo" onClick={() => navigate("/reports")}>×</button>
+          <h1 id="report-success-title">{editing ? "Đã gửi lại báo cáo" : "Đã gửi báo cáo"}</h1>
 
           <p className="success-message" role="status">
             Thông tin đang chờ admin xác minh, chưa được đăng lên bản đồ.
           </p>
 
-          <p>Mã báo cáo: {created.id}</p>
-
-          <p>
-            <Link to={`/reports/${created.id}`}>Xem báo cáo</Link>
-          </p>
-
-          <p>
-            <Link to="/reports">Báo cáo của tôi</Link>
-          </p>
-
-          <Link to="/">Về bản đồ</Link>
+          <p className="report-success-code">Mã báo cáo: <strong>{created.id}</strong></p>
+          <div className="report-success-actions">
+            <Link className="primary-link-button" to={`/reports/${created.id}`}>Xem báo cáo vừa gửi</Link>
+            <button type="button" className="refresh-button" onClick={() => navigate("/reports")}>Đóng</button>
+          </div>
         </section>
       </main>
     );
@@ -374,6 +370,7 @@ export default function ReportCreatePage({ initialReport = null }) {
             {editing ? "Thay ảnh hiện trường" : "Ảnh hiện trường *"}
           </label>
 
+          <div className="report-file-picker">
           <input
             ref={fileInputRef}
             id="report-images"
@@ -383,6 +380,11 @@ export default function ReportCreatePage({ initialReport = null }) {
             required={!editing || oldImages.length === 0}
             onChange={selectFiles}
           />
+          <label htmlFor="report-images" className="report-file-button">Chọn từ 1 đến 3 ảnh</label>
+          <span className="report-file-summary">
+            {files.length ? `Đã chọn ${files.length} ảnh` : editing && oldImages.length ? "Đang giữ ảnh hiện tại" : "Chưa chọn ảnh"}
+          </span>
+          </div>
 
           <p className="field-help">
             Từ 1 đến 3 ảnh JPEG, PNG hoặc WebP. Mỗi ảnh tối đa 5 MB.

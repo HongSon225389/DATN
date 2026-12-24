@@ -2,6 +2,8 @@ import mongoose from "mongoose";
 
 import FloodEvent from "../models/FloodEvent.js";
 import FloodObservation from "../models/FloodObservation.js";
+import FloodReport from "../models/FloodReport.js";
+import getCloudinary from "../config/cloudinary.js";
 
 const RECEDED_VISIBLE_MS = 24 * 60 * 60 * 1000;
 
@@ -61,6 +63,7 @@ const buildPublicPipeline = ({ mode, id, now }) => {
               depthMinCm: 1,
               depthMaxCm: 1,
               sourceType: 1,
+              reportId: 1,
               publishedAt: 1,
             },
           },
@@ -71,6 +74,28 @@ const buildPublicPipeline = ({ mode, id, now }) => {
 
     {
       $unwind: "$publicObservation",
+    },
+
+    {
+      $lookup: {
+        from: FloodReport.collection.name,
+        let: { reportId: "$publicObservation.reportId", eventId: "$_id" },
+        pipeline: [
+          {
+            $match: {
+              $expr: {
+                $and: [
+                  { $eq: ["$_id", "$$reportId"] },
+                  { $eq: ["$floodEventId", "$$eventId"] },
+                ],
+              },
+              status: "approved",
+            },
+          },
+          { $project: { "images.width": 1, "images.height": 1 } },
+        ],
+        as: "publicEvidence",
+      },
     },
 
     {
@@ -133,6 +158,7 @@ const buildPublicPipeline = ({ mode, id, now }) => {
         publishedAt: 1,
         lastStatusPublishedAt: 1,
         publicObservation: 1,
+        publicEvidence: 1,
       },
     },
   ];
@@ -161,7 +187,69 @@ const formatFloodEvent = (event) => {
       sourceType: observation.sourceType,
       publishedAt: observation.publishedAt,
     },
+    evidenceImages: (event.publicEvidence?.[0]?.images ?? []).map((image, index) => ({
+      index,
+      width: image.width,
+      height: image.height,
+    })),
   };
+};
+
+// GET /api/flood-events/:id/images/:index
+const getFloodEventImage = async (req, res, next) => {
+  try {
+    const { id, index } = req.params;
+    if (!mongoose.isObjectIdOrHexString(id) || !/^[0-2]$/.test(index)) {
+      return res.status(400).json({ message: "Thông tin ảnh không hợp lệ" });
+    }
+
+    const [event] = await FloodEvent.aggregate([
+      ...buildPublicPipeline({ id, now: new Date() }),
+      { $limit: 1 },
+    ]);
+    const reportId = event?.publicObservation?.reportId;
+    if (!reportId) {
+      return res.status(404).json({ message: "Điểm ngập không có ảnh hiện trường đã duyệt" });
+    }
+
+    const report = await FloodReport.findOne({
+      _id: reportId,
+      floodEventId: event._id,
+      status: "approved",
+    }).select("images").lean();
+    const image = report?.images?.[Number(index)];
+    if (!image) return res.status(404).json({ message: "Không tìm thấy ảnh" });
+
+    const downloadUrl = getCloudinary().utils.private_download_url(
+      image.storageKey,
+      "webp",
+      {
+        resource_type: "image",
+        type: "authenticated",
+        expires_at: Math.floor(Date.now() / 1000) + 60,
+      },
+    );
+    const upstream = await fetch(downloadUrl, {
+      signal: AbortSignal.timeout(15000),
+      redirect: "error",
+    });
+    if (!upstream.ok) {
+      return res.status(502).json({ message: "Chưa tải được ảnh hiện trường" });
+    }
+
+    res.set({
+      "Content-Type": "image/webp",
+      "Cache-Control": "public, max-age=300",
+      "X-Content-Type-Options": "nosniff",
+      "Content-Disposition": 'inline; filename="flood-evidence.webp"',
+    });
+    return res.status(200).send(Buffer.from(await upstream.arrayBuffer()));
+  } catch (error) {
+    if (error.name === "TimeoutError") {
+      return res.status(504).json({ message: "Tải ảnh quá thời gian" });
+    }
+    return next(error);
+  }
 };
 
 // GET /api/flood-events
@@ -234,4 +322,5 @@ const getFloodEventById = async (req, res, next) => {
 export default {
   getFloodEvents,
   getFloodEventById,
+  getFloodEventImage,
 };

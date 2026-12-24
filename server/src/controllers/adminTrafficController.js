@@ -1,6 +1,5 @@
 import mongoose from "mongoose";
 import TrafficEvent from "../models/TrafficEvent.js";
-import SourceArticle from "../models/SourceArticle.js";
 
 const bad = (res, message) => res.status(400).json({ message });
 const serialize = (value) => {
@@ -22,7 +21,6 @@ const parse = (body = {}) => ({
   validFrom: new Date(body.validFrom),
   validUntil: new Date(body.validUntil),
   evidence: String(body.evidence || "").trim(),
-  sourceArticleId: body.sourceArticleId || null,
 });
 
 const validate = async (data, res) => {
@@ -35,10 +33,6 @@ const validate = async (data, res) => {
   if (!data.vehicleTypes.length || !data.vehicleTypes.every((v) => ["car", "motorcycle", "walking"].includes(v))) return bad(res, "Phương tiện không hợp lệ");
   if (Number.isNaN(data.validFrom.getTime()) || Number.isNaN(data.validUntil.getTime()) || data.validUntil <= data.validFrom) return bad(res, "Khoảng thời gian hiệu lực không hợp lệ");
   if (!data.evidence) return bad(res, "Cần nhập căn cứ xác nhận tắc nghẽn");
-  if (data.sourceArticleId) {
-    if (!mongoose.isObjectIdOrHexString(data.sourceArticleId)) return bad(res, "Mã bài nguồn không hợp lệ");
-    if (!(await SourceArticle.exists({ _id: data.sourceArticleId }))) return res.status(404).json({ message: "Không tìm thấy bài nguồn" });
-  }
   return null;
 };
 
@@ -49,7 +43,7 @@ const apply = (event, data, userId) => {
     corridorWidthMeters: data.corridorWidthMeters, direction: data.direction,
     timeMultiplier: data.timeMultiplier, severity: data.severity,
     vehicleTypes: data.vehicleTypes, validFrom: data.validFrom, validUntil: data.validUntil,
-    evidence: data.evidence, sourceArticleId: data.sourceArticleId, updatedBy: userId,
+    evidence: data.evidence, updatedBy: userId,
   });
 };
 
@@ -95,6 +89,7 @@ const update = async (req, res, next) => {
     if (!mongoose.isObjectIdOrHexString(req.params.id) || !Number.isInteger(req.body?.revision)) return bad(res, "Mã hoặc phiên bản không hợp lệ");
     const event = await findActive(req.params.id); if (!event) return res.status(404).json({ message: "Không tìm thấy đoạn tắc nghẽn" });
     if (event.revision !== req.body.revision) return res.status(409).json({ message: "Dữ liệu đã thay đổi, vui lòng tải lại" });
+    if (event.endedAt) return res.status(409).json({ message: "Sự kiện đã kết thúc nên không thể sửa. Hãy tạo sự kiện mới nếu tắc nghẽn xuất hiện lại." });
     const data = parse(req.body); const invalid = await validate(data, res); if (invalid) return invalid;
     apply(event, data, req.user._id); await event.save();
     return res.json({ message: "Đã cập nhật đoạn tắc nghẽn", data: serialize(event) });
@@ -106,6 +101,7 @@ const changeState = (action) => async (req, res, next) => {
     if (!mongoose.isObjectIdOrHexString(req.params.id) || !Number.isInteger(req.body?.revision)) return bad(res, "Mã hoặc phiên bản không hợp lệ");
     const event = await findActive(req.params.id); if (!event) return res.status(404).json({ message: "Không tìm thấy đoạn tắc nghẽn" });
     if (event.revision !== req.body.revision) return res.status(409).json({ message: "Dữ liệu đã thay đổi, vui lòng tải lại" });
+    if (event.endedAt && action !== "remove") return res.status(409).json({ message: "Sự kiện đã kết thúc. Hãy tạo sự kiện mới nếu tắc nghẽn xuất hiện lại." });
     if (action === "publish") { event.isPublished = true; event.endedAt = null; event.publishedAt = new Date(); }
     if (action === "end") { event.endedAt = new Date(); event.isPublished = false; }
     if (action === "remove") { event.isDeleted = true; event.deletedAt = new Date(); event.deletedBy = req.user._id; event.deleteReason = String(req.body.reason || "").trim(); event.isPublished = false; }

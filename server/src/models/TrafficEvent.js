@@ -28,7 +28,6 @@ const trafficEventSchema = new mongoose.Schema({
   validUntil: { type: Date, required: true },
   isPublished: { type: Boolean, default: false },
   publishedAt: { type: Date, default: null },
-  sourceArticleId: { type: mongoose.Schema.Types.ObjectId, ref: "SourceArticle", default: null },
   evidence: { type: String, required: true, trim: true, maxlength: 2000 },
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
   updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },

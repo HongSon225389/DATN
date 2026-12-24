@@ -182,7 +182,9 @@ export default function ReportListPage({ admin = false }) {
                   <article className="observation-item" key={report.id}>
                     <div className="history-heading">
                       <strong>{report.address}</strong>
-                      <span>{labels[report.status] || "Chưa rõ"}</span>
+                      <span className={`report-status report-status-${report.status}`}>
+                        {labels[report.status] || "Chưa rõ"}
+                      </span>
                     </div>
 
                     <p>{report.description}</p>

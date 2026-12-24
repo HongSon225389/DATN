@@ -44,7 +44,7 @@ class EdgeAttachmentTests(unittest.TestCase):
  def test_terminal_ports_do_not_reconnect(self):
   self.g['nodes']['n2']['terminal_port']=True
   self.assertEqual(self.runroute(self.point(2),self.point(3))['state'],'snap_not_found')
- def test_area_centroid_projects_to_connected_public_road_not_internal_service(self):
+ def test_area_centroid_ignores_ineligible_internal_service_road(self):
   self.g=self.f.graph([(10,1,2,10,10),(20,2,3,10,10),(30,4,5,10,10)])
   self.g['edges']['10']['highway']='primary';self.g['edges']['10']['name']='Public road'
   self.g['edges']['20']['highway']='primary';self.g['edges']['20']['name']='Public road'

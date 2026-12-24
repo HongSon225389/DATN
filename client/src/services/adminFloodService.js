@@ -49,9 +49,9 @@ const getFloodEventById = ({ id, token, signal }) => {
   });
 };
 
-const getObservations = ({ id, token, signal, page = 1 }) => {
+const getObservations = ({ id, token, signal }) => {
   return request(
-    `/admin/flood-events/${encodeURIComponent(id)}/observations?page=${page}&limit=10`,
+    `/admin/flood-events/${encodeURIComponent(id)}/observations?page=1&limit=100`,
     { token, signal },
   );
 };

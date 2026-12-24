@@ -33,6 +33,7 @@ export default function AdminAvoidancePage({ initialEvent = null, embedded = fal
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const [editingArea, setEditingArea] = useState(null);
 
   const handleError = useCallback((requestError) => {
     if ([401, 403].includes(requestError.status)) logout();
@@ -64,13 +65,15 @@ export default function AdminAvoidancePage({ initialEvent = null, embedded = fal
     if (!selected || vertices.length < 3 || !confirmed || drawing || !profiles.length) { setError("Hoàn tất vùng ít nhất 3 đỉnh, chọn phương tiện và xác nhận trước khi lưu"); return; }
     pending.current = true; setBusy(true); setError(""); setMessage("");
     try {
-      await adminAvoidanceService.create({ token, data: { floodEventId: selected.id, eventRevision: selected.revision, vertices, hours, reason: reason.trim(), vehicleTypes: profiles } });
+      const data = { vertices, hours, reason: reason.trim(), vehicleTypes: profiles };
+      if (editingArea) await adminAvoidanceService.update({ id: editingArea.id, token, data: { ...data, revision: editingArea.revision } });
+      else await adminAvoidanceService.create({ token, data: { ...data, floodEventId: selected.id, eventRevision: selected.revision } });
       navigate("/admin/events?type=flood", {
         replace: true,
         state: {
           eventType: "flood",
           resetSelection: true,
-          successMessage: "Đã lưu và bật vùng tránh. Các yêu cầu tìm đường mới sẽ sử dụng vùng này.",
+          successMessage: editingArea ? "Đã cập nhật vùng tránh; polygon cũ đã được thay thế." : "Đã lưu và bật vùng tránh. Các yêu cầu tìm đường mới sẽ sử dụng vùng này.",
         },
       });
     } catch (requestError) { handleError(requestError); }
@@ -85,6 +88,16 @@ export default function AdminAvoidancePage({ initialEvent = null, embedded = fal
   };
 
   const positions = vertices.map(([lng, lat]) => [lat, lng]);
+  const editArea = (area) => {
+    const ring = area.geometry.coordinates[0] || [];
+    const closed = ring.length > 1 && ring[0][0] === ring.at(-1)[0] && ring[0][1] === ring.at(-1)[1];
+    setEditingArea(area);
+    setVertices(closed ? ring.slice(0, -1) : ring);
+    setProfiles(area.vehicleTypes || []);
+    setReason(area.reason || "");
+    setHours(24);
+    setDrawing(false); setConfirmed(false); setError("");
+  };
   const toggleProfile = (profile) => setProfiles((current) => current.includes(profile) ? current.filter((item) => item !== profile) : [...current, profile]);
 
   const Wrapper = embedded ? "div" : "main";
@@ -100,6 +113,11 @@ export default function AdminAvoidancePage({ initialEvent = null, embedded = fal
 
     {selected && <section className="admin-panel">
       <h2>{selected.title}</h2>
+      {areas.length > 0 && <div className="avoidance-managed-top">
+        <h3>Vùng tránh đang hoạt động</h3>
+        {areas.map((area) => { const expired = new Date(area.reviewAt) <= new Date(); return <div className="location-card avoidance-managed-card" key={area.id}><p>{area.reason}</p><p>Phương tiện: {area.vehicleTypes?.join(", ")}</p><p>{expired ? "Đã tự ngừng áp dụng từ" : "Tự ngừng áp dụng lúc"}: {new Date(area.reviewAt).toLocaleString("vi-VN")}</p>{expired && <p className="field-help">Vùng vẫn được giữ lại để admin gia hạn, sửa hoặc kết thúc, nhưng không còn ảnh hưởng đến tìm đường.</p>}<div className="admin-form-actions"><button className="refresh-button" type="button" disabled={busy} onClick={() => editArea(area)}>{expired ? "Gia hạn / sửa vùng" : "Sửa vùng này"}</button><button className="danger-button" type="button" disabled={busy} onClick={() => endArea(area)}>Kết thúc vùng này</button></div></div>; })}
+      </div>}
+      {editingArea && <p className="admin-success-message">Đang sửa vùng hiện có. Khi lưu, polygon cũ sẽ được thay thế, không tạo vùng trùng.</p>}
       <p className="notice">Chấm đỏ là điểm thông tin. Bật vẽ rồi bấm lần lượt quanh đúng đoạn đường bị ngập; không bấm lại đỉnh đầu.</p>
       <div className="admin-form-actions">
         <button type="button" disabled={busy} onClick={() => { setDrawing((value) => !value); setConfirmed(false); }}>{drawing ? "Hoàn tất vẽ" : "Bật vẽ / thêm đỉnh"}</button>
@@ -119,15 +137,15 @@ export default function AdminAvoidancePage({ initialEvent = null, embedded = fal
 
       <form onSubmit={save} className="avoidance-form">
         <fieldset><legend>Phương tiện phải tránh</legend>{[["car", "Ô tô"], ["motorcycle", "Xe máy"], ["walking", "Đi bộ"]].map(([value, label]) => <label className="toggle-label" key={value}><input type="checkbox" checked={profiles.includes(value)} onChange={() => toggleProfile(value)} />{label}</label>)}</fieldset>
-        <label htmlFor="avoidance-hours">Rà soát lại sau</label><select id="avoidance-hours" value={hours} disabled={busy} onChange={(event) => setHours(Number(event.target.value))}>{[1, 6, 12, 24, 48].map((value) => <option key={value} value={value}>{value} giờ</option>)}</select>
+        <label htmlFor="avoidance-hours">Thời gian vùng tránh có hiệu lực</label><select id="avoidance-hours" value={hours} disabled={busy} onChange={(event) => setHours(Number(event.target.value))}>{[1, 6, 12, 24, 48].map((value) => <option key={value} value={value}>{value} giờ</option>)}</select>
+        <small className="field-help">Hết thời gian này, vùng tự ngừng ảnh hưởng đến tìm đường. Admin có thể gia hạn, sửa hoặc kết thúc sớm.</small>
         <label htmlFor="avoidance-reason">Căn cứ xác định phạm vi *</label><textarea id="avoidance-reason" rows={3} required maxLength={1000} disabled={busy} value={reason} onChange={(event) => setReason(event.target.value)} />
         <small className="field-help">Mô tả nguồn hoặc dấu hiệu dùng để khoanh vùng. Nội dung được lưu cùng vùng tránh để admin rà soát về sau.</small>
         <div className="avoidance-confirm-actions">
           <label className="toggle-label avoidance-confirmation"><input type="checkbox" checked={confirmed} disabled={busy} onChange={(event) => setConfirmed(event.target.checked)} />Tôi đã kiểm tra polygon bao phủ đúng đoạn đường cần tránh.</label>
-          <button className="avoidance-save-button" type="submit" disabled={busy || drawing || vertices.length < 3 || !confirmed || !profiles.length}>{busy ? "Đang xử lý…" : "Lưu và bật vùng tránh"}</button>
+          <button className="avoidance-save-button" type="submit" disabled={busy || drawing || vertices.length < 3 || !confirmed || !profiles.length}>{busy ? "Đang xử lý…" : editingArea ? "Lưu thay đổi vùng tránh" : "Lưu và bật vùng tránh"}</button>
         </div>
       </form>
-      <h3>Vùng đang quản lý</h3>{areas.map((area) => <div className="location-card" key={area.id}><p>{area.reason}</p><p>Phương tiện: {area.vehicleTypes?.join(", ")}</p><p>Rà soát: {new Date(area.reviewAt).toLocaleString("vi-VN")}</p><button type="button" disabled={busy} onClick={() => endArea(area)}>Kết thúc vùng này</button></div>)}
     </section>}
   </Wrapper>;
 }

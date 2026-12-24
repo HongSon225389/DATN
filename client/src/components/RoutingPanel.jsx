@@ -9,7 +9,7 @@ const formatPoint = (point) =>
 
 const formatDuration = (seconds) => {
   if (!Number.isFinite(seconds)) return "Chưa xác định";
-  const minutes = Math.round(seconds / 60);
+  const minutes = Math.ceil(seconds / 60);
   return minutes < 60
     ? `${minutes} phút`
     : `${Math.floor(minutes / 60)} giờ ${minutes % 60} phút`;
@@ -22,14 +22,21 @@ const currentLocalMinute = () => {
   return new Date(now.getTime() - offset).toISOString().slice(0, 16);
 };
 
-const formatScheduleTime = (value) =>
-  value
-    ? new Intl.DateTimeFormat("vi-VN", {
-        dateStyle: "short",
-        timeStyle: "short",
-        timeZone: "Asia/Ho_Chi_Minh",
-      }).format(new Date(value))
-    : "Chưa xác định";
+const formatScheduleTime = (value, rounding = "none") => {
+  if (!value) return "Chưa xác định";
+  const date = new Date(value);
+  if (rounding === "ceil" && (date.getSeconds() > 0 || date.getMilliseconds() > 0)) {
+    date.setMinutes(date.getMinutes() + 1, 0, 0);
+  } else if (rounding === "floor") {
+    date.setSeconds(0, 0);
+  }
+  if (Number.isNaN(date.getTime())) return "Chưa xác định";
+  return new Intl.DateTimeFormat("vi-VN", {
+    dateStyle: "short",
+    timeStyle: "short",
+    timeZone: "Asia/Ho_Chi_Minh",
+  }).format(date);
+};
 
 export default function RoutingPanel({
   start,
@@ -98,10 +105,12 @@ export default function RoutingPanel({
           coverage_incomplete:
             "Dữ liệu đường đi cho phương tiện này đang được cập nhật. Vui lòng chọn tuyến khác.",
           snap_not_found:
-            "Không tìm thấy đường phù hợp gần điểm đã chọn. Hãy chọn lại điểm gần đường hơn.",
+            "Không tìm thấy đường đi. Vui lòng chọn lại điểm đi, điểm đến hoặc phương tiện di chuyển.",
           same_snapped_node:
             "Hai điểm đang nối vào cùng một vị trí trên đường.",
-          no_route: "Không tìm thấy tuyến phù hợp",
+          same_attachment:
+            "Hai điểm quá gần nhau và cùng nối vào một vị trí trên đường. Hãy chọn lại hai điểm khác nhau.",
+          no_route: "Không tìm thấy đường đi. Vui lòng chọn lại điểm đi, điểm đến hoặc phương tiện di chuyển.",
           search_limit:
             "Tuyến quá dài hoặc phức tạp, bộ tìm đường đã đạt giới hạn xử lý",
           endpoint_blocked_by_flood:
@@ -111,6 +120,17 @@ export default function RoutingPanel({
       }
 
       if (route.schedule?.state === "unavailable" && route.schedule?.message) {
+        if (scheduleMode === "arrive_by") {
+          const travelMinutes = Math.ceil(route.base_time_seconds / 60);
+          const requestedArrival = new Date(scheduleAt);
+          const remainingMinutes = Math.max(
+            0,
+            Math.floor((requestedArrival.getTime() - Date.now()) / 60_000),
+          );
+          throw new Error(
+            `Không thể đến đúng giờ. Tuyến đường cần khoảng ${travelMinutes} phút nhưng chỉ còn ${remainingMinutes} phút. Vui lòng chọn giờ đến muộn hơn.`,
+          );
+        }
         throw new Error(route.schedule.message);
       }
 
@@ -284,7 +304,7 @@ export default function RoutingPanel({
       </button>
 
       {error && (
-        <p className="error-message" role="alert">
+        <p className="route-notice" role="alert">
           {error}
         </p>
       )}
@@ -312,13 +332,19 @@ export default function RoutingPanel({
                 <div>
                   <dt>Khởi hành dự kiến</dt>
                   <dd>
-                    {formatScheduleTime(result.schedule.estimated_departure)}
+                    {formatScheduleTime(
+                      result.schedule.estimated_departure,
+                      scheduleMode === "arrive_by" ? "floor" : "none",
+                    )}
                   </dd>
                 </div>
                 <div>
                   <dt>Đến nơi dự kiến</dt>
                   <dd>
-                    {formatScheduleTime(result.schedule.estimated_arrival)}
+                    {formatScheduleTime(
+                      result.schedule.estimated_arrival,
+                      scheduleMode === "depart_at" ? "ceil" : "none",
+                    )}
                   </dd>
                 </div>
               </dl>

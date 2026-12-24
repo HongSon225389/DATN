@@ -2879,3 +2879,103 @@ button.danger-button:disabled,
     font-size: 23px;
   }
 }
+
+/* Report and avoidance polish from the complete manual workflow review. */
+.report-file-picker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.report-file-picker input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.report-file-button {
+  display: inline-flex !important;
+  align-items: center;
+  min-height: 44px;
+  margin: 0 !important;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #1769d2;
+  color: #fff;
+  font-weight: 700 !important;
+  cursor: pointer;
+}
+
+.report-file-button {
+  background: #eaf2fb;
+  border: 1px solid #bfd2e8;
+  color: #244766;
+  box-shadow: none;
+}
+
+.report-file-button:hover {
+  background: #dfeaf6;
+  border-color: #a9c2dc;
+}
+
+.flood-evidence { margin-top: 18px; }
+.flood-evidence h4 { margin: 0 0 10px; }
+.flood-evidence-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.flood-evidence-image { display: block; width: 100%; max-height: 220px; object-fit: cover; border-radius: 10px; border: 1px solid #d7e1ec; }
+
+.route-notice {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border: 1px solid #d7e1ec;
+  border-radius: 10px;
+  background: #f5f8fb;
+  color: #41566d;
+  line-height: 1.55;
+}
+
+.report-file-summary { color: #64748b; }
+
+.report-success-page {
+  min-height: calc(100dvh - var(--public-header-height, 80px));
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #f3f7fc;
+}
+
+.report-success-card {
+  position: relative;
+  width: min(560px, 100%);
+  padding: 34px;
+  border: 1px solid #dce5f1;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 18px 50px rgb(15 23 42 / 12%);
+}
+
+.report-success-card h1 { margin: 0 42px 18px 0; }
+.report-success-code { overflow-wrap: anywhere; }
+.report-success-close { position: absolute; top: 16px; right: 16px; width: 42px; height: 42px; border: 0; border-radius: 10px; background: #eef2f7; color: #334155; font-size: 26px; }
+.report-success-actions,
+.report-review-actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.primary-link-button,
+.primary-action-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 18px; border: 1px solid #1769d2; border-radius: 10px; background: #1769d2; color: #fff; font: inherit; font-weight: 700; text-decoration: none; }
+.report-review-panel form { width: min(900px, 100%); margin: 0 auto; }
+.report-review-panel label { display: block; margin-top: 14px; margin-bottom: 7px; font-weight: 600; }
+.report-review-panel input:not([type="checkbox"]),
+.report-review-panel select { min-height: 44px; padding: 9px 11px; border: 1px solid #ccd8e7; border-radius: 9px; font: inherit; }
+.history-heading .report-status-pending { background: #fff5d6; color: #8a5a00; }
+.history-heading .report-status-approved { background: #e6f7ef; color: #087454; }
+.history-heading .report-status-rejected { background: #ffebea; color: #b42318; }
+.avoidance-managed-card { margin-top: 12px; padding: 16px; border: 1px solid #dce5f1; border-radius: 12px; background: #f8fbff; }
+
+@media (max-width: 700px) {
+  .report-success-card { padding: 24px 18px; }
+  .report-success-actions > *,
+  .report-review-actions > * { flex: 1 1 100%; }
+}
