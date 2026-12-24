@@ -1,6 +1,6 @@
 # Giao diện Hanoi Flood Routing
 
-Frontend React/Vite hiển thị bản đồ ngập, tìm đường cho ô tô/xe máy/đi bộ và các màn hình quản trị điểm ngập, vùng tránh, tắc nghẽn, báo cáo người dùng, bài crawler và tài khoản.
+Frontend React/Vite hiển thị bản đồ ngập, tìm đường cho ô tô/xe máy/đi bộ và các màn hình quản trị điểm ngập, vùng tránh, tắc nghẽn, báo cáo người dùng, bài crawler ngập và tài khoản. Bài crawler chỉ dùng cho luồng ngập; tắc nghẽn do admin tự tạo và xác minh.
 
 Frontend không tự tính tuyến. Yêu cầu được gửi tới Express API; backend lọc overlay hợp lệ rồi gọi Python router dùng compact graph toàn Hà Nội.
 

@@ -14,7 +14,7 @@ Hệ thống bản đồ và tìm đường đa phương tiện trên phạm vi 
 
 - `README.md`, `docs/ALL_HANOI_ROUTING.md`, `docs/RAINFALL_FLOOD_MODEL.md`, `docs/E2E_TESTING.md` và `docs/SECURITY.md` mô tả hệ thống hiện tại.
 - `client/README.md`, `tools/osm-survey/README.md` và `tools/routing-rules/README.md` hướng dẫn từng thành phần đang dùng.
-- Các tệp `tools/routing-rules/README_*.md` ghi lại từng mốc nghiên cứu trước khi có runtime compact graph. Số test, dataset, đường dẫn và câu “chưa triển khai” trong các tệp đó chỉ đúng tại mốc được ghi, không phải trạng thái hiện tại.
+- Các tệp `tools/routing-rules/README_*.md` còn lại là bằng chứng kỹ thuật được checkpoint hoặc báo cáo khảo sát tham chiếu. Chúng ghi lại trạng thái tại từng mốc; hướng dẫn vận hành hiện tại nằm trong README gốc và README chính của từng công cụ.
 - Khi nội dung mâu thuẫn, ưu tiên README gốc và metadata của dataset runtime được cấu hình bằng `ROUTER_COMPACT_PATH`.
 
 ## Kiến trúc runtime
@@ -77,7 +77,7 @@ Traffic overlay đã được tích hợp, nhưng đây **không phải luồng 
 | Báo cáo người dùng | `floodReports` | Không | Thông tin cộng đồng gửi lên, phải qua quy trình duyệt và chuyển thành sự kiện/quan sát phù hợp. |
 | Điểm ngập do admin quản lý | `floodEvents`, `floodObservations`, `routingAvoidances` | Có, khi bật tránh ngập | Admin tạo trực tiếp hoặc duyệt báo cáo người dùng; sự kiện phải được công bố, quan sát mới nhất còn `flooded`, polygon tránh đang hoạt động và còn hạn rà soát. |
 | Dự đoán mưa iHanoi | `floodEvents`, `floodObservations`, `routingAvoidances` với nguồn `rainfall_model` | Có, khi bật tránh ngập và dữ liệu trạm còn hiệu lực | Mô hình dùng lượng mưa từng kỳ của 42 trạm để ước tính nước tồn, độ sâu và vùng tròn quanh trạm; tự tạo/cập nhật điểm cùng vùng tránh, tự chuyển `receded` và kết thúc vùng tránh, không chờ admin duyệt. Đây là dự đoán, chưa phải đo ngập trực tiếp. |
-| Tắc nghẽn đã xác minh | `trafficEvents` | Có, khi bật tính tắc nghẽn | Đoạn LineString do admin tạo/duyệt, đã công bố, chưa kết thúc/xóa và đang trong khoảng hiệu lực. |
+| Tắc nghẽn đã xác minh | `trafficEvents` | Có, khi bật tính tắc nghẽn | Đoạn LineString do admin tạo thủ công và công bố; chưa kết thúc/xóa và đang trong khoảng hiệu lực. Crawler không tạo tắc nghẽn. |
 | Dữ liệu thời gian thực trực tiếp | Chưa tích hợp | Không | Chưa có cảm biến độ sâu ngập, GPS, camera hoặc nhà cung cấp tốc độ trực tiếp. Snapshot mưa iHanoi là dữ liệu gần thời gian thực dùng làm đầu vào dự đoán, không phải phép đo ngập trực tiếp. |
 
 Crawler bài báo chạy định kỳ mặc định mỗi 30 phút khi backend hoạt động, nhưng kết quả vẫn chỉ là `SourceArticle` chờ duyệt. Việc crawler tìm thấy một bài không tự tạo vùng ngập hoặc tự chặn đường. Luồng mưa iHanoi là luồng riêng và có thể tự tạo/cập nhật điểm dự đoán khi chạy monitor với `--auto-sync`.
@@ -97,7 +97,7 @@ Crawler bài báo chạy định kỳ mặc định mỗi 30 phút khi backend h
 
 ## Cài đặt
 
-Yêu cầu Node.js, npm, Python 3 và MongoDB.
+Yêu cầu Node.js 22, npm, Python 3.12 và MongoDB. Đây cũng là các phiên bản chính được CI sử dụng.
 
 ```powershell
 npm.cmd install

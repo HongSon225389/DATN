@@ -27,7 +27,7 @@ Endpoint kiểm tra router: `GET http://127.0.0.1:8777/api/info`.
 3. `compact_graph.py`: nén ba profile vào dataset runtime dùng chung.
 4. `compact_router.py` và `experimental_router.py`: snap điểm và tìm tuyến có lịch sử rẽ.
 5. `flood_overlay.py`: loại cạnh giao polygon vùng tránh hợp lệ.
-6. `traffic_overlay.py`: nhân chi phí thời gian trên cạnh giao hành lang tắc nghẽn.
+6. `traffic_overlay.py`: nhân chi phí thời gian trên cạnh giao hành lang tắc nghẽn do admin tạo và công bố; router không thu thập bài báo tắc nghẽn.
 7. `graph_viewer.py`: HTTP runtime được backend gọi.
 
 Đường dẫn graph không được ghi cố định trong `package.json`; thay dataset bằng `ROUTER_COMPACT_PATH`.
@@ -42,7 +42,7 @@ Bộ test kiểm tra quy tắc OSM, graph, snap cạnh, Dijkstra, compact graph,
 
 ## Tài liệu mốc lịch sử
 
-Các tệp `README_*.md` trong thư mục này mô tả từng giai đoạn phát triển. Chúng được giữ để truy vết quyết định và bằng chứng, không phải hướng dẫn vận hành runtime hiện tại. Các câu như “chưa tạo graph”, đường dẫn snapshot cũ và tổng số test cũ chỉ đúng tại thời điểm tài liệu đó được lập.
+Các tệp `README_*.md` còn lại mô tả các mốc kỹ thuật đang được checkpoint hoặc báo cáo khảo sát tham chiếu. Chúng phục vụ truy vết quyết định và bằng chứng, không phải hướng dẫn vận hành runtime hiện tại. Các tài liệu mốc không còn tham chiếu đã được loại khỏi repository.
 
 ## Giới hạn
 
