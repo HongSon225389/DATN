@@ -132,7 +132,7 @@ Khi chạy demo/production, dùng `npm start`. Supervisor đọc `ROUTER_COMPACT
 ```text
 MongoDB runtime data
     |-- admin tạo/duyệt: RoutingAvoidance + FloodEvent + FloodObservation
-    |-- rainfall_model: tự tạo FloodEvent + FloodObservation (không tự tạo RoutingAvoidance)
+    |-- rainfall_model: tự tạo FloodEvent + FloodObservation + RoutingAvoidance hình tròn
     |-- TrafficEvent
     v
 routingController
@@ -189,7 +189,7 @@ Các lớp cần phân biệt:
 4. **Dự đoán mưa iHanoi:** snapshot lượng mưa từng kỳ của 42 trạm được mô hình hóa thành vùng nguy cơ, tự tạo/cập nhật và tự chuyển nước đã rút. Đây không phải phép đo độ sâu ngập trực tiếp.
 5. **Dữ liệu thời gian thực trực tiếp:** cảm biến độ sâu, GPS hoặc camera; hiện chưa tích hợp. Scheduler crawler bài báo và snapshot mưa gần thời gian thực không đồng nghĩa với quan trắc ngập trực tiếp.
 
-Điểm `rainfall_model` tự xuất hiện trên API/bản đồ nhưng chỉ tác động đến tìm đường khi có `RoutingAvoidance` đang hoạt động liên kết với `FloodEvent`; service mô hình mưa hiện không tự tạo bản ghi vùng tránh này.
+Điểm `rainfall_model` tự xuất hiện trên API/bản đồ và service đồng thời tạo/cập nhật `RoutingAvoidance` hình tròn liên kết với `FloodEvent`. Vùng chỉ tác động khi người dùng bật tránh ngập, đúng phương tiện, quan sát mới nhất còn `flooded` và `reviewAt` chưa hết hạn. Khi nước rút, service kết thúc vùng ngay; nếu crawler ngừng gửi dữ liệu, vùng tự hết hạn theo thời gian rà soát.
 
 ## 8. Kiểm thử
 

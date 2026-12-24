@@ -76,13 +76,13 @@ Traffic overlay đã được tích hợp, nhưng đây **không phải luồng 
 | Crawler bài báo | `sourceArticles` | Không | Bài báo ngập được thu thập tự động, trích xuất sơ bộ và để `reviewStatus=pending` cho đến khi admin duyệt. |
 | Báo cáo người dùng | `floodReports` | Không | Thông tin cộng đồng gửi lên, phải qua quy trình duyệt và chuyển thành sự kiện/quan sát phù hợp. |
 | Điểm ngập do admin quản lý | `floodEvents`, `floodObservations`, `routingAvoidances` | Có, khi bật tránh ngập | Admin tạo trực tiếp hoặc duyệt báo cáo người dùng; sự kiện phải được công bố, quan sát mới nhất còn `flooded`, polygon tránh đang hoạt động và còn hạn rà soát. |
-| Dự đoán mưa iHanoi | `floodEvents`, `floodObservations` với nguồn `rainfall_model` | Không trực tiếp; chỉ tác động khi có `RoutingAvoidance` hợp lệ liên kết sự kiện | Mô hình dùng lượng mưa từng kỳ của 42 trạm để ước tính nước tồn, độ sâu và vùng tròn quanh trạm; tự tạo/cập nhật và tự chuyển `receded`, không chờ admin duyệt. Đây là dự đoán, chưa phải đo ngập trực tiếp. |
+| Dự đoán mưa iHanoi | `floodEvents`, `floodObservations`, `routingAvoidances` với nguồn `rainfall_model` | Có, khi bật tránh ngập và dữ liệu trạm còn hiệu lực | Mô hình dùng lượng mưa từng kỳ của 42 trạm để ước tính nước tồn, độ sâu và vùng tròn quanh trạm; tự tạo/cập nhật điểm cùng vùng tránh, tự chuyển `receded` và kết thúc vùng tránh, không chờ admin duyệt. Đây là dự đoán, chưa phải đo ngập trực tiếp. |
 | Tắc nghẽn đã xác minh | `trafficEvents` | Có, khi bật tính tắc nghẽn | Đoạn LineString do admin tạo/duyệt, đã công bố, chưa kết thúc/xóa và đang trong khoảng hiệu lực. |
 | Dữ liệu thời gian thực trực tiếp | Chưa tích hợp | Không | Chưa có cảm biến độ sâu ngập, GPS, camera hoặc nhà cung cấp tốc độ trực tiếp. Snapshot mưa iHanoi là dữ liệu gần thời gian thực dùng làm đầu vào dự đoán, không phải phép đo ngập trực tiếp. |
 
 Crawler bài báo chạy định kỳ mặc định mỗi 30 phút khi backend hoạt động, nhưng kết quả vẫn chỉ là `SourceArticle` chờ duyệt. Việc crawler tìm thấy một bài không tự tạo vùng ngập hoặc tự chặn đường. Luồng mưa iHanoi là luồng riêng và có thể tự tạo/cập nhật điểm dự đoán khi chạy monitor với `--auto-sync`.
 
-Đồng bộ mô hình mưa hiện tự công bố điểm/vùng dự đoán trên API bản đồ nhưng không tự tạo `RoutingAvoidance`. Vì vậy dữ liệu này chưa chặn cạnh định tuyến cho đến khi có vùng tránh đang hoạt động liên kết với sự kiện.
+Đồng bộ mô hình mưa tự tạo một `RoutingAvoidance` hình tròn có tâm tại trạm và bán kính do mô hình tính. Mỗi snapshot mới gia hạn hiệu lực vùng; mặc định nếu quá 20 phút không có dữ liệu mới thì vùng hết hạn. Khi độ sâu xuống ngưỡng nước rút, vùng tránh được kết thúc ngay. Người dùng vẫn phải bật tùy chọn tránh ngập để áp dụng overlay.
 
 ## Các collection MongoDB chính
 

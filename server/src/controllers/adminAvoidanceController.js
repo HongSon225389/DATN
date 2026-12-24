@@ -10,7 +10,7 @@ const fail = (status, message) => { const error = new Error(message); error.stat
 const getAreas = async (req, res, next) => {
   try {
     if (!mongoose.isObjectIdOrHexString(req.query.eventId)) return res.status(400).json({ message: "Mã điểm ngập không hợp lệ" });
-    const data = await RoutingAvoidance.find({ floodEventId: req.query.eventId, endedAt: null }).select("title geometry vehicleTypes isActive validFrom reviewAt reason revision").sort({ createdAt: -1 }).limit(100).lean();
+    const data = await RoutingAvoidance.find({ floodEventId: req.query.eventId, sourceType: "admin", endedAt: null }).select("title geometry vehicleTypes isActive validFrom reviewAt reason revision").sort({ createdAt: -1 }).limit(100).lean();
     res.set("Cache-Control", "no-store");
     return res.json({ data: data.map((item) => ({ id: item._id, ...item })) });
   } catch (error) { return next(error); }

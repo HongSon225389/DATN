@@ -22,6 +22,8 @@ export const DEFAULT_RAINFALL_FLOOD_CONFIG = Object.freeze({
   maximumRadiusMeters: 1_500, // bán kính tối đa của vùng ngập (m)
   circleSteps: 32, // số bước tạo đa giác tròn (8-360)
   maximumIntervalHours: 6, // khoảng thời gian tối đa giữa các quan sát (giờ)
+  automaticAvoidanceReviewMinutes: 20, // tự hết hiệu lực nếu không có dữ liệu mới
+  automaticAvoidanceVehicleTypes: ["car", "motorcycle", "walking"],
 });
 
 // gộp câu hình mặc định với cáu hình truyền vào và kiểm tra tính hợp lệ
@@ -41,6 +43,7 @@ export const validateRainfallFloodConfig = (raw = {}) => {
     "maximumRadiusMeters",
     "circleSteps",
     "maximumIntervalHours",
+    "automaticAvoidanceReviewMinutes",
   ]) {
     config[key] = finite(config[key], key);
   }
@@ -76,6 +79,20 @@ export const validateRainfallFloodConfig = (raw = {}) => {
     throw new Error("circleSteps phải là số nguyên trong [8, 360]");
   if (config.maximumIntervalHours <= 0)
     throw new Error("maximumIntervalHours phải lớn hơn 0");
+  if (config.automaticAvoidanceReviewMinutes <= 0)
+    throw new Error("automaticAvoidanceReviewMinutes phải lớn hơn 0");
+  if (
+    !Array.isArray(config.automaticAvoidanceVehicleTypes) ||
+    !config.automaticAvoidanceVehicleTypes.length ||
+    new Set(config.automaticAvoidanceVehicleTypes).size !==
+      config.automaticAvoidanceVehicleTypes.length ||
+    !config.automaticAvoidanceVehicleTypes.every((value) =>
+      ["car", "motorcycle", "walking"].includes(value),
+    )
+  )
+    throw new Error(
+      "automaticAvoidanceVehicleTypes cần ít nhất một phương tiện hợp lệ và không lặp",
+    );
   return config;
 };
 
@@ -231,20 +248,34 @@ const circlePolygon = (station, radiusMeters, steps) => {
   return { type: "Polygon", coordinates: [ring] };
 };
 
+export const calculateFloodRadiusMeters = (station, rawConfig = {}) => {
+  const config = validateRainfallFloodConfig(rawConfig);
+  return Math.min(
+    config.maximumRadiusMeters,
+    config.minimumRadiusMeters +
+      Math.max(0, station.depthCm - config.minimumFloodDepthCm) *
+        config.radiusMetersPerDepthCm,
+  );
+};
+
+export const createFloodCircleGeometry = (station, rawConfig = {}) => {
+  const config = validateRainfallFloodConfig(rawConfig);
+  return circlePolygon(
+    station,
+    calculateFloodRadiusMeters(station, config),
+    config.circleSteps,
+  );
+};
+
 export const createPredictedFloodGeoJson = (stations, rawConfig = {}) => {
   const config = validateRainfallFloodConfig(rawConfig);
   const features = stations
     .filter((station) => station.depthCm >= config.minimumFloodDepthCm)
     .map((station) => {
-      const radiusMeters = Math.min(
-        config.maximumRadiusMeters,
-        config.minimumRadiusMeters +
-          (station.depthCm - config.minimumFloodDepthCm) *
-            config.radiusMetersPerDepthCm,
-      );
+      const radiusMeters = calculateFloodRadiusMeters(station, config);
       return {
         type: "Feature",
-        geometry: circlePolygon(station, radiusMeters, config.circleSteps),
+        geometry: createFloodCircleGeometry(station, config),
         properties: {
           event_id: `rain-model-station-${station.stationId}`,
           source: "ihanoi_rainfall_model",

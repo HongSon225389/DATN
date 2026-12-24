@@ -11,6 +11,8 @@
   "maximumRadiusMeters": 1500,
   "circleSteps": 32,
   "maximumIntervalHours": 6,
+  "automaticAvoidanceReviewMinutes": 20,
+  "automaticAvoidanceVehicleTypes": ["car", "motorcycle", "walking"],
   "stationOverrides": {
     "43": {
       "drainageRateMmH": 30,

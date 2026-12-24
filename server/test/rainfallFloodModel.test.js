@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  calculateFloodRadiusMeters,
+  createFloodCircleGeometry,
   createPredictedFloodGeoJson,
   estimateStationFloodState,
   parseRainfallMonitorNdjson,
@@ -70,6 +72,14 @@ test("station above threshold produces a circle centered on the station", () => 
   assert.equal(regions.features[0].properties.radius_m, 350);
   assert.equal(regions.features[0].geometry.type, "Polygon");
   assert.equal(regions.features[0].geometry.coordinates[0].length, 33);
+});
+
+test("automatic avoidance keeps minimum radius while flooded in hysteresis range", () => {
+  const station = { lat: 21.02, lng: 105.83, depthCm: 20 };
+  assert.equal(calculateFloodRadiusMeters(station), 150);
+  const geometry = createFloodCircleGeometry(station);
+  assert.equal(geometry.type, "Polygon");
+  assert.equal(geometry.coordinates[0].length, 33);
 });
 
 test("station below threshold does not produce a flood circle", () => {

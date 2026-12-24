@@ -478,13 +478,58 @@ test("mô hình mưa tự tạo, công bố và kết thúc điểm ngập khôn
   assert.equal(observation.sourceType, "rainfall_model");
   assert.equal(observation.createdBy, null);
   assert.equal(observation.depthMaxCm, 32.5);
+  let avoidance = await RoutingAvoidance.findOne({
+    floodEventId: event._id,
+    sourceType: "rainfall_model",
+    endedAt: null,
+  });
+  assert.ok(avoidance, "phải tự tạo vùng tránh từ mô hình mưa");
+  assert.equal(avoidance.stationId, wetStation.stationId);
+  assert.equal(avoidance.isActive, true);
+  assert.deepEqual(avoidance.vehicleTypes, ["car", "motorcycle", "walking"]);
+  assert.equal(avoidance.createdBy, null);
+  assert.equal(avoidance.geometry.type, "Polygon");
+  assert.equal(avoidance.geometry.coordinates[0].length, 33);
+  assert.ok(avoidance.reviewAt > avoidance.validFrom);
 
   const publicResponse = await request.get(`/api/flood-events/${event._id}`);
   assert.equal(publicResponse.status, 200, JSON.stringify(publicResponse.body));
   assert.equal(publicResponse.body.data.latestObservation.sourceType, "rainfall_model");
 
-  await syncRainfallFloodEvents([wetStation], config);
+  const repeated = await syncRainfallFloodEvents([wetStation], config);
+  assert.equal(repeated.updatedAvoidances, 1);
   assert.equal(await FloodObservation.countDocuments({ floodEventId: event._id }), 1, "chạy lại không được tạo trùng");
+  assert.equal(await RoutingAvoidance.countDocuments({ floodEventId: event._id }), 1, "chạy lại không được tạo vùng tránh trùng");
+
+  const originalFetch = globalThis.fetch;
+  let automaticPayload;
+  globalThis.fetch = async (_url, options) => {
+    automaticPayload = JSON.parse(options.body);
+    return new Response(JSON.stringify({ state: "found", route: { type: "Feature" } }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+  };
+  try {
+    const routeResponse = await request.get("/api/routing").query({
+      profile: "car",
+      start: "105.67,21.08",
+      end: "105.68,21.09",
+      weight: "distance",
+      avoid_flood: "true",
+      use_traffic: "false",
+    });
+    assert.equal(routeResponse.status, 200);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+  const automaticFeature = automaticPayload.flood.features.find(
+    (feature) => feature.properties.event_id === String(avoidance._id),
+  );
+  assert.ok(automaticFeature, "router phải nhận vùng tránh tự động");
+  assert.equal(automaticFeature.properties.source_type, "rainfall_model");
+  assert.equal(automaticFeature.properties.station_id, wetStation.stationId);
+  assert.equal(automaticFeature.properties.reviewer, null);
 
   const dryStation = { ...wetStation, observedAt: new Date(Date.now() + 60_000).toISOString(), intervalRainMm: 0, storageMm: 0, depthCm: 0 };
   const dry = await syncRainfallFloodEvents([dryStation], config);
@@ -493,6 +538,10 @@ test("mô hình mưa tự tạo, công bố và kết thúc điểm ngập khôn
   observation = await FloodObservation.findById(updatedEvent.latestObservationId);
   assert.equal(observation.status, "receded");
   assert.equal(observation.depthMaxCm, 0);
+  avoidance = await RoutingAvoidance.findOne({ floodEventId: event._id });
+  assert.equal(avoidance.isActive, false);
+  assert.ok(avoidance.endedAt, "nước rút phải kết thúc vùng tránh ngay");
+  assert.match(avoidance.endedReason, /nước đã rút/i);
 });
 
 test("đăng nhập sai liên tiếp bị rate limit", async () => {

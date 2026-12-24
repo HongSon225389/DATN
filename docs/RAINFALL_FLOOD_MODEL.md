@@ -6,7 +6,7 @@
 
 Mô hình `ihanoi-rainfall-water-balance-v1` đọc chuỗi snapshot do `monitor-ihanoi-flood.js` thu thập và tính lượng nước tồn đọng tại từng trạm. Khi độ sâu dự đoán tại trạm vượt ngưỡng, mô hình dùng tọa độ trạm làm tâm và tạo một polygon hình tròn bao quanh trạm.
 
-Mô hình có thể chạy ở hai chế độ: chỉ xuất GeoJSON để kiểm thử, hoặc tự tạo/cập nhật `FloodEvent` đã công bố trong MongoDB mà không cần quản trị viên duyệt.
+Mô hình có thể chạy ở hai chế độ: chỉ xuất GeoJSON để kiểm thử, hoặc tự tạo/cập nhật `FloodEvent`, `FloodObservation` và `RoutingAvoidance` đã công bố trong MongoDB mà không cần quản trị viên duyệt.
 
 ## Công thức
 
@@ -42,6 +42,8 @@ Giá trị mặc định:
 | `radiusMetersPerDepthCm` | 20 m/cm | Mỗi cm vượt ngưỡng làm bán kính tăng thêm 20 m  |
 | `maximumRadiusMeters` | 1.500 m | Giới hạn bán kính của một trạm                     |
 | `circleSteps`         |      32 | Số cạnh dùng để xấp xỉ đường tròn GeoJSON          |
+| `automaticAvoidanceReviewMinutes` | 20 phút | Vùng tránh tự hết hiệu lực nếu không có snapshot mới |
+| `automaticAvoidanceVehicleTypes` | ô tô, xe máy, đi bộ | Phương tiện phải tránh vùng dự đoán tự động |
 
 Các giá trị này phục vụ prototype và phải được hiệu chỉnh bằng quan trắc ngập, địa hình, mạng cống, hồ điều hòa và trạm bơm thực tế.
 
@@ -59,7 +61,7 @@ Monitor và tự động ghi điểm ngập vào MongoDB:
 npm.cmd run monitor:ihanoi-auto-flood --prefix server
 ```
 
-Lệnh này yêu cầu `MONGODB_URI` trong `server/.env`. Khi độ sâu tại trạm đạt từ 30 cm, hệ thống tự tạo và công bố một `FloodEvent` có mã cố định `HN-RAIN-STATION-{stationId}`. Những lần chạy sau cập nhật sự kiện đó thay vì tạo trùng. Khi độ sâu giảm xuống 10 cm hoặc thấp hơn, hệ thống tự thêm quan sát `receded`.
+Lệnh này yêu cầu `MONGODB_URI` trong `server/.env`. Khi độ sâu tại trạm đạt từ 30 cm, hệ thống tự tạo và công bố một `FloodEvent` có mã cố định `HN-RAIN-STATION-{stationId}`, đồng thời tạo vùng tránh hình tròn tương ứng. Những lần chạy sau cập nhật sự kiện, bán kính và thời hạn vùng thay vì tạo trùng. Khi độ sâu giảm xuống 10 cm hoặc thấp hơn, hệ thống tự thêm quan sát `receded` và kết thúc vùng tránh ngay.
 
 Tạo vùng ngập dự đoán:
 
@@ -163,7 +165,9 @@ Polygon luôn chứa `station_id`, tên trạm, tọa độ tâm, bán kính, l�
 
 Trên API/giao diện, bản ghi tự động mang nguồn `rainfall_model` và cần hiển thị là “Mô hình mưa iHanoi (dự đoán tự động)” để không bị hiểu nhầm thành báo cáo người dùng hoặc dữ liệu đã được admin xác minh.
 
-Service đồng bộ hiện tự tạo/cập nhật `FloodEvent` và `FloodObservation`, nhưng không tự tạo `RoutingAvoidance`. Do đó vùng dự đoán được công bố trên bản đồ; nó chỉ chặn cạnh khi hệ thống có thêm một `RoutingAvoidance` hợp lệ liên kết với sự kiện đó.
+Service đồng bộ tự tạo/cập nhật `FloodEvent`, `FloodObservation` và một `RoutingAvoidance` hình tròn cho mỗi trạm vượt ngưỡng. Tâm polygon là tọa độ trạm; bán kính dùng cùng công thức với GeoJSON dự đoán. Snapshot mới cập nhật hình học và gia hạn `reviewAt`; nếu không còn dữ liệu mới thì vùng tự hết hiệu lực. Khi độ sâu xuống `recededFloodDepthCm`, service ghi quan sát `receded` và kết thúc vùng tránh ngay.
+
+`RoutingAvoidance` tự động có `sourceType=rainfall_model`, `stationId` của trạm và không gắn tài khoản admin. Chạy lại không tạo vùng trùng trong cùng đợt ngập. Khi người dùng bật tránh ngập, router dùng polygon này giống vùng admin đã xác minh, nhưng giao diện và tài liệu vẫn phải ghi rõ đây là dự đoán tự động.
 
 ## Kiểm định cần bổ sung
 

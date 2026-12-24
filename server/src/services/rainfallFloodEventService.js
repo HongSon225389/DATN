@@ -1,5 +1,11 @@
 import FloodEvent from "../models/FloodEvent.js";
 import FloodObservation from "../models/FloodObservation.js";
+import RoutingAvoidance from "../models/RoutingAvoidance.js";
+import {
+  calculateFloodRadiusMeters,
+  createFloodCircleGeometry,
+  validateRainfallFloodConfig,
+} from "./rainfallFloodModel.js";
 
 const vietnamDate = (date) =>
   new Intl.DateTimeFormat("en-CA", {
@@ -32,12 +38,67 @@ const observationNeeded = (latest, status, depthCm, minimumChange) => {
   );
 };
 
+const syncAutomaticAvoidance = async ({ event, station, status, config, now }) => {
+  const active = await RoutingAvoidance.findOne({
+    floodEventId: event._id,
+    sourceType: "rainfall_model",
+    stationId: station.stationId,
+    endedAt: null,
+  }).sort({ createdAt: -1 });
+
+  if (status === "receded") {
+    if (!active) return "unchanged";
+    active.isActive = false;
+    active.endedAt = now;
+    active.endedReason = "Mô hình mưa xác định nước đã rút";
+    active.updatedBy = null;
+    active.endedBy = null;
+    await active.save();
+    return "ended";
+  }
+
+  const radiusMeters = calculateFloodRadiusMeters(station, config);
+  const reviewAt = new Date(
+    now.getTime() + config.automaticAvoidanceReviewMinutes * 60_000,
+  );
+  const values = {
+    floodEventId: event._id,
+    sourceType: "rainfall_model",
+    stationId: station.stationId,
+    title: event.title,
+    geometry: createFloodCircleGeometry(station, config),
+    vehicleTypes: config.automaticAvoidanceVehicleTypes,
+    isActive: true,
+    validFrom: active?.validFrom || now,
+    reviewAt,
+    endedAt: null,
+    endedReason: null,
+    createdBy: null,
+    updatedBy: null,
+    endedBy: null,
+    reason: `Vùng nguy cơ tự động từ mô hình mưa iHanoi; trạm ${station.stationId}; bán kính ${Math.round(radiusMeters)} m; độ sâu dự đoán ${station.depthCm.toFixed(1)} cm.`,
+  };
+
+  if (!active) {
+    await RoutingAvoidance.create(values);
+    return "created";
+  }
+  Object.assign(active, values);
+  await active.save();
+  return "updated";
+};
+
 export const syncRainfallFloodEvents = async (stations, config) => {
+  const validatedConfig = validateRainfallFloodConfig(config);
+  validatedConfig.stationOverrides = config.stationOverrides || {};
   const summary = {
     createdEvents: 0,
     updatedEvents: 0,
     floodedObservations: 0,
     recededObservations: 0,
+    createdAvoidances: 0,
+    updatedAvoidances: 0,
+    endedAvoidances: 0,
     unchanged: 0,
   };
   for (const station of stations) {
@@ -52,8 +113,8 @@ export const syncRainfallFloodEvents = async (stations, config) => {
     const status = decideAutomaticFloodStatus({
       depthCm: station.depthCm,
       previousStatus: latest?.status,
-      activationDepthCm: config.minimumFloodDepthCm,
-      recededDepthCm: config.recededFloodDepthCm,
+      activationDepthCm: validatedConfig.minimumFloodDepthCm,
+      recededDepthCm: validatedConfig.recededFloodDepthCm,
     });
 
     // Không tạo bản ghi cho một trạm chưa từng vượt ngưỡng.
@@ -97,10 +158,20 @@ export const syncRainfallFloodEvents = async (stations, config) => {
         latest,
         status,
         station.depthCm,
-        config.minimumObservationDepthChangeCm,
+        validatedConfig.minimumObservationDepthChangeCm,
       )
     ) {
       await event.save();
+      const avoidanceAction = await syncAutomaticAvoidance({
+        event,
+        station,
+        status,
+        config: validatedConfig,
+        now,
+      });
+      if (avoidanceAction !== "unchanged") {
+        summary[`${avoidanceAction}Avoidances`] += 1;
+      }
       summary.unchanged += 1;
       continue;
     }
@@ -138,6 +209,16 @@ export const syncRainfallFloodEvents = async (stations, config) => {
     event.latestObservationId = observation._id;
     event.lastStatusPublishedAt = now;
     await event.save();
+    const avoidanceAction = await syncAutomaticAvoidance({
+      event,
+      station,
+      status,
+      config: validatedConfig,
+      now,
+    });
+    if (avoidanceAction !== "unchanged") {
+      summary[`${avoidanceAction}Avoidances`] += 1;
+    }
     latest = observation;
     summary[
       status === "flooded" ? "floodedObservations" : "recededObservations"

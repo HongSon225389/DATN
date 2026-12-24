@@ -121,7 +121,9 @@ const loadFloodOverlay = async (now, profile) => {
         valid_from: area.validFrom.toISOString(),
         valid_until: area.reviewAt.toISOString(),
         depth_cm: depth,
-        reviewer: String(area.createdBy),
+        source_type: area.sourceType,
+        station_id: area.stationId || null,
+        reviewer: area.createdBy ? String(area.createdBy) : null,
         reason: area.reason,
       },
     });

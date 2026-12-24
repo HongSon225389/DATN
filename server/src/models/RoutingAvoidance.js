@@ -48,6 +48,20 @@ const isValidPolygonCoordinates = (coordinates) => {
 
 const routingAvoidanceSchema = new mongoose.Schema(
   {
+    sourceType: {
+      type: String,
+      enum: ["admin", "rainfall_model"],
+      default: "admin",
+      required: true,
+    },
+
+    stationId: {
+      type: String,
+      trim: true,
+      maxlength: 100,
+      default: null,
+    },
+
     floodEventId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "FloodEvent",
@@ -138,7 +152,10 @@ const routingAvoidanceSchema = new mongoose.Schema(
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      required: true,
+      required() {
+        return this.sourceType !== "rainfall_model";
+      },
+      default: null,
     },
 
     updatedBy: {
@@ -189,7 +206,10 @@ routingAvoidanceSchema.pre("validate", function () {
       this.invalidate("isActive", "Vùng đã kết thúc phải được tắt");
     }
 
-    if (!this.endedBy || !this.endedReason?.trim()) {
+    if (
+      (this.sourceType !== "rainfall_model" && !this.endedBy) ||
+      !this.endedReason?.trim()
+    ) {
       this.invalidate(
         "endedReason",
         "Kết thúc vùng tránh cần người thực hiện và lý do",
@@ -198,12 +218,32 @@ routingAvoidanceSchema.pre("validate", function () {
   } else if (this.endedBy || this.endedReason) {
     this.invalidate("endedAt", "Thông tin kết thúc cần có thời điểm kết thúc");
   }
+
+  if (this.sourceType === "rainfall_model") {
+    if (!this.stationId?.trim()) {
+      this.invalidate("stationId", "Vùng mô hình mưa cần mã trạm");
+    }
+    if (this.createdBy || this.updatedBy || this.endedBy) {
+      this.invalidate(
+        "sourceType",
+        "Vùng mô hình mưa không gắn tài khoản quản trị viên",
+      );
+    }
+  } else if (this.stationId) {
+    this.invalidate("stationId", "Vùng admin không gắn mã trạm mưa");
+  }
 });
 
 routingAvoidanceSchema.index({ geometry: "2dsphere" });
 
 routingAvoidanceSchema.index({
   floodEventId: 1,
+});
+
+routingAvoidanceSchema.index({
+  sourceType: 1,
+  stationId: 1,
+  endedAt: 1,
 });
 
 routingAvoidanceSchema.index({
