@@ -57,8 +57,8 @@ describe("RoutingPanel", () => {
 
   test.each([
     ["search_limit", /đạt giới hạn xử lý/i],
-    ["snap_not_found", /gần đường hơn/i],
-    ["no_route", /không tìm thấy tuyến phù hợp/i],
+    ["snap_not_found", /không tìm thấy đường đi/i],
+    ["no_route", /không tìm thấy đường đi/i],
   ])("hiển thị thông báo cho trạng thái %s", async (state, message) => {
     routingService.findRoute.mockResolvedValue({ state });
     render(<RoutingPanel {...props()} />);

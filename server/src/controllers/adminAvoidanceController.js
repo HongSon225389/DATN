@@ -12,7 +12,12 @@ const getAreas = async (req, res, next) => {
     if (!mongoose.isObjectIdOrHexString(req.query.eventId)) return res.status(400).json({ message: "Mã điểm ngập không hợp lệ" });
     const data = await RoutingAvoidance.find({ floodEventId: req.query.eventId, sourceType: "admin", endedAt: null }).select("title geometry vehicleTypes isActive validFrom reviewAt reason revision").sort({ createdAt: -1 }).limit(100).lean();
     res.set("Cache-Control", "no-store");
-    return res.json({ data: data.map((item) => ({ id: item._id, ...item })) });
+    const now = Date.now();
+    return res.json({ data: data.map((item) => ({
+      id: item._id,
+      ...item,
+      expired: new Date(item.reviewAt).getTime() <= now,
+    })) });
   } catch (error) { return next(error); }
 };
 
